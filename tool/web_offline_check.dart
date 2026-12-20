@@ -1,0 +1,284 @@
+// Web çevrimdışı ve üçüncü taraf isteği denetimi (şartname §9, K14).
+//
+// Kullanım (önce `flutter build web --release`):
+//   dart run tool/web_offline_check.dart [--chrome=<chrome.exe>] [--out=<klasör>]
+//
+// 1. build/web klasörünü yerel bir HTTP sunucusuyla sunar.
+// 2. Başsız Chrome'u DevTools protokolüyle açar, uygulamanın ilk karesini bekler
+//    ve service worker önbelleğinin dolmasını izler.
+// 3. Sunucuyu tamamen kapatır (gerçek ağ kesintisi), sayfayı yeniden yükler ve
+//    uygulamanın yine açıldığını doğrular.
+// 4. Sayfanın yaptığı tüm istekleri kaydeder; başka siteye giden istek varsa
+//    başarısız sayılır. İki ekran görüntüsü kaydeder.
+//
+// Yalnız geliştirme aracıdır; uygulamaya dahil edilmez.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+const _cacheName = 'kanavella-offline-v1';
+
+Future<void> main(List<String> args) async {
+  String opt(String name, String fallback) {
+    final prefix = '--$name=';
+    for (final a in args) {
+      if (a.startsWith(prefix)) return a.substring(prefix.length);
+    }
+    return fallback;
+  }
+
+  final webDir = Directory(opt('web', 'build/web'));
+  final chrome = opt('chrome', r'C:\Program Files\Google\Chrome\Application\chrome.exe');
+  final outDir = Directory(opt('out', Directory.systemTemp.path));
+  if (!File('${webDir.path}/index.html').existsSync()) {
+    stderr.writeln('build/web/index.html yok. Önce: flutter build web --release');
+    exit(2);
+  }
+  outDir.createSync(recursive: true);
+
+  final server = await _serve(webDir);
+  final origin = 'http://127.0.0.1:${server.port}';
+  stdout.writeln('Sunucu: $origin');
+
+  final profile = Directory.systemTemp.createTempSync('kanavella_chrome_');
+  final browser = await Process.start(chrome, [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    '--user-data-dir=${profile.path}',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--window-size=412,915',
+    'about:blank',
+  ]);
+  final failures = <String>[];
+  try {
+    final wsUrl = await _devToolsPage(profile);
+    final cdp = await _Cdp.connect(wsUrl);
+    final requests = <String>[];
+    final console = <String>[];
+    cdp.events.listen((e) {
+      final method = e['method'] as String?;
+      final params = (e['params'] as Map?) ?? const {};
+      if (method == 'Network.requestWillBeSent') {
+        requests.add((params['request'] as Map)['url'] as String);
+      } else if (method == 'Runtime.consoleAPICalled') {
+        final type = params['type'];
+        if (type == 'error' || type == 'warning') {
+          final text = ((params['args'] as List?) ?? const []).map((a) => (a as Map)['value'] ?? a['description'] ?? '').join(' ');
+          console.add('$type: $text');
+        }
+      } else if (method == 'Runtime.exceptionThrown') {
+        console.add('exception: ${(params['exceptionDetails'] as Map?)?['text']}');
+      }
+    });
+    await cdp.send('Page.enable');
+    await cdp.send('Network.enable');
+    await cdp.send('Runtime.enable');
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      'source': "window.addEventListener('flutter-first-frame', () => { window.__kanavellaFirstFrame = Date.now(); });",
+    });
+
+    // ---- 1. çevrimiçi ilk açılış
+    final t0 = DateTime.now();
+    await cdp.send('Page.navigate', {'url': '$origin/'});
+    final online = await _waitFirstFrame(cdp, const Duration(minutes: 2));
+    stdout.writeln('Çevrimiçi ilk kare: ${online ? '${DateTime.now().difference(t0).inMilliseconds} ms' : 'GELMEDİ'}');
+    if (!online) failures.add('çevrimiçi açılışta ilk kare gelmedi');
+
+    final cached = await _waitCacheStable(cdp);
+    stdout.writeln('Önbellekteki dosya: ${cached.length}');
+    for (final must in ['main.dart.js', 'flutter_bootstrap.js', 'canvaskit.wasm', 'NotoSans-Regular.ttf', 'FontManifest.json']) {
+      if (!cached.any((u) => u.contains(must))) failures.add('önbellekte yok: $must');
+    }
+    await _screenshot(cdp, File('${outDir.path}/kanavella_web_online.png'));
+
+    // ---- 2. sunucu kapalı: gerçek çevrimdışı
+    await server.close(force: true);
+    stdout.writeln('Sunucu kapatıldı; sayfa yeniden yükleniyor.');
+    final t1 = DateTime.now();
+    await cdp.eval('window.__kanavellaFirstFrame = 0');
+    await cdp.send('Page.reload', {'ignoreCache': false});
+    final offline = await _waitFirstFrame(cdp, const Duration(minutes: 1));
+    stdout.writeln('Çevrimdışı ilk kare: ${offline ? '${DateTime.now().difference(t1).inMilliseconds} ms' : 'GELMEDİ'}');
+    if (!offline) failures.add('çevrimdışı açılışta ilk kare gelmedi');
+    await Future<void>.delayed(const Duration(seconds: 2));
+    await _screenshot(cdp, File('${outDir.path}/kanavella_web_offline.png'));
+
+    // ---- 3. üçüncü taraf istekleri
+    final foreign = requests.where((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u != 'about:blank').toSet();
+    stdout.writeln('Sayfa isteği: ${requests.length}, başka siteye: ${foreign.length}');
+    for (final u in foreign) {
+      stdout.writeln('  ! $u');
+      failures.add('üçüncü taraf isteği: $u');
+    }
+    if (console.isNotEmpty) {
+      stdout.writeln('Konsol uyarı/hataları (${console.length}):');
+      for (final c in console.take(20)) {
+        stdout.writeln('  $c');
+      }
+    }
+    await cdp.close();
+  } finally {
+    browser.kill();
+    await browser.exitCode.timeout(const Duration(seconds: 10), onTimeout: () => -1);
+    try {
+      profile.deleteSync(recursive: true);
+    } catch (_) {
+      // Chrome dosyaları hemen bırakmayabilir; geçici klasör sistemce temizlenir.
+    }
+  }
+  stdout.writeln('Ekran görüntüleri: ${outDir.path}');
+  if (failures.isEmpty) {
+    stdout.writeln('SONUÇ: GEÇTİ');
+  } else {
+    stdout.writeln('SONUÇ: BAŞARISIZ');
+    for (final f in failures) {
+      stdout.writeln('  - $f');
+    }
+    exitCode = 1;
+  }
+  // Chrome alt süreçleri bağlı akışları açık tutabilir; araç beklemeden çıkar.
+  exit(exitCode);
+}
+
+// ------------------------------------------------------------------ sunucu
+
+const _types = {
+  'html': 'text/html; charset=utf-8',
+  'js': 'text/javascript; charset=utf-8',
+  'mjs': 'text/javascript; charset=utf-8',
+  'json': 'application/json',
+  'wasm': 'application/wasm',
+  'png': 'image/png',
+  'ico': 'image/x-icon',
+  'ttf': 'font/ttf',
+  'otf': 'font/otf',
+  'woff2': 'font/woff2',
+  'txt': 'text/plain; charset=utf-8',
+};
+
+Future<HttpServer> _serve(Directory root) async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  final base = root.absolute.uri;
+  server.listen((req) async {
+    var path = Uri.decodeComponent(req.uri.path);
+    if (path.endsWith('/')) path += 'index.html';
+    final target = base.resolve(path.substring(1));
+    final file = File.fromUri(target);
+    final res = req.response;
+    if (!target.toString().startsWith(base.toString()) || !file.existsSync()) {
+      res.statusCode = HttpStatus.notFound;
+      await res.close();
+      return;
+    }
+    final ext = path.contains('.') ? path.substring(path.lastIndexOf('.') + 1) : '';
+    res.headers.set(HttpHeaders.contentTypeHeader, _types[ext] ?? 'application/octet-stream');
+    res.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
+    await res.addStream(file.openRead());
+    await res.close();
+  });
+  return server;
+}
+
+// ------------------------------------------------------------------ DevTools
+
+Future<String> _devToolsPage(Directory profile) async {
+  final portFile = File('${profile.path}/DevToolsActivePort');
+  final deadline = DateTime.now().add(const Duration(seconds: 30));
+  while (DateTime.now().isBefore(deadline)) {
+    if (portFile.existsSync()) {
+      final port = portFile.readAsLinesSync().first.trim();
+      final client = HttpClient();
+      try {
+        final req = await client.getUrl(Uri.parse('http://127.0.0.1:$port/json/list'));
+        final res = await req.close();
+        final list = jsonDecode(await res.transform(utf8.decoder).join()) as List;
+        for (final t in list.cast<Map>()) {
+          if (t['type'] == 'page') return t['webSocketDebuggerUrl'] as String;
+        }
+      } catch (_) {
+        // DevTools henüz hazır değil.
+      } finally {
+        client.close();
+      }
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
+  throw StateError('Chrome DevTools açılamadı');
+}
+
+class _Cdp {
+  _Cdp(this._ws) {
+    _ws.listen((raw) {
+      final msg = jsonDecode(raw as String) as Map<String, dynamic>;
+      final id = msg['id'];
+      if (id is int) {
+        final c = _pending.remove(id);
+        if (c == null) return;
+        if (msg['error'] != null) {
+          c.completeError(StateError('${msg['error']}'));
+        } else {
+          c.complete((msg['result'] as Map?)?.cast<String, dynamic>() ?? const {});
+        }
+      } else {
+        _events.add(msg);
+      }
+    });
+  }
+
+  static Future<_Cdp> connect(String url) async => _Cdp(await WebSocket.connect(url));
+
+  final WebSocket _ws;
+  final _pending = <int, Completer<Map<String, dynamic>>>{};
+  final _events = StreamController<Map<String, dynamic>>.broadcast();
+  int _next = 1;
+
+  Stream<Map<String, dynamic>> get events => _events.stream;
+
+  Future<Map<String, dynamic>> send(String method, [Map<String, dynamic>? params]) {
+    final id = _next++;
+    final c = Completer<Map<String, dynamic>>();
+    _pending[id] = c;
+    _ws.add(jsonEncode({'id': id, 'method': method, 'params': params ?? const {}}));
+    return c.future.timeout(const Duration(seconds: 60));
+  }
+
+  Future<Object?> eval(String expression) async {
+    final r = await send('Runtime.evaluate', {'expression': expression, 'awaitPromise': true, 'returnByValue': true});
+    return (r['result'] as Map?)?['value'];
+  }
+
+  Future<void> close() => _ws.close();
+}
+
+Future<bool> _waitFirstFrame(_Cdp cdp, Duration timeout) async {
+  final deadline = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(deadline)) {
+    try {
+      if (await cdp.eval('window.__kanavellaFirstFrame || 0') case final num v when v > 0) return true;
+    } catch (_) {
+      // Sayfa yeniden yüklenirken değerlendirme düşebilir.
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  }
+  return false;
+}
+
+Future<List<String>> _waitCacheStable(_Cdp cdp) async {
+  var last = <String>[];
+  var stableRounds = 0;
+  final deadline = DateTime.now().add(const Duration(seconds: 60));
+  while (DateTime.now().isBefore(deadline) && stableRounds < 3) {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    final v = await cdp.eval("caches.open('$_cacheName').then((c) => c.keys()).then((ks) => ks.map((r) => r.url))");
+    final now = (v as List?)?.cast<String>() ?? const <String>[];
+    stableRounds = now.length == last.length && now.isNotEmpty ? stableRounds + 1 : 0;
+    last = now;
+  }
+  return last;
+}
+
+Future<void> _screenshot(_Cdp cdp, File file) async {
+  final r = await cdp.send('Page.captureScreenshot', {'format': 'png'});
+  file.writeAsBytesSync(base64Decode(r['data'] as String));
+}

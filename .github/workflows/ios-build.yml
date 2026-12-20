@@ -1,0 +1,28 @@
+# Yalnız elle başlatılır (Actions → iOS derleme denetimi → Run workflow).
+# İmzasız derler; mağazaya veya başka bir yere hiçbir şey göndermez.
+name: iOS derleme denetimi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build ios --release --no-codesign
+      - name: Gizlilik dosyaları pakette mi
+        run: |
+          test -f build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy
+          test -f build/ios/iphoneos/Runner.app/tr.lproj/InfoPlist.strings

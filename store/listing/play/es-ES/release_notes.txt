@@ -1,0 +1,1 @@
+Primera versión: diseños de foto y texto, seguimiento de puntadas, esquemas en PDF, lista de hilos y copias de seguridad.

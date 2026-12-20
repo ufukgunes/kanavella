@@ -1,0 +1,1 @@
+First release: photo and text patterns, stitch tracking, PDF charts, thread list and backups.

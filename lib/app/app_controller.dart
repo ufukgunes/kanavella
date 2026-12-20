@@ -1,0 +1,451 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../adapters/background_tasks.dart';
+import '../adapters/engine/engine_runner.dart';
+import '../adapters/file_adapter.dart';
+import '../adapters/purchase/fake_gateway.dart';
+import '../adapters/purchase/gateway_factory.dart';
+import '../adapters/purchase/purchase_gateway.dart';
+import '../catalog/demo_catalog.dart';
+import '../domain/access.dart';
+import '../domain/csv_import.dart';
+import '../domain/entitlement.dart';
+import '../domain/fabric.dart';
+import '../domain/grid.dart';
+import '../domain/ids.dart';
+import '../domain/inventory.dart';
+import '../domain/project.dart';
+import '../domain/symbols.dart';
+import '../domain/thread.dart';
+import '../domain/thread_estimate.dart';
+import '../pattern_engine/demo_images.dart';
+import '../pattern_engine/engine.dart';
+import '../pattern_engine/image_input.dart';
+import '../storage/repository.dart';
+
+enum PurchaseNotice { success, pending, failed, cancelled, refunded, restoredNone, unavailable, notConfigured }
+
+/// Kullanıcı listesi en az bu kadar renk içeriyorsa kendiliğinden desen kaynağı olur.
+const int kOwnListDefaultMin = 20;
+
+/// Uygulama durumu: ayarlar, yetki, projeler, envanter. Ağ ve hesap gerektirmez.
+class AppController extends ChangeNotifier {
+  AppController({required this.repo, required this.engine, this.files = const FileAdapter(), PurchaseGateway? purchases})
+    : purchases = purchases ?? createPurchaseGateway();
+
+  final Repository repo;
+  final EngineRunnerBase engine;
+  final FileAdapter files;
+  final PurchaseGateway purchases;
+
+  Locale? locale;
+  ThemeMode themeMode = ThemeMode.system;
+  LengthUnit unit = LengthUnit.cm;
+  Entitlement entitlement = Entitlement.none;
+  UsageCalibration calibration = const UsageCalibration();
+  double? stitchesPerHour;
+  List<Project> projects = [];
+  List<InventoryEntry> inventory = [];
+  List<InventoryEntry>? _inventoryBeforeImport;
+  GatewayStatus? storeStatus;
+  StoreProduct? product;
+  bool ready = false;
+
+  /// Arayüze iletilecek son satın alma bildirimi.
+  final ValueNotifier<PurchaseNotice?> purchaseNotice = ValueNotifier(null);
+  StreamSubscription<PurchaseEvent>? _purchaseSub;
+
+  bool get isPro => entitlement.pro && (!entitlement.test || kAcceptTestPurchases);
+  AccessLimits get limits => AccessLimits.forPro(isPro);
+  ThreadCatalog get catalog => demoCatalog;
+
+  /// Kullanıcının açık seçimi; null ise liste yeterince genişse kendi listesi varsayılır.
+  bool? _ownColors;
+
+  /// Desenler kullanıcının içe aktardığı renk listesinden mi, demo kataloğundan mı üretilir?
+  bool get ownColors {
+    final n = userThreads.length;
+    return n > 0 && (_ownColors ?? n >= kOwnListDefaultMin);
+  }
+
+  /// "Tam katalog" olarak kullanılacak renkler.
+  List<ThreadColor> get colorThreads => ownColors ? userThreads : catalog.threads;
+
+  /// Demo katalogla üretirken ayrıca aday olan, kullanıcının elindeki iplikler.
+  List<ThreadColor> get extraOwnedThreads {
+    final owned = ownedKeys;
+    return [
+      for (final t in userThreads)
+        if (owned.contains(t.key)) t,
+    ];
+  }
+
+  Future<void> setOwnColors(bool v) async {
+    _ownColors = v;
+    await repo.putSetting('ownColors', v);
+    notifyListeners();
+  }
+
+  bool get canUndoImport => _inventoryBeforeImport != null;
+
+  /// Veri dosyası okunamadığı için kenara ayrıldı ve boş başlandı; ana ekranda bildirilir.
+  bool dataSetAside = false;
+
+  void dismissDataNotice() {
+    dataSetAside = false;
+    notifyListeners();
+  }
+
+  Future<void> init() async {
+    await repo.migrate();
+    final loc = await repo.getSetting('locale') as String?;
+    locale = loc == null ? null : Locale(loc);
+    final theme = await repo.getSetting('theme');
+    themeMode = ThemeMode.values.firstWhere((m) => m.name == theme, orElse: () => ThemeMode.system);
+    unit = (await repo.getSetting('unit')) == 'inch' ? LengthUnit.inch : LengthUnit.cm;
+    entitlement = Entitlement.fromJson(await repo.getJsonSetting('entitlement'));
+    calibration = UsageCalibration.fromJson(await repo.getJsonSetting('calibration'));
+    stitchesPerHour = (await repo.getSetting('stitchesPerHour') as num?)?.toDouble();
+    _ownColors = await repo.getSetting('ownColors') as bool?;
+    projects = await repo.listProjects();
+    inventory = await repo.listInventory();
+    _purchaseSub = purchases.events.listen(_onPurchase);
+    ready = true;
+    notifyListeners();
+    unawaited(_loadStore());
+  }
+
+  Future<void> _loadStore() async {
+    try {
+      storeStatus = await purchases.status();
+      if (storeStatus == GatewayStatus.available) product = await purchases.loadProduct();
+    } catch (_) {
+      storeStatus = GatewayStatus.unavailable;
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _purchaseSub?.cancel();
+    purchases.dispose();
+    super.dispose();
+  }
+
+  // ------------------------------------------------------------ ayarlar
+
+  Future<void> setLocale(Locale? l) async {
+    locale = l;
+    await repo.putSetting('locale', l?.languageCode);
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode m) async {
+    themeMode = m;
+    await repo.putSetting('theme', m.name);
+    notifyListeners();
+  }
+
+  Future<void> setUnit(LengthUnit u) async {
+    unit = u;
+    await repo.putSetting('unit', u.name);
+    notifyListeners();
+  }
+
+  Future<void> setCalibration(UsageCalibration c) async {
+    calibration = c;
+    await repo.putSetting('calibration', c.toJson());
+    notifyListeners();
+  }
+
+  Future<void> setStitchesPerHour(double? v) async {
+    stitchesPerHour = v;
+    await repo.putSetting('stitchesPerHour', v);
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------ satın alma
+
+  Future<void> _onPurchase(PurchaseEvent e) async {
+    final ch = applyPurchaseEvent(entitlement, e, acceptTest: kAcceptTestPurchases);
+    if (ch.changed) {
+      final wasPro = entitlement.pro;
+      entitlement = ch.next;
+      await repo.putSetting('entitlement', entitlement.toJson());
+      if (e.kind == PurchaseEventKind.refunded && wasPro && !entitlement.pro) {
+        purchaseNotice.value = PurchaseNotice.refunded;
+      }
+      notifyListeners();
+    }
+    switch (e.kind) {
+      case PurchaseEventKind.purchased:
+      case PurchaseEventKind.restored:
+        if (!ch.duplicate) purchaseNotice.value = PurchaseNotice.success;
+      case PurchaseEventKind.pending:
+        purchaseNotice.value = PurchaseNotice.pending;
+      case PurchaseEventKind.failed:
+        purchaseNotice.value = PurchaseNotice.failed;
+      case PurchaseEventKind.cancelled:
+        purchaseNotice.value = PurchaseNotice.cancelled;
+      case PurchaseEventKind.refunded:
+        break;
+    }
+  }
+
+  /// Mağaza henüz sorulmadıysa veya açılışta erişilemediyse yeniden dener.
+  Future<void> _ensureStore() async {
+    if (storeStatus == null || storeStatus == GatewayStatus.unavailable) await _loadStore();
+  }
+
+  Future<void> buyPro() async {
+    await _ensureStore();
+    if (storeStatus == GatewayStatus.unavailable) {
+      purchaseNotice.value = PurchaseNotice.unavailable;
+      return;
+    }
+    if (storeStatus == GatewayStatus.notConfigured) {
+      purchaseNotice.value = PurchaseNotice.notConfigured;
+      return;
+    }
+    try {
+      await purchases.buy();
+    } catch (_) {
+      purchaseNotice.value = PurchaseNotice.failed; // ödeme ekranı kilitlenmez, çalışma korunur
+    }
+  }
+
+  Future<void> restorePurchases() async {
+    await _ensureStore();
+    if (storeStatus == GatewayStatus.unavailable) {
+      purchaseNotice.value = PurchaseNotice.unavailable;
+      return;
+    }
+    final before = entitlement.transactions.length;
+    try {
+      await purchases.restore();
+    } catch (_) {
+      purchaseNotice.value = PurchaseNotice.failed;
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (entitlement.transactions.length == before && !entitlement.pro) {
+      purchaseNotice.value = PurchaseNotice.restoredNone;
+    }
+  }
+
+  /// Yalnız test sağlayıcısında: sonraki test ödemesinin sonucu.
+  FakePurchaseGateway? get fakeGateway => purchases is FakePurchaseGateway ? purchases as FakePurchaseGateway : null;
+
+  // -------------------------------------------------------------- projeler
+
+  Future<void> refreshProjects() async {
+    projects = await repo.listProjects();
+    notifyListeners();
+  }
+
+  List<Project> get activeProjects => projects.where((p) => p.status == ProjectStatus.active).toList();
+  List<Project> get archivedProjects => projects.where((p) => p.status != ProjectStatus.active).toList();
+  int get activeCount => projects.where((p) => p.countsAsActive).length;
+
+  /// Ücretsiz kotada yeni aktif proje açılabilir mi?
+  bool get canCreateActiveProject => limits.maxActiveProjects == null || activeCount < limits.maxActiveProjects!;
+
+  Project? get lastProject {
+    final act = activeProjects;
+    if (act.isEmpty) return null;
+    act.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return act.first;
+  }
+
+  List<PaletteEntry> paletteFor(List<ThreadColor> threads) {
+    final symbols = assignSymbols(threads.length);
+    return [for (var i = 0; i < threads.length; i++) PaletteEntry(thread: threads[i], symbol: symbols[i])];
+  }
+
+  /// Üretim sonucundan proje oluşturur ve kaydeder.
+  Future<Project> createProject({
+    required String name,
+    required ProjectKind kind,
+    required PatternGrid grid,
+    required List<ThreadColor> palette,
+    required GenerationSettings settings,
+    Uint8List? sourceRgb8,
+    Uint8List? normalizedSource,
+    Uint8List? fullSource,
+    BitMask? protect,
+    bool isSample = false,
+  }) async {
+    final now = DateTime.now().toUtc();
+    final pid = newId();
+    final rev = PatternRevision(
+      id: newId(),
+      projectId: pid,
+      createdAt: now,
+      settings: settings,
+      grid: grid,
+      baseGrid: grid.copy(),
+      palette: paletteFor(palette),
+      sourceRgb8: sourceRgb8,
+      protect: protect?.copy(),
+    );
+    final p = Project(
+      id: pid,
+      name: name,
+      kind: kind,
+      createdAt: now,
+      updatedAt: now,
+      activeRevisionId: rev.id,
+      revisionIds: [rev.id],
+      isSample: isSample,
+      hasSource: normalizedSource != null,
+      keepFullSource: fullSource != null,
+      totalStitches: grid.stitchCount,
+      colorCount: palette.length,
+    );
+    await repo.createProject(p, rev, source: normalizedSource, fullSource: fullSource);
+    await refreshProjects();
+    return p;
+  }
+
+  /// Örnek proje (aktif proje hakkını tüketmez). [pro] = 84 × 56 Pro demo.
+  Future<Project> createSample({required bool pro, required String name}) async {
+    final image = buildDemoParrot();
+    final cols = pro ? 84 : 60, rows = pro ? 56 : 40;
+    final settings = GenerationSettings(cols: cols, rows: rows, count: 14, marginCm: 5, maxColors: pro ? 18 : 12);
+    final job = engine.generate(
+      PatternRequest(
+        image: image,
+        cols: cols,
+        rows: rows,
+        maxColors: settings.maxColors,
+        catalog: catalog.threads,
+        seed: settings.seed,
+        cleanup: settings.cleanup,
+      ),
+    );
+    final res = (await job.result)[PaletteMode.detailed]!;
+    final png = encodePngRgba(image);
+    return createProject(
+      name: name,
+      kind: ProjectKind.sample,
+      grid: res.grid,
+      palette: res.palette,
+      settings: settings,
+      sourceRgb8: res.sourceRgb8,
+      normalizedSource: png,
+      isSample: true,
+    );
+  }
+
+  Future<void> setStatus(Project p, ProjectStatus s) async {
+    p.status = s;
+    p.updatedAt = DateTime.now().toUtc();
+    await repo.saveProject(p);
+    await refreshProjects();
+  }
+
+  Future<void> renameProject(Project p, String name) async {
+    p.name = name.trim().isEmpty ? p.name : name.trim();
+    await repo.saveProject(p);
+    await refreshProjects();
+  }
+
+  /// Yalnız kullanıcı onayından sonra çağrılır.
+  Future<void> deleteProject(Project p) async {
+    await repo.deleteProject(p.id);
+    await refreshProjects();
+  }
+
+  // -------------------------------------------------------------- envanter
+
+  Set<String> get ownedKeys => {
+    for (final e in inventory)
+      if (e.owned) e.key,
+  };
+
+  InventoryEntry? inventoryFor(String key) {
+    for (final e in inventory) {
+      if (e.key == key) return e;
+    }
+    return null;
+  }
+
+  /// Katalogda olmayan, kullanıcı CSV'sinden gelen iplikler.
+  List<ThreadColor> get userThreads => [
+    for (final e in inventory)
+      if (e.rgb != null && catalog.byKey(e.key) == null) ThreadColor(brand: e.brand, code: e.code, name: e.name, rgb: e.rgb!),
+  ];
+
+  bool get canAddInventory => limits.maxInventory == null || inventory.length < limits.maxInventory!;
+
+  Future<void> upsertInventory(InventoryEntry e) async {
+    await repo.putInventory(e);
+    inventory = await repo.listInventory();
+    notifyListeners();
+  }
+
+  Future<void> removeInventory(String key) async {
+    await repo.deleteInventory(key);
+    inventory = await repo.listInventory();
+    notifyListeners();
+  }
+
+  /// CSV önizlemesini uygular; önceki envanter geri alma için saklanır. Ücretsiz kotayı aşan satırlar alınmaz.
+  /// [owned] kapalıysa yeni satırlar yalnız renk listesi olarak eklenir; var olan işaret korunur.
+  Future<int> applyCsvImport(CsvImportPreview preview, {bool owned = true}) async {
+    _inventoryBeforeImport = [...inventory];
+    final byKey = {for (final e in inventory) e.key: e};
+    var added = 0;
+    for (final e in preview.entries) {
+      final isNew = !byKey.containsKey(e.key);
+      if (isNew && limits.maxInventory != null && byKey.length >= limits.maxInventory!) continue;
+      final prev = byKey[e.key];
+      byKey[e.key] = prev == null ? e.copyWith(owned: owned) : e.copyWith(stockMeters: prev.stockMeters, owned: prev.owned || owned);
+      added++;
+    }
+    await repo.replaceInventory(byKey.values.toList());
+    inventory = await repo.listInventory();
+    notifyListeners();
+    return added;
+  }
+
+  Future<void> undoCsvImport() async {
+    final prev = _inventoryBeforeImport;
+    if (prev == null) return;
+    await repo.replaceInventory(prev);
+    _inventoryBeforeImport = null;
+    inventory = await repo.listInventory();
+    notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- yedek
+
+  /// Yedeği doğrular ve yeni kopya olarak ekler. Mevcut projeler değişmez.
+  /// Dönen değer: (proje, arşive mi alındı).
+  Future<(Project, bool)> importBackupBytes(Uint8List bytes) async {
+    final c = await importBackupInBackground(bytes);
+    var archived = false;
+    if (!canCreateActiveProject) {
+      c.project.status = ProjectStatus.archived;
+      archived = true;
+    }
+    final active = c.revisions.firstWhere((r) => r.id == c.project.activeRevisionId);
+    c.project.totalStitches = active.grid.stitchCount;
+    c.project.doneStitches = _done(active);
+    c.project.colorCount = active.palette.length;
+    await repo.importProject(c.project, c.revisions, source: c.source, view: c.view);
+    await refreshProjects();
+    return (c.project, archived);
+  }
+
+  int _done(PatternRevision r) {
+    var n = 0;
+    for (var i = 0; i < r.grid.length; i++) {
+      if (r.grid.cells[i] != kEmptyCell && r.progress[i]) n++;
+    }
+    return n;
+  }
+}

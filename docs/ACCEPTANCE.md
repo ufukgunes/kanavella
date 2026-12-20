@@ -1,0 +1,92 @@
+# Kabul testleri raporu (K01–K17)
+
+Tarih: 2026-12-20 · Flutter 3.50.1 · Windows 11 geliştirme makinesi; Android öykünücüsü (Pixel 7 profili, API 35) ve başsız Chrome.
+Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçti**, **Kısmen** (otomatik kısım geçti, bir bölümü elle/cihazda doğrulanmadı), **Çalıştırılamadı**.
+
+| No | Kriter (özet) | Durum | Kanıt | Not |
+| --- | --- | --- | --- | --- |
+| K01 | 84 × 56, 14 ct, 5 cm pay → 15,24 × 10,16 cm desen, 25,24 × 20,16 cm kumaş | Geçti | `engine_test.dart` K01 | Satın alma önerisi yukarı yuvarlanır (26 × 21 cm). |
+| K02 | 60 × 60/15 renk ücretsiz; 61 × 60 veya 16 renk Pro | Geçti | `storage_app_test.dart` K02, `k02_flow_test.dart` | Sınır mantığı ve `fitSettingsToLimits` (yatay/dikey oranlar) test edildi. Arayüz akışı: Kurulum ekranında 84 × 56/16 renk → "Pro önizleme" → ödeme sayfasında "Ücretsiz sınırlara indir" → 60 × 40/15 renk proje oluşur, fotoğraf korunur, Pro açılmaz. |
+| K03 | Sabit görsel + tohum, üç çalıştırma aynı | Geçti | `engine_test.dart` K03 | Grid, kodlar ve semboller birebir aynı. |
+| K04 | ΔE00 (Sharma çiftleri) ≈ 2,0425 ± 0,0001, sıfır ve simetri | Geçti | `engine_test.dart` K04 | Sharma tablosundan ek çiftler de doğrulandı. |
+| K05 | Saydam alan, tek renk, döndürülmüş JPEG | Geçti | `engine_test.dart` K05 | Siyah hale yok; EXIF yönü 6 doğru; tek renk → tek kod. |
+| K06 | Yalnız K001/K003 envanteri, K003 miktarı belirsiz | Geçti | `acceptance_extra_test.dart` K06 | Başka kod yok; belirsiz stok "Miktar bilinmiyor" olarak ayrılır; boş envanterde hata, sessiz geri dönüş yok. |
+| K07 | İzole nokta, korumalı göz, çapraz çizgi, boş alan | Geçti | `engine_test.dart` K07 | Korunan ve elle düzenlenen hücreler değişmez; geri alma tam eşleşir (`storage_app_test.dart` birleştirme/geri alma). |
+| K08 | 4 704 kare, 504 boş, 1 050 tamam → %25 | Geçti | `engine_test.dart` K08 | Sürüklemede aynı kare iki kez geçilince sayım bozulmaz. |
+| K09 | Zorla kapatma sonrası ilerleme korunur | Geçti | `storage_app_test.dart` K09 | Her işaretleme hareketi atomik olay olarak hemen yazılır; kapatmadan sonra yeni depo örneği olayları yeniden oynatır, tekrar eden olay tek uygulanır. Konum/odak rengi 0,6 sn gecikmeli ve uygulama arka plana geçerken kaydedilir; Android öykünücüsünde 54 kare işaretlendi, `am force-stop` ile süreç öldürüldü; yeniden açılışta "%2,3 tamam" geri geldi. |
+| K10 | Boyut değiştir ve önceki revizyona dön | Geçti | `storage_app_test.dart` K10 | Düzenleme → yeni revizyon, eski revizyona kayıpsız dönüş. Boyut değiştirme (10 × 8 → 12 × 9) yeni revizyonda işaret taşımaz, eski revizyona dönünce 20 işaret geri gelir; aynı boyutta yeniden üretimde yalnız rengi değişmeyen hücrelerin işareti taşınır (D18). |
+| K11 | 84 × 56, 40 × 40 sayfa → 6 şema sayfası, 4 704 koordinat | Geçti | `pdf_backup_test.dart` K11 | Letter, vurgu ve 25 hücre/sayfa ile 12 sayfa da üretildi. |
+| K12 | Kalibre edilmiş iplik → 9,9 m ihtiyaç, 5,9 m açık, 1 çile | Geçti | `engine_test.dart` K12 | |
+| K13 | Bozuk yedek, geçersiz grid, yeni şema sürümü | Geçti | `pdf_backup_test.dart` K13 | Açıklamalı hata; mevcut veri değişmez. İçe aktarma yeni kimlikle kopya oluşturur. |
+| K14 | Ağ kapalıyken çalışma | Geçti | `acceptance_extra_test.dart` K14 | Uygulama kodunda ağ isteği yok, yazı tipleri ve katalog pakette; tüm testler ağsız çalışır. Android öykünücüsünde uçak modunda uygulama açıldı, proje açıldı ve PDF üretilip önizlendi. Web: `tool/web_offline_check.dart` sunucuyu kapatıp yeniden yükledi; uygulama service worker önbelleğinden açıldı, üçüncü taraf istek sayısı 0 (D25). Mağaza satın alması doğası gereği ağ ister. |
+| K15 | Ödeme iptali, geri yükleme, çift bildirim | Kısmen | `storage_app_test.dart` K15 | Test sağlayıcısıyla başarı, iptal, bekleme, tekrar, iade; test yetkisi canlı derlemede reddedilir. Uygulama dinlemeden önce gelen bekleyen işlem ve mağaza istisnası `audit2_regression_test.dart` içinde sahte mağaza platformuyla test edildi (D42). Gerçek mağaza ürünü tanımlı olmadığından canlı akış çalıştırılamadı; sürüm derlemesi "ürün kurulmadı" gösterir. |
+| K16 | Beş dil, Türkçe karakter, küçük ekran, büyük yazı | Kısmen | `l10n_theme_test.dart`, `widget_smoke_test.dart`, `screens_small_test.dart`, `acceptance_extra_test.dart` K16 | Beş dilde anahtar ve yer tutucu eşleşmesi, tema kontrastı ≥ 4,5, piksel yazı tipinde TR/DE/ES/PT harfleri, PDF yazı tipinde tüm semboller. 320 × 568 ekranda 2× yazıyla ana ekran, proje ekranının beş sekmesi, kurulum, envanter, metin ve ayarlar ekranları taşmadan açılır (bu testler üç taşma hatası buldu, düzeltildi). Kırpma ekranı 320 × 568/2× yazı/Almanca ile test edildi ("İleri" düğmesi ekranda kalır, D27). Öykünücüde çok yer tutuculu metinlerde parametre sırası hatası bulundu ("40 × 60" yerine "60 × 40"); ARB meta verisiyle düzeltildi ve tüm çok yer tutuculu anahtarlar için regresyon testi eklendi. TalkBack öykünücüde açıldı, dokunarak keşifte öğeleri odaklıyor; tam sesli tur yapılmadı. Erişilebilirlik ağacı denetimiyle renk kutularına iplik etiketi, iplik menülerine ipucu eklendi, yinelenen logo ve ilerleme halkası etiketleri kaldırıldı, telefonda klavye ipucu gizlendi; desen görünümüne imleç eylemleri ve hücre okuması eklendi (D41, `audit2_regression_test.dart`; gerçek TalkBack ile denenmedi); anlam etiketleri widget testlerinde ve uiautomator dökümünde kontrol edildi. |
+| K17 | 500 × 500, 120 renk, iptal, yeniden üret | Kısmen | `performance_test.dart`, `integration_test/k17_device_test.dart`, `acceptance_extra_test.dart` K17 | Masaüstü VM: üç mod 3,1 sn. Android öykünücüsü (profil, ayrı Isolate): 5,9 sn, bellek tepe 219 MB (RSS), iptalden sonra yeni 200 × 200 iş 0,9 sn; iptal edilen eski iş yeni işi ezmez. 500 × 500 desende yakınlaştırma build p50 2,3 ms. Gerçek telefonda ve gerçek GPU ile ölçülmedi (öykünücü raster süresi yazılımsal GPU nedeniyle temsil edici değil). Ayrıntı: [PERFORMANCE.md](PERFORMANCE.md). |
+
+## Uçtan uca akış
+
+Örnek görsel → desen → PDF → işaretleme → yeniden açma zinciri bileşen düzeyinde test edildi: örnek proje motorla üretilir (`createSample`), PDF aynı revizyondan üretilir, işaretler olay günlüğüne yazılır ve yeniden açılışta geri gelir, yedek dışa/içe aktarılır. Proje ekranının beş sekmesi widget testinde hatasız açılır.
+
+**Cihazda tam ücretsiz akış (2026-12-18, Android öykünücüsü API 35, sürüm APK'sı, uçak modu açık):** sistem fotoğraf seçicisinden fotoğraf (izin istemeden) → kırpma → kumaş ve boyut (üç seçenek karşılaştırması) → 60 × 45 / 11 renk proje → düzenle sekmesinde boyama → işle sekmesinde 52 hücre işaretleme → yedeği İndirilenler'e dışa aktarma (sistem kaydetme penceresi) → ana ekrandan geri yükleme (kopya; ücretsiz sürümde tek etkin proje sınırı nedeniyle arşive alınır, boyamalar ve işaretler eksiksiz) → PDF önizleme (6 sayfa, düzenlemeler yansımış) → zorla kapatma ve yeniden açma (ilerleme ve son yedek tarihi korunur). Hepsi ağ olmadan çalıştı.
+
+**Bu turda cihazda bulunan ve düzeltilen hatalar** (her biri için eski kodda başarısız olan regresyon testi eklendi):
+
+- Kırpma ekranında fotoğraf görünmüyordu: çerçeve görsele tam eşitken kayan nokta yuvarlaması `double.clamp` sınırlarını ters çevirip hata fırlatıyordu (ekran boyutuna bağlı; 1080 × 2400 öykünücüde ve 1440 × 3120 testte). `clampSpan` ile düzeltildi; kırpma ekranı altı ekran boyutu, iki yön, tüm oranlar ve döndürmede test edilir.
+- Düzenlemede sürüklemenin ilk 2–3 hücresi boyanmıyordu: vuruş hazırlığı (ilk değişiklik noktası, gerekirse yeni revizyon) asenkrondu ve o sırada gelen dokunuşlar atılıyordu. Artık sıraya alınıp hazırlık bitince doğru revizyona uygulanıyor; parmak erken kalkarsa da kaydediliyor.
+- Proje adı "1000000018" çıkıyordu: Android fotoğraf seçicisi dosya adı yerine medya kimliği veriyor. Sayısal/geçici adlar yerine varsayılan ad ("Desenim") önerilir.
+- "1 revisions", "1 chart pages": ICU çoğul biçimine geçildi (EN/DE/ES/PT; Türkçede sayıdan sonra tekil).
+- Desen görünümü `minScale` çok küçük desende büyük ekranda `maxScale`'i aşarsa yakınlaştırma hata verebilirdi; aynı yardımcıyla korundu.
+
+**Kod denetiminde bulunan ve düzeltilen hatalar (2026-12-19).** Testleri `audit_regression_test.dart`, `audit2_regression_test.dart` ve `storage_failure_test.dart` dosyalarında:
+
+- Veri kaybı: silinen proje ekran kapanırken geri yazılıyordu; 57'den fazla revizyonlu yedek geri yüklenemiyordu; hızlı art arda düzenlemelerde dokunuş kaybolabiliyordu; kayıt hatası (depolama dolu) bildirilmiyordu; yarıda kalan yazımdan sonraki ilk kayıt kaybolabiliyor, başlığı bozuk veri dosyası sessizce siliniyordu (D33, D39, D40).
+- Yanlış sonuç: iptalden sonra eski desen yeni ayarlarla kaydedilebiliyordu; birleştirme geri alınınca önce/sonra karşılaştırması bozuluyordu; revizyon değişince seçili renk yeni palette geçersiz sıraya düşebiliyordu; bilinmeyen stok "alınacak bir şey yok" sayılıyordu (D32, D34, D37).
+- Takılma: üretim isolate'i beklenmedik biçimde ölürse ekran sonsuza dek bekliyordu; mağaza hatası ödeme ekranını kilitliyordu; önceki oturumdan kalan ödeme kaybolabiliyordu (D42).
+- Görünüm ve erişilebilirlik: işaretlemeden sonra "Geri al" düğmesi bir sonraki çizime kadar gri kalıyordu (öykünücüde görüldü); desen ekranın dışına kaydırılabiliyordu; TalkBack'te çift dokunma hep sol üst hücreyi değiştiriyordu; klavyeyle odaklanan yakınlaştırma düğmesinde boşluk tuşu düğme yerine hücreyi işaretliyordu; 500 × 500 desenin PDF kapak haritası sayfadan taşıyordu (D41).
+
+**Yayın hazırlığında bulunan ve düzeltilen sorunlar (2026-12-20).** Ekran görüntüleri gerçek bileşenlerden üretilirken ve 31 örnekli motor denemesinde:
+
+- Kurulum ekranındaki seçenek kartlarında desenin üstünde ve altında yarım ekranlık boşluk kalıyordu.
+- Önizleme sekmesinde işlenmiş hücrelerin rengi işaret katmanı yüzünden farklı görünüyordu (D49).
+- Demo renk adları her dilde İngilizce çıkıyordu; Portekizce metinlerde iki hitap biçimi karışmıştı (D48).
+- Demo katalogda mat ve pastel ton azdı; ortalama renk farkı yaklaşık %30 düşürüldü (D46, [ENGINE_EVAL.md](ENGINE_EVAL.md)).
+- İçe aktarılan CSV listesi "Ayrıntılı" seçenekte kullanılmıyordu (D47). Testleri `release_test.dart` içinde.
+- CSV içe aktarma bildirimi kendiliğinden kapanmıyor, sonraki ekranlara taşınıp seçeneklerin üstünü örtüyordu (öykünücüde görüldü). Ücretsiz sınır yüzünden alınmayan satırlar artık bildirimde yazıyor.
+- Listede iplik varken hiçbiri "elimde var" değilse "listen boş" deniyordu.
+
+**Cihazda denenenler (2026-12-20, Android öykünücüsü API 35, sürüm APK):** uyarlamalı simge ve açılış ekranı, sistem dosya seçicisinden CSV içe aktarma, geri alma ve bildirimin kendiliğinden kapanması, 15 renklik kendi listesinden desen üretimi, gizlilik ekranı, fotoğraf seçici → kırpma → üç seçenek, örnek proje, PDF önizleme (renk değeri sütunu dahil).
+
+## Platform farkları
+
+| Konu | Android / iOS | Web |
+| --- | --- | --- |
+| Motor | Ayrı Isolate, iptalde öldürülür | Ana iş parçacığında aşamalı, kooperatif iptal (D22) |
+| Depolama | sembast dosyası (uygulama destek klasörü) | IndexedDB; tarayıcı verisi silinebilir uyarısı ana ekranda |
+| Satın alma | Mağaza (sürüm) / test sağlayıcısı (debug) | Yok; Pro önizlenir, satın alınamaz |
+| Paylaşım | Sistem paylaşım sayfası | Dosya indirme |
+| PDF önizleme | `Printing.raster` | `Printing.raster` (pdf.js); kullanılamazsa kaydetme seçeneği |
+| Ağsız açılış | Paket içinde, ağ gerekmez | İlk açılış ağ ister; sonra `kanavella_sw.js` önbelleğinden açılır |
+| Yazı tipi yedeği | Sistem yazı tipleri | Yalnız paketteki Noto Sans; emoji/CJK gibi paket dışı karakterler için yedek yazı tipi indirilmez (kutucuk görünebilir) |
+| Kenar hareketi | Android geri hareketi payı desen sığdırmasında boş bırakılır | Yok |
+
+## Derleme durumu
+
+| Hedef | Durum |
+| --- | --- |
+| Web (`flutter build web --release`) | Başarılı; wasm ön kontrolü de geçti; başsız Chrome çevrimdışı kontrolü geçti (üçüncü taraf istek 0) |
+| Android (`flutter build apk --debug`) | Başarılı; API 35 öykünücüsünde K09, K14 ve temel akış denendi |
+| Android sürüm APK (`flutter build apk --release`) | Başarılı (AOT + R8, 68 MB, üç işlemci mimarisi; mağaza telefona yalnız birini indirir); anahtar yoksa debug anahtarıyla imzalı. Öykünücüde tam akış denendi |
+| Android mağaza sürümü (AAB) | Başarılı; imza hattı geçici anahtarla denendi ve doğrulandı. Gerçek yükleme anahtarı yok |
+| iOS | Derlenmedi; macOS + Xcode + Apple hesabı gerekir (`.github/workflows/ios-build.yml` imzasız derlemeyi denetler) |
+
+## Şartname §12 tamamlanma listesi
+
+| Madde | Durum |
+| --- | --- |
+| Çalışan kaynak, örnek proje, özgün demo kataloğu, kaynak/izin tablosu | Tamam (`samples/`, README) |
+| README, kurulum ve derleme komutları, bağımlılıklar ve lisanslar | Tamam |
+| K01–K17 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
+| Android, iOS, web gerçek derleme durumu | Tamam; iOS derlenmedi |
+| Üretim kataloğunda doğrulanmamış gerçek renk kodu veya demo satın alma yok | Tamam: yalnız "DEMO" etiketli özgün renkler; sürüm derlemesinde test satın alması kabul edilmez |
+| Harici yedek, uygulama kapanması, çevrimdışı kullanım, ücretsiz tam akış | Tamam (öykünücüde) |
+| Yayından önce ad, gizlilik metni, ikon, fiyat, fiziksel numune, PDF baskısı | Gizlilik metni ve ikonlar hazır; kalanı kişinin yapması gerekir ([RELEASE.md](RELEASE.md)) |
