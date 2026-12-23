@@ -66,6 +66,18 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 | `dart run tool/make_icons.dart` | Uygulama simgeleri ve açılış görselleri |
 | `dart run tool/make_samples.dart` | `samples/` |
 
+### GitHub iş akışları
+
+| İş akışı | Ne zaman | İş |
+| --- | --- | --- |
+| Denetim (`ci.yml`) | Her gönderim ve çekme isteği | Biçim, analiz, testler, yayın denetimi, web derlemesi (Linux) |
+| iOS derleme denetimi (`ios-build.yml`) | Elle | İmzasız iOS sürüm derlemesi |
+| iOS simülatör denemesi (`ios-simulator.yml`) | Elle | iPhone simülatöründe uçtan uca akış ve ekran görüntüleri |
+| iOS TestFlight (`ios-testflight.yml`) | Elle | İmzalı derleme ve TestFlight'a yükleme; Apple hesabı ister, henüz denenmedi |
+| Web yayını (`web-pages.yml`) | Elle | Web sürümü ve gizlilik sayfası GitHub Pages'e; henüz çalıştırılmadı |
+
+Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
+
 ### Örnek proje
 
 `samples/` klasöründe özgün papağan örneği: `parrot-84x56.pdf` (kapak, renk anahtarı, 6 şema sayfası), `parrot-84x56.kanavella` (ilk üç satırı işlenmiş yedek; uygulamada "Yedekten geri yükle" ile açılır) ve `parrot-84x56.png` önizleme. Yeniden üretmek için: `dart run tool/make_samples.dart`. Uygulama içinde aynı örnek ana ekrandaki "Örnek dene" ile oluşturulur. Uygulama simgeleri `dart run tool/make_icons.dart` ile özgün logodan üretilir.

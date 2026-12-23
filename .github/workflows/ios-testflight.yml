@@ -1,0 +1,97 @@
+# Yalnız elle başlatılır (Actions → iOS TestFlight → Run workflow).
+# Mac olmadan imzalı iOS derlemesi yapıp App Store Connect'e (TestFlight) yükler.
+#
+# HENÜZ DENENMEDİ: Apple geliştirici hesabı olmadan çalıştırılamaz. İlk kullanımda
+# hata çıkarsa günlükteki xcodebuild satırına bakın.
+#
+# Gerekenler (Settings → Secrets and variables → Actions → New repository secret):
+#   APPLE_TEAM_ID          10 karakterlik ekip kimliği (developer.apple.com → Membership)
+#   ASC_KEY_ID             App Store Connect API anahtar kimliği
+#   ASC_ISSUER_ID          App Store Connect "Issuer ID"
+#   ASC_KEY_P8             .p8 anahtar dosyasının tüm metni (BEGIN/END satırları dahil)
+# API anahtarı: App Store Connect → Users and Access → Integrations → App Store Connect API,
+# rol "Admin" (bulutta imza sertifikası ve profil oluşturabilmesi için).
+# App Store Connect'te com.guneslabs.kanavella kimliğiyle uygulama kaydı önceden açılmış olmalı.
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Derleme numarası (her yüklemede bir öncekinden büyük olmalı)
+        required: true
+      runner:
+        description: macOS sunucusu
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-15-intel
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - name: Gizli değerler tanımlı mı
+        run: |
+          missing=""
+          for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Eksik gizli değer:$missing (dosyanın başındaki açıklamaya bakın)"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - name: Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter test
+      - name: API anahtarını geçici dosyaya yaz
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - name: Flutter derlemesi (imzasız, sürüm ayarları)
+        run: flutter build ios --release --no-codesign --build-number "${{ inputs.build_number }}"
+      - name: Arşivle (bulutta otomatik imza)
+        run: |
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            archive
+      - name: Yükle (App Store Connect / TestFlight)
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Geçici anahtarı sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

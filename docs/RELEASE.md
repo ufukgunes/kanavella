@@ -63,7 +63,19 @@ flutter build ipa --release
 4. Şifreleme sorusu: `ITSAppUsesNonExemptEncryption = false` (uygulama özel şifreleme kullanmaz).
 5. Metinler `store/listing/ios/<dil>/`; App Privacy yanıtı "Data Not Collected" (bkz. [store/DECLARATIONS.md](../store/DECLARATIONS.md)).
 
-Mac yoksa `.github/workflows/ios-build.yml` elle başlatılabilir; imzasız derlemenin geçip geçmediğini gösterir (GitHub macOS süresi kullanır).
+### Mac olmadan (GitHub Actions)
+
+Depo herkese açık olduğu sürece macOS sunucu süresi ücretsizdir. Üç iş akışı da elle başlatılır (Actions → iş akışı → Run workflow):
+
+| İş akışı | İş | Gerekenler |
+| --- | --- | --- |
+| iOS derleme denetimi (`ios-build.yml`) | Analiz, testler, imzasız sürüm derlemesi | Yok |
+| iOS simülatör denemesi (`ios-simulator.yml`) | Uygulamayı iPhone simülatöründe açar, `integration_test/app_smoke_test.dart` akışını çalıştırır; ekran görüntüleri "ios-screenshots" eki olarak indirilir | Yok |
+| iOS TestFlight (`ios-testflight.yml`) | İmzalı derleme ve App Store Connect'e yükleme | Apple geliştirici hesabı, App Store Connect API anahtarı ve dört gizli değer (dosyanın başında). **Henüz denenmedi.** |
+
+arm64 macOS sunucusu 15 dakika içinde bulunamazsa iş "not acquired" hatasıyla iptal olur; "runner" seçeneğinde `macos-15-intel` seçilerek yeniden başlatılabilir.
+
+TestFlight'a yüklenen derleme, App Store Connect'te iç test grubuna eklenip iPhone'daki TestFlight uygulamasıyla kurulur. Mağaza gönderimi (ekran görüntüleri, metinler, inceleme) App Store Connect'in web arayüzünden yapılır.
 
 ## 4. Satın alma kontrol listesi
 
@@ -84,6 +96,8 @@ dart run tool/web_offline_check.dart
 ```
 
 `build/web` klasörünü herhangi bir statik barındırmaya koyun (HTTPS şart; service worker ister). `index.html`, `flutter_bootstrap.js` ve `kanavella_sw.js` için `Cache-Control: no-cache` verin. Gizlilik sayfası `/privacy.html` adresinde olur.
+
+**GitHub Pages ile (ücretsiz).** Settings → Pages → Source: "GitHub Actions" seçin, ardından Actions → "Web yayını" (`web-pages.yml`) → Run workflow. Adresler `https://<kullanıcı>.github.io/kanavella/` ve `.../kanavella/privacy.html` olur; ikincisi mağazalardaki gizlilik politikası alanına yazılabilir. Pages önbellek başlıklarını değiştirmeye izin vermez (10 dakika); yeni sürüm açık sekmelerde en geç bir sonraki açılışta görünür. Bu iş akışı hiç çalıştırılmadı.
 
 ## 6. Fiziksel doğrulama
 
