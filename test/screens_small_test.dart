@@ -7,7 +7,10 @@ import 'package:kanavella/pattern_engine/demo_images.dart';
 import 'package:kanavella/pattern_engine/image_input.dart';
 import 'package:kanavella/pattern_engine/sampler.dart';
 import 'package:kanavella/presentation/screens/crop_screen.dart';
+import 'package:kanavella/presentation/screens/home_screen.dart';
 import 'package:kanavella/presentation/screens/inventory_screen.dart';
+import 'package:kanavella/presentation/screens/privacy_screen.dart';
+import 'package:kanavella/presentation/screens/project_screen.dart';
 import 'package:kanavella/presentation/screens/settings_screen.dart';
 import 'package:kanavella/presentation/screens/setup_screen.dart';
 import 'package:kanavella/presentation/screens/text_pattern_screen.dart';
@@ -60,6 +63,43 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
   }
+
+  testWidgets('K16 ana ekran, gizlilik ve beş proje sekmesi: küçük ekran + 2× yazı (de)', (tester) async {
+    tester.view.physicalSize = const Size(640, 1136);
+    tester.view.devicePixelRatio = 2;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final (app, id) = (await tester.runAsync(() async {
+      final a = AppController(
+        repo: Repository(await databaseFactoryMemory.openDatabase('small-${_n++}')),
+        engine: EngineRunner(),
+        purchases: FakePurchaseGateway(delay: Duration.zero),
+      );
+      await a.init();
+      await a.setLocale(const Locale('de'));
+      final p = await a.createSample(pro: false, name: 'Papagei 60 × 40');
+      return (a, p.id);
+    }))!;
+    Future<void> show(String name, Widget w) async {
+      await tester.pumpWidget(KanavellaApp(controller: app, home: w));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.takeException(), isNull, reason: name);
+      // Yükleniyor ekranında kalmadı: proje gerçekten çizildi.
+      if (name.startsWith('project')) expect(find.byType(NavigationBar), findsOneWidget, reason: name);
+    }
+
+    await show('home', const HomeScreen());
+    await show('privacy', const PrivacyScreen());
+    for (final t in ProjectTab.values) {
+      await show('project ${t.name}', ProjectScreen(projectId: id, initialTab: t));
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   testWidgets('K16 crop: küçük ekran + 2× yazı (de), saydamlık ve odak bölgesi seçenekleri açık', (tester) async {
     tester.view.physicalSize = const Size(640, 1136);
