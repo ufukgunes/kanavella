@@ -255,7 +255,7 @@ class _ContinueCard extends StatelessWidget {
                     Text(l.homeContinue, style: Theme.of(context).textTheme.labelLarge),
                     Text(project.name, style: Theme.of(context).textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
                     const SizedBox(height: 4),
-                    Text(f == null ? l.noStitchesToDo : l.progressPercent(fmtNum(context, f * 100, decimals: 1))),
+                    Text(f == null ? l.noStitchesToDo : progressLabel(context, f)),
                     Text(
                       project.lastBackupAt == null ? l.neverBackedUp : l.lastBackup(fmtDate(context, project.lastBackupAt!)),
                       style: Theme.of(context).textTheme.bodySmall,
@@ -359,9 +359,7 @@ class _ProjectTile extends StatelessWidget {
         onTap: onTap,
         leading: _ProgressRing(fraction: f),
         title: Text(project.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          [f == null ? l.noStitchesToDo : l.progressPercent(fmtNum(context, f * 100, decimals: 1)), l.colorsLabel(project.colorCount), ...badges].join(' · '),
-        ),
+        subtitle: Text([f == null ? l.noStitchesToDo : progressLabel(context, f), l.colorsLabel(project.colorCount), ...badges].join(' · ')),
         trailing: const Icon(Icons.chevron_right),
       ),
     );

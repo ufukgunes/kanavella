@@ -20,7 +20,8 @@ Locale resolveLocale(List<Locale>? device) {
   return const Locale('en');
 }
 
-const _localizations = <LocalizationsDelegate<Object?>>[
+/// Uygulamanın yerelleştirme kaynakları; testler de aynılarını kullanır.
+const kAppLocalizationsDelegates = <LocalizationsDelegate<Object?>>[
   AppLocalizations.delegate,
   GlobalMaterialLocalizations.delegate,
   GlobalWidgetsLocalizations.delegate,
@@ -57,7 +58,7 @@ class _StartupErrorAppState extends State<StartupErrorApp> {
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: _localizations,
+    localizationsDelegates: kAppLocalizationsDelegates,
     localeListResolutionCallback: (device, supported) => resolveLocale(device),
     home: Builder(
       builder: (context) {
@@ -118,7 +119,7 @@ class KanavellaApp extends StatelessWidget {
           themeMode: controller.themeMode,
           locale: controller.locale,
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: _localizations,
+          localizationsDelegates: kAppLocalizationsDelegates,
           localeListResolutionCallback: (device, supported) => resolveLocale(device),
           home: home ?? const HomeScreen(),
         ),

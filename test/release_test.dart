@@ -23,6 +23,7 @@ import 'package:kanavella/presentation/screens/inventory_screen.dart';
 import 'package:kanavella/presentation/screens/privacy_screen.dart';
 import 'package:kanavella/presentation/screens/settings_screen.dart';
 import 'package:kanavella/presentation/screens/setup_screen.dart';
+import 'package:kanavella/presentation/widgets/common.dart';
 import 'package:kanavella/presentation/widgets/grid_preview.dart';
 import 'package:kanavella/storage/repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -297,6 +298,39 @@ void main() {
     expect(read('ios/Runner/Info.plist'), contains(value(read('ios/Runner/en.lproj/InfoPlist.strings'))));
     // Uygulama Portekizcede "você/seu" kullanır; "tu" biçimi karışmasın.
     expect(value(read('ios/Runner/pt.lproj/InfoPlist.strings')), isNot(matches(RegExp(r'\b(teu|tua|tens|escolheste)\b'))));
+  });
+
+  testWidgets('ilerleme yüzdesi her ekranda aynı biçimde ve bitmeden %100 olmaz', (tester) async {
+    final out = <String>[];
+    for (final loc in const [Locale('en'), Locale('tr')]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: loc,
+          localizationsDelegates: kAppLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (c) {
+              out.addAll([
+                for (final f in [0.0, 0.123, 0.5, 0.9999, 1.0]) progressLabel(c, f),
+              ]);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+    }
+    expect(out, [
+      '0% done',
+      '12.3% done',
+      '50% done',
+      '99.9% done',
+      '100% done',
+      '%0 tamamlandı',
+      '%12,3 tamamlandı',
+      '%50 tamamlandı',
+      '%99,9 tamamlandı',
+      '%100 tamamlandı',
+    ]);
   });
 
   test('sürüm: pubspec ile uygulamada gösterilen aynı', () {

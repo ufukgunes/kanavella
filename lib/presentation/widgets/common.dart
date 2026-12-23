@@ -36,6 +36,13 @@ String fmtNum(BuildContext context, num v, {int decimals = 0}) {
   return f.format(v);
 }
 
+/// İlerleme yüzdesi her ekranda aynı: aşağı yuvarlanır (bitmeden %100 görünmez),
+/// ondalık yalnız gerekiyorsa gösterilir (0, 12,3, 100).
+String progressLabel(BuildContext context, double fraction) {
+  final tenths = (fraction * 1000 + 1e-9).floor().clamp(0, 1000);
+  return AppLocalizations.of(context).progressPercent(fmtNum(context, tenths / 10, decimals: tenths % 10 == 0 ? 0 : 1));
+}
+
 String fmtDate(BuildContext context, DateTime d) => DateFormat.yMMMd(Localizations.localeOf(context).toString()).add_Hm().format(d.toLocal());
 
 String unitLabel(AppLocalizations l, LengthUnit u) => u == LengthUnit.cm ? l.unitCm : l.unitInch;

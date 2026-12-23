@@ -742,7 +742,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
         Text(l.stitchesLabel(fmtNum(context, stats.stitches))),
         Text(l.colorsLabel(c.rev.palette.length)),
         InfoRow(l.fabricCount, l.countValue(c.rev.settings.count % 1 == 0 ? c.rev.settings.count.toInt() : c.rev.settings.count)),
-        if (p.fraction != null) InfoRow(l.tabStitch, l.progressPercent((p.fraction! * 100).floor())),
+        if (p.fraction != null) InfoRow(l.tabStitch, progressLabel(context, p.fraction!)),
         if (app.stitchesPerHour != null) Text(l.timeEstimate(fmtNum(context, (p.total - p.done) / app.stitchesPerHour!, decimals: 1))),
         const SizedBox(height: 8),
         Text(
@@ -986,10 +986,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    p.fraction == null ? l.noStitchesToDo : l.progressPercent((p.fraction! * 100).floor()),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
+                  Text(p.fraction == null ? l.noStitchesToDo : progressLabel(context, p.fraction!), style: const TextStyle(fontWeight: FontWeight.w700)),
                   Text(l.remainingLabel(fmtNum(context, p.total - p.done))),
                   if (c.view.lastX != null && c.view.lastY != null)
                     Text(l.lastPosition(c.view.lastX! + 1, c.view.lastY! + 1), style: Theme.of(context).textTheme.bodySmall),
