@@ -1,0 +1,93 @@
+// Gerçek uygulama açılışıyla uçtan uca duman testi: ana ekran, örnek proje, sekmeler,
+// PDF önizleme, gizlilik ekranı, isim/tarih deseni. Her adımda ekran görüntüsü alınır.
+// Fotoğraf seçici ve mağaza ödemesi sistem arayüzü olduğu için burada denenmez.
+//
+// Çalıştırma (iOS simülatörü, Android öykünücüsü veya cihaz; cihaz dili İngilizce):
+//   flutter drive --driver=test_driver/integration_test.dart \
+//     --target=integration_test/app_smoke_test.dart -d <cihaz>
+// Görüntüler build/screenshots/ altına yazılır.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kanavella/main.dart' as app;
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('duman: ana akış gerçek eklentilerle çalışır', (tester) async {
+    Future<void> waitFor(Finder f, {int seconds = 40}) async {
+      final end = DateTime.now().add(Duration(seconds: seconds));
+      while (f.evaluate().isEmpty) {
+        if (DateTime.now().isAfter(end)) fail('Görünmedi: $f');
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    var shot = 0;
+    Future<void> screenshot(String name) async {
+      await tester.pump(const Duration(milliseconds: 400));
+      await binding.takeScreenshot('${(++shot).toString().padLeft(2, '0')}-$name');
+    }
+
+    Future<void> tap(Finder f) async {
+      await waitFor(f);
+      await tester.tap(f.first);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    Finder nav(String label) {
+      final bar = find.byType(NavigationBar);
+      return find.descendant(of: bar.evaluate().isNotEmpty ? bar : find.byType(NavigationRail), matching: find.text(label));
+    }
+
+    Future<void> back() async {
+      await tester.pageBack();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    app.main();
+    if (Platform.isAndroid) await binding.convertFlutterSurfaceToImage();
+    await waitFor(find.text('Choose a photo'));
+    await screenshot('home');
+
+    // Örnek proje motorla, ayrı Isolate'te üretilir ve veritabanına yazılır.
+    await tap(find.text('Parrot · 60 × 40 · free'));
+    await waitFor(nav('Stitch'));
+    await screenshot('project');
+    await tap(nav('Stitch'));
+    await screenshot('stitch');
+    await tap(nav('Materials'));
+    await screenshot('materials');
+    await tap(nav('Share'));
+    await screenshot('share');
+
+    // PDF üretilir ve yerel eklentiyle (Printing.raster) sayfa görüntüsüne çevrilir.
+    await tap(find.text('Preview and share'));
+    await waitFor(find.byType(RawImage), seconds: 60);
+    await screenshot('pdf-preview');
+    await back();
+    await back();
+    await waitFor(find.text('Choose a photo'));
+
+    await tap(find.byTooltip('Settings'));
+    await tester.scrollUntilVisible(find.text('Privacy policy'), 300, scrollable: find.byType(Scrollable).first);
+    await tap(find.text('Privacy policy'));
+    await waitFor(find.textContaining('Kanavella works on your device'));
+    await screenshot('privacy');
+    await back();
+    await back();
+
+    await tap(find.text('Name or date'));
+    await screenshot('text');
+    await tap(find.text('Create pattern'));
+    await waitFor(nav('Stitch'));
+    await screenshot('text-project');
+    await back();
+    await waitFor(find.text('Choose a photo'));
+    await screenshot('home-after');
+    expect(find.text('Name or date'), findsWidgets);
+  });
+}

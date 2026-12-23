@@ -1,0 +1,53 @@
+# Yalnız elle başlatılır (Actions → iOS simülatör denemesi → Run workflow).
+# Uygulamayı iPhone simülatöründe açar, integration_test/app_smoke_test.dart akışını
+# gerçek eklentilerle çalıştırır ve ekran görüntülerini "ios-screenshots" eki olarak saklar.
+# İmza, Apple hesabı veya mağaza gerektirmez; hiçbir yere bir şey göndermez.
+name: iOS simülatör denemesi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos integration_test test_driver
+      - name: Simülatörü aç (en yeni iOS, ilk iPhone)
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys, re
+          d = json.load(sys.stdin)["devices"]
+          def ver(k):
+              return [int(x) for x in re.findall(r"\d+", k.split("iOS")[-1])]
+          for k in sorted((k for k in d if "iOS" in k), key=ver, reverse=True):
+              for x in d[k]:
+                  if x["name"].startswith("iPhone"):
+                      print(x["udid"]); sys.exit()
+          ')
+          xcrun simctl list devices | grep "$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Duman testi
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_smoke_test.dart -d "$UDID"
+      - name: Hata durumunda simülatör görüntüsü
+        if: failure()
+        run: |
+          mkdir -p build/screenshots
+          xcrun simctl io "$UDID" screenshot build/screenshots/zz-failure.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: build/screenshots/
+          if-no-files-found: warn
