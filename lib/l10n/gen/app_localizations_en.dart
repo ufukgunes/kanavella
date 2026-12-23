@@ -1346,4 +1346,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noneOwnedHint =>
       'None of the threads in your list is marked as owned. Mark the ones you have.';
+
+  @override
+  String get sampleProjectName => 'Parrot';
 }

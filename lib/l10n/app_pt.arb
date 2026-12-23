@@ -393,5 +393,6 @@
   "policyContactTitle": "Perguntas e alterações",
   "policyContactStore": "Se tiver perguntas, use o contacto do programador indicado na página da app na loja. Se esta política mudar, a nova versão aparece aqui com nova data.",
   "policyContactMail": "Perguntas: {contact}. Se esta política mudar, a nova versão aparece aqui com nova data.",
-  "noneOwnedHint": "Nenhuma linha da sua lista está marcada como sua. Marque as que tem."
+  "noneOwnedHint": "Nenhuma linha da sua lista está marcada como sua. Marque as que tem.",
+  "sampleProjectName": "Papagaio"
 }

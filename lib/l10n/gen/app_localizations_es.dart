@@ -1352,4 +1352,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get noneOwnedHint =>
       'Ningún hilo de tu lista está marcado como tuyo. Marca los que tienes.';
+
+  @override
+  String get sampleProjectName => 'Loro';
 }

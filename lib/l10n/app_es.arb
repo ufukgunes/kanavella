@@ -393,5 +393,6 @@
   "policyContactTitle": "Preguntas y cambios",
   "policyContactStore": "Si tienes preguntas, usa el contacto del desarrollador que aparece en la página de la app en la tienda. Si esta política cambia, la nueva versión aparecerá aquí con otra fecha.",
   "policyContactMail": "Preguntas: {contact}. Si esta política cambia, la nueva versión aparecerá aquí con otra fecha.",
-  "noneOwnedHint": "Ningún hilo de tu lista está marcado como tuyo. Marca los que tienes."
+  "noneOwnedHint": "Ningún hilo de tu lista está marcado como tuyo. Marca los que tienes.",
+  "sampleProjectName": "Loro"
 }

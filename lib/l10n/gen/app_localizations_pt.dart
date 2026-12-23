@@ -1354,4 +1354,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get noneOwnedHint =>
       'Nenhuma linha da sua lista está marcada como sua. Marque as que tem.';
+
+  @override
+  String get sampleProjectName => 'Papagaio';
 }

@@ -1337,4 +1337,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get noneOwnedHint =>
       'Listendeki ipliklerin hiçbiri “elimde var” olarak işaretli değil. Elindekileri işaretle.';
+
+  @override
+  String get sampleProjectName => 'Papağan';
 }

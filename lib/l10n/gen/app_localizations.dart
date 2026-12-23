@@ -2401,6 +2401,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None of the threads in your list is marked as owned. Mark the ones you have.'**
   String get noneOwnedHint;
+
+  /// No description provided for @sampleProjectName.
+  ///
+  /// In en, this message translates to:
+  /// **'Parrot'**
+  String get sampleProjectName;
 }
 
 class _AppLocalizationsDelegate

@@ -393,5 +393,6 @@
   "policyContactTitle": "Sorular ve değişiklikler",
   "policyContactStore": "Soruların için uygulamanın mağaza sayfasındaki geliştirici iletişim bilgisini kullan. Bu politika değişirse yeni sürümü yeni tarihiyle burada görünür.",
   "policyContactMail": "Sorular: {contact}. Bu politika değişirse yeni sürümü yeni tarihiyle burada görünür.",
-  "noneOwnedHint": "Listendeki ipliklerin hiçbiri “elimde var” olarak işaretli değil. Elindekileri işaretle."
+  "noneOwnedHint": "Listendeki ipliklerin hiçbiri “elimde var” olarak işaretli değil. Elindekileri işaretle.",
+  "sampleProjectName": "Papağan"
 }

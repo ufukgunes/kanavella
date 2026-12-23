@@ -393,5 +393,6 @@
   "policyContactTitle": "Fragen und Änderungen",
   "policyContactStore": "Bei Fragen nutze den Entwicklerkontakt auf der Store-Seite der App. Wenn sich diese Erklärung ändert, erscheint die neue Fassung hier mit neuem Datum.",
   "policyContactMail": "Fragen: {contact}. Wenn sich diese Erklärung ändert, erscheint die neue Fassung hier mit neuem Datum.",
-  "noneOwnedHint": "Kein Garn in deiner Liste ist als vorhanden markiert. Markiere die Garne, die du hast."
+  "noneOwnedHint": "Kein Garn in deiner Liste ist als vorhanden markiert. Markiere die Garne, die du hast.",
+  "sampleProjectName": "Papagei"
 }

@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final l = context.l;
     setState(() => _busy = true);
     try {
-      final p = await app.createSample(pro: pro, name: pro ? l.homeSamplePro : l.homeSampleFree);
+      final p = await app.createSample(pro: pro, name: '${l.sampleProjectName} ${pro ? '84 × 56' : '60 × 40'}');
       if (mounted) await _open(p);
     } catch (e) {
       if (mounted) showSnack(context, l.errorGeneric('$e'));

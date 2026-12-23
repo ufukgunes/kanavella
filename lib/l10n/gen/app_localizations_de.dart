@@ -1351,4 +1351,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get noneOwnedHint =>
       'Kein Garn in deiner Liste ist als vorhanden markiert. Markiere die Garne, die du hast.';
+
+  @override
+  String get sampleProjectName => 'Papagei';
 }
