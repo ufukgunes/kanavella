@@ -77,7 +77,7 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | Android (`flutter build apk --debug`) | Başarılı; API 35 öykünücüsünde K09, K14 ve temel akış denendi |
 | Android sürüm APK (`flutter build apk --release`) | Başarılı (AOT + R8, 68 MB, üç işlemci mimarisi; mağaza telefona yalnız birini indirir); anahtar yoksa debug anahtarıyla imzalı. Öykünücüde tam akış denendi |
 | Android mağaza sürümü (AAB) | Başarılı; imza hattı geçici anahtarla denendi ve doğrulandı. Gerçek yükleme anahtarı yok |
-| iOS | Derlenmedi; macOS + Xcode + Apple hesabı gerekir (`.github/workflows/ios-build.yml` imzasız derlemeyi denetler) |
+| iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (2026-12-20). Simülatörde veya iPhone'da çalıştırılmadı; imza ve mağaza için Apple hesabı gerekir |
 
 ## Şartname §12 tamamlanma listesi
 
@@ -86,7 +86,7 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | Çalışan kaynak, örnek proje, özgün demo kataloğu, kaynak/izin tablosu | Tamam (`samples/`, README) |
 | README, kurulum ve derleme komutları, bağımlılıklar ve lisanslar | Tamam |
 | K01–K17 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
-| Android, iOS, web gerçek derleme durumu | Tamam; iOS derlenmedi |
+| Android, iOS, web gerçek derleme durumu | Tamam; iOS imzasız derlendi, cihazda denenmedi |
 | Üretim kataloğunda doğrulanmamış gerçek renk kodu veya demo satın alma yok | Tamam: yalnız "DEMO" etiketli özgün renkler; sürüm derlemesinde test satın alması kabul edilmez |
 | Harici yedek, uygulama kapanması, çevrimdışı kullanım, ücretsiz tam akış | Tamam (öykünücüde) |
 | Yayından önce ad, gizlilik metni, ikon, fiyat, fiziksel numune, PDF baskısı | Gizlilik metni ve ikonlar hazır; kalanı kişinin yapması gerekir ([RELEASE.md](RELEASE.md)) |

@@ -108,7 +108,7 @@ void main() {
   if (demoCatalog.info.isDemo) _todo.add('Yalnız demo renk kataloğu var; gerçek marka kodları için lisanslı tablo gerekir.');
   _todo
     ..add('"$kProProductId" ürünü iki mağazada tanımlanmalı ve gerçek ödemeyle denenmeli (RELEASE.md §4).')
-    ..add('iOS derlemesi macOS ister; bu proje Mac\'te hiç derlenmedi (RELEASE.md §3).')
+    ..add('iOS imzasız derlendi; imza için Apple hesabı, deneme için iPhone gerekir (RELEASE.md §3).')
     ..add('Ad/marka araması, gizlilik sayfasının adresi, fiziksel numune ve siyah beyaz baskı (RELEASE.md §1, §5, §6).');
 
   for (final s in _ok) {

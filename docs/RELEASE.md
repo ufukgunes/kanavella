@@ -48,7 +48,7 @@ flutter build appbundle --release      # build/app/outputs/bundle/release/app-re
 
 ## 3. iOS (macOS gerekir)
 
-iOS hedefi Windows'ta derlenemediği için **hiç derlenmedi**. İlk iş derlemenin geçtiğini görmektir.
+İmzasız derleme GitHub macOS sunucusunda geçti (2026-12-20). Uygulama henüz **simülatörde veya iPhone'da çalıştırılmadı**; ilk iş budur.
 
 ```bash
 flutter pub get
