@@ -77,6 +77,7 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | Android (`flutter build apk --debug`) | Başarılı; API 35 öykünücüsünde K09, K14 ve temel akış denendi |
 | Android sürüm APK (`flutter build apk --release`) | Başarılı (AOT + R8, 68 MB, üç işlemci mimarisi; mağaza telefona yalnız birini indirir); anahtar yoksa debug anahtarıyla imzalı. Öykünücüde tam akış denendi |
 | Android mağaza sürümü (AAB) | Başarılı; imza hattı geçici anahtarla denendi ve doğrulandı. Gerçek yükleme anahtarı yok |
+| Temiz ortam (GitHub Actions, 2026-12-23) | Linux: biçim, analiz, tüm testler, yayın denetimi ve web derlemesi her gönderimde geçiyor; sürüm APK'sı ve AAB derlendi (`android-apk.yml`). macOS: imzasız iOS derlemesi, iPhone ve iPad simülatöründe duman testi geçti |
 | iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (2026-12-20). iPhone simülatöründe gerçek eklentilerle uçtan uca akış geçti (2026-12-23, `integration_test/app_smoke_test.dart`): örnek proje üretimi, sekmeler, PDF önizleme (`Printing.raster`), gizlilik ekranı, isim/tarih deseni, veritabanı. Fotoğraf seçici, paylaşım sayfası ve mağaza ödemesi sistem arayüzü olduğu için denenmedi; gerçek iPhone ve Apple hesabı gerekir |
 
 ## Şartname §12 tamamlanma listesi
