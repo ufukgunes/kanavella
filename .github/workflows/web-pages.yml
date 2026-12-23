@@ -1,0 +1,48 @@
+# Yalnız elle başlatılır (Actions → Web yayını → Run workflow).
+# Web sürümünü ve gizlilik sayfasını GitHub Pages'e koyar:
+#   https://<kullanıcı>.github.io/<depo>/            uygulama
+#   https://<kullanıcı>.github.io/<depo>/privacy.html gizlilik politikası
+# İlk kullanımdan önce: Settings → Pages → Source: "GitHub Actions".
+name: Web yayını
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter test
+      - name: Derle (depo alt klasöründe çalışacak şekilde)
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      - name: Gizlilik sayfası pakette mi
+        run: test -f build/web/privacy.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

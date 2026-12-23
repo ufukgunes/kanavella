@@ -288,6 +288,17 @@ void main() {
     expect(app.inventory, isEmpty);
   });
 
+  test('iOS fotoğraf izni metni beş dilde var; Portekizce hitap uygulamayla aynı', () {
+    String read(String p) => File(p).readAsStringSync().replaceAll('\r', '');
+    String value(String s) => RegExp(r'"NSPhotoLibraryUsageDescription" = "([^"]+)";').firstMatch(s)![1]!;
+    for (final lang in ['en', 'tr', 'de', 'es', 'pt']) {
+      expect(value(read('ios/Runner/$lang.lproj/InfoPlist.strings')), isNotEmpty, reason: lang);
+    }
+    expect(read('ios/Runner/Info.plist'), contains(value(read('ios/Runner/en.lproj/InfoPlist.strings'))));
+    // Uygulama Portekizcede "você/seu" kullanır; "tu" biçimi karışmasın.
+    expect(value(read('ios/Runner/pt.lproj/InfoPlist.strings')), isNot(matches(RegExp(r'\b(teu|tua|tens|escolheste)\b'))));
+  });
+
   test('sürüm: pubspec ile uygulamada gösterilen aynı', () {
     final v = RegExp(r'^version: (\S+)\+(\d+)$', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync().replaceAll('\r', ''))!;
     expect(v[1], kAppVersion);

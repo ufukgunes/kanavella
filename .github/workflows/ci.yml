@@ -1,0 +1,36 @@
+# Her gönderimde ve çekme isteğinde: analiz, tüm testler, web sürüm derlemesi.
+# Linux sunucusunda çalışır; hiçbir yere bir şey göndermez.
+name: Denetim
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - name: Biçim (üretilen dil dosyaları hariç)
+        run: |
+          git ls-files '*.dart' | grep -E '^(lib|test|tool|integration_test|test_driver)/' | grep -v '^lib/l10n/gen/' \
+            | xargs dart format -l 160 --output=none --set-exit-if-changed
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: dart run tool/release_check.dart
+      - run: flutter build web --release
