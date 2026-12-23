@@ -20,7 +20,11 @@ void main() {
     Future<void> waitFor(Finder f, {int seconds = 40}) async {
       final end = DateTime.now().add(Duration(seconds: seconds));
       while (f.evaluate().isEmpty) {
-        if (DateTime.now().isAfter(end)) fail('Görünmedi: $f');
+        if (DateTime.now().isAfter(end)) {
+          // Görüntü uygulama hâlâ açıkken alınır; test bittikten sonra ekranda yalnız sistem kalır.
+          await binding.takeScreenshot('zz-timeout');
+          fail('Görünmedi: $f');
+        }
         await tester.pump(const Duration(milliseconds: 200));
       }
       await tester.pump(const Duration(milliseconds: 600));
@@ -38,10 +42,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    Finder nav(String label) {
-      final bar = find.byType(NavigationBar);
-      return find.descendant(of: bar.evaluate().isNotEmpty ? bar : find.byType(NavigationRail), matching: find.text(label));
-    }
+    // Telefonda alt çubuk, geniş ekranda yan ray; bulucu her denemede yeniden değerlendirilir.
+    Finder nav(String label) => find.descendant(of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail), matching: find.text(label));
 
     Future<void> back() async {
       await tester.pageBack();
