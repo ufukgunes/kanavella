@@ -15,6 +15,13 @@ on:
           - macos-15
           - macos-15-intel
           - macos-14
+      device:
+        description: Simülatör türü
+        type: choice
+        default: iPhone
+        options:
+          - iPhone
+          - iPad
 
 permissions:
   contents: read
@@ -31,16 +38,18 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos integration_test test_driver
-      - name: Simülatörü aç (en yeni iOS, ilk iPhone)
+      - name: Simülatörü aç (en yeni iOS, seçilen türün ilki)
+        env:
+          DEVICE: ${{ inputs.device || 'iPhone' }}
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys, re
+          import json, os, sys, re
           d = json.load(sys.stdin)["devices"]
           def ver(k):
               return [int(x) for x in re.findall(r"\d+", k.split("iOS")[-1])]
           for k in sorted((k for k in d if "iOS" in k), key=ver, reverse=True):
               for x in d[k]:
-                  if x["name"].startswith("iPhone"):
+                  if x["name"].startswith(os.environ["DEVICE"]):
                       print(x["udid"]); sys.exit()
           ')
           xcrun simctl list devices | grep "$UDID"
@@ -57,6 +66,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ios-screenshots
+          name: ios-screenshots-${{ inputs.device || 'iPhone' }}
           path: build/screenshots/
           if-no-files-found: warn

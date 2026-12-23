@@ -53,7 +53,7 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 | Web `flutter build web --release` | **Başarılı.** `tool/web_offline_check.dart`: sunucu kapatıldıktan sonra uygulama önbellekten açıldı, başka siteye istek 0. |
 | Android `flutter build apk --release` | **Başarılı** (AOT + R8). Öykünücüde (API 35) denendi; bkz. ACCEPTANCE. Anahtar yoksa debug anahtarıyla imzalanır. |
 | Android `flutter build appbundle --release` | **Başarılı.** İmza hattı geçici bir anahtarla denendi (`jarsigner -verify` geçti); gerçek yükleme anahtarı henüz yok. targetSdk 36, 16 KB sayfa hizası uygun. |
-| iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (2026-12-20, `.github/workflows/ios-build.yml`, elle başlatılır). Simülatörde veya iPhone'da çalıştırılmadı; imza için Apple hesabı gerekir. |
+| iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (2026-12-20, `ios-build.yml`). iPhone simülatöründe uçtan uca akış geçti (2026-12-23, `ios-simulator.yml`): ana ekran, örnek proje, sekmeler, PDF önizleme, gizlilik, isim/tarih deseni. Gerçek iPhone'da, fotoğraf seçiciyle ve mağaza ödemesiyle denenmedi; imza için Apple hesabı gerekir. |
 
 ### Araçlar
 

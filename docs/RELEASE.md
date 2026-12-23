@@ -48,7 +48,7 @@ flutter build appbundle --release      # build/app/outputs/bundle/release/app-re
 
 ## 3. iOS (macOS gerekir)
 
-İmzasız derleme GitHub macOS sunucusunda geçti (2026-12-20). Uygulama henüz **simülatörde veya iPhone'da çalıştırılmadı**; ilk iş budur.
+İmzasız derleme GitHub macOS sunucusunda geçti (2026-12-20); iPhone simülatöründe ana akış geçti (2026-12-23). Uygulama henüz **gerçek iPhone'da çalıştırılmadı**: fotoğraf seçici, paylaşım sayfası ve satın alma ilk TestFlight derlemesinde denenmeli.
 
 ```bash
 flutter pub get
