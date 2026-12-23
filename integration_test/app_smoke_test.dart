@@ -83,6 +83,10 @@ void main() {
     await back();
 
     await tap(find.text('Name or date'));
+    await waitFor(find.byType(TextField));
+    await tester.enterText(find.byType(TextField).first, 'Emma');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 800));
     await screenshot('text');
     await tap(find.text('Create pattern'));
     await waitFor(nav('Stitch'));
