@@ -1,0 +1,38 @@
+# Yalnız elle başlatılır (Actions → Android APK → Run workflow).
+# Sürüm APK'sını derler ve "kanavella-apk" eki olarak saklar; telefona elle kurulup denenebilir.
+# Yükleme anahtarı depoda olmadığından APK debug anahtarıyla imzalanır: mağazaya yüklenemez,
+# mağaza ödemesi bu kopyada çalışmaz. Hiçbir yere bir şey göndermez.
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - run: flutter build appbundle --release
+      - name: Boyut ve imza bilgisi
+        run: |
+          ls -la build/app/outputs/flutter-apk/app-release.apk build/app/outputs/bundle/release/app-release.aab
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk | head -3 || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kanavella-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

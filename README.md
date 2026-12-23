@@ -75,6 +75,7 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 | iOS simülatör denemesi (`ios-simulator.yml`) | Elle | iPhone simülatöründe uçtan uca akış ve ekran görüntüleri |
 | iOS TestFlight (`ios-testflight.yml`) | Elle | İmzalı derleme ve TestFlight'a yükleme; Apple hesabı ister, henüz denenmedi |
 | Web yayını (`web-pages.yml`) | Elle | Web sürümü ve gizlilik sayfası GitHub Pages'e; henüz çalıştırılmadı |
+| Android APK (`android-apk.yml`) | Elle | Sürüm APK'sı ve AAB; APK telefona elle kurulmak üzere ek olarak indirilir (debug anahtarıyla imzalı, mağaza ödemesi çalışmaz) |
 
 Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 
