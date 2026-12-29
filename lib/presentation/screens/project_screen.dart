@@ -645,7 +645,11 @@ class _ProjectScreenState extends State<ProjectScreen> {
             children: [
               SizedBox(
                 width: 340,
-                child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: panel),
+                // Araçlar üstten başlar; kısa panel dikeyde ortalanıp boşlukta asılı kalmaz.
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: panel),
+                ),
               ),
               const VerticalDivider(width: 1),
               Expanded(child: view),
