@@ -57,9 +57,11 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Duman testi
+        # Derleme 5-8 dk, test 1 dk sürer; uygulama simülatörde hiç açılmazsa bir saati beklemeden kes.
+        timeout-minutes: 25
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_smoke_test.dart -d "$UDID"
       - name: Hata durumunda simülatör görüntüsü
-        if: failure()
+        if: failure() || cancelled()
         run: |
           mkdir -p build/screenshots
           xcrun simctl io "$UDID" screenshot build/screenshots/zz-failure.png || true
