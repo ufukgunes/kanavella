@@ -43,6 +43,7 @@ class _PaywallSheet extends StatefulWidget {
 
 class _PaywallSheetState extends State<_PaywallSheet> {
   bool _busy = false;
+  bool _closed = false;
 
   /// Alt bildirim bu sayfanın arkasında kalır; sonuç ödeme ekranının içinde de yazılır.
   PurchaseNotice? _notice;
@@ -62,6 +63,13 @@ class _PaywallSheetState extends State<_PaywallSheet> {
     if (n != null && mounted) setState(() => _notice = n);
   }
 
+  /// Sayfa tek kez kapanır. Kapanış animasyonu sürerken gelen ikinci bir kapatma alttaki ekranı da kapatırdı.
+  void _closePurchased() {
+    if (_closed || !mounted) return;
+    _closed = true;
+    Navigator.of(context).pop(PaywallChoice.purchased);
+  }
+
   @override
   void dispose() {
     _app?.purchaseNotice.removeListener(_onNotice);
@@ -73,11 +81,7 @@ class _PaywallSheetState extends State<_PaywallSheet> {
     final l = context.l;
     final app = AppScope.of(context);
     final notice = _notice;
-    if (app.isPro && !_busy) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pop(PaywallChoice.purchased);
-      });
-    }
+    if (app.isPro && !_busy && !_closed) WidgetsBinding.instance.addPostFrameCallback((_) => _closePurchased());
     final fake = app.fakeGateway;
     final price = app.product?.price ?? '—';
     final cs = Theme.of(context).colorScheme;
@@ -114,7 +118,7 @@ class _PaywallSheetState extends State<_PaywallSheet> {
                 ),
               ),
             const SizedBox(height: 8),
-            Text(l.paywallOneTime, style: Theme.of(context).textTheme.bodySmall),
+            if (app.canPurchaseHere) Text(l.paywallOneTime, style: Theme.of(context).textTheme.bodySmall) else NoticeBox(text: l.paywallNoStore),
             if (fake != null) ...[
               const SizedBox(height: 12),
               Container(
@@ -154,39 +158,41 @@ class _PaywallSheetState extends State<_PaywallSheet> {
               ),
             ],
             const SizedBox(height: 16),
-            FilledButton.icon(
-              icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.star_outline),
-              label: Text(l.buyPro(fake != null ? '${l.testLabel} $price' : price)),
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      setState(() {
-                        _busy = true;
-                        _notice = null;
-                      });
-                      await app.buyPro();
-                      await Future<void>.delayed(const Duration(milliseconds: 1200));
-                      if (!mounted) return;
-                      setState(() => _busy = false);
-                      if (app.isPro && mounted) Navigator.of(this.context).pop(PaywallChoice.purchased);
-                    },
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      setState(() {
-                        _busy = true;
-                        _notice = null;
-                      });
-                      await app.restorePurchases();
-                      if (!mounted) return;
-                      setState(() => _busy = false);
-                      if (app.isPro && mounted) Navigator.of(this.context).pop(PaywallChoice.purchased);
-                    },
-              child: Text(l.restorePurchases),
-            ),
+            if (app.canPurchaseHere) ...[
+              FilledButton.icon(
+                icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.star_outline),
+                label: Text(l.buyPro(fake != null ? '${l.testLabel} $price' : price)),
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        setState(() {
+                          _busy = true;
+                          _notice = null;
+                        });
+                        await app.buyPro();
+                        await Future<void>.delayed(const Duration(milliseconds: 1200));
+                        if (!mounted) return;
+                        setState(() => _busy = false);
+                        if (app.isPro) _closePurchased();
+                      },
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        setState(() {
+                          _busy = true;
+                          _notice = null;
+                        });
+                        await app.restorePurchases();
+                        if (!mounted) return;
+                        setState(() => _busy = false);
+                        if (app.isPro) _closePurchased();
+                      },
+                child: Text(l.restorePurchases),
+              ),
+            ],
             if (widget.offerFitToFree) ...[
               const SizedBox(height: 8),
               OutlinedButton(onPressed: () => Navigator.of(context).pop(PaywallChoice.fitToFree), child: Text(l.fitToFree)),

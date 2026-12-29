@@ -30,6 +30,10 @@ class FabricCalc {
   int get shoppingWidthCm => roundUpCm(fabricWidthCm);
   int get shoppingHeightCm => roundUpCm(fabricHeightCm);
 
+  /// Alışveriş önerisi seçili birimde: tam cm veya tam inç, hep yukarı yuvarlanır.
+  int shoppingWidth(LengthUnit unit) => unit == LengthUnit.cm ? shoppingWidthCm : roundUpCm(fabricWidthCm / kCmPerInch);
+  int shoppingHeight(LengthUnit unit) => unit == LengthUnit.cm ? shoppingHeightCm : roundUpCm(fabricHeightCm / kCmPerInch);
+
   static double finishedCm(int stitches, double count) => stitches / count * kCmPerInch;
 
   /// Kayan nokta gürültüsünü (25.240000000000002 gibi) yukarı yuvarlamaya taşımamak için tolerans.

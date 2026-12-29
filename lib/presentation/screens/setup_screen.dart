@@ -92,7 +92,6 @@ class _SetupScreenState extends State<SetupScreen> {
   Object? _error;
   Timer? _debounce;
   bool _saving = false;
-  bool _saveAfterRegen = false;
   FocusRegion? _focus;
 
   Object get _inputs => (_width, _height, _colors, _cleanup, _newLimit, _focus, AppScope.read(context).ownColors);
@@ -162,7 +161,9 @@ class _SetupScreenState extends State<SetupScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), _regenerate);
   }
 
-  void _regenerate() {
+  /// [saveAfter] yalnız bu işin sonucu için geçerlidir ("ücretsiz sınıra indir ve devam et"). İş iptal edilir,
+  /// hata verir veya yerini yeni bir iş alırsa kendiliğinden kayıt yapılmaz.
+  void _regenerate({bool saveAfter = false}) {
     if (!mounted) return;
     final app = AppScope.read(context);
     _debounce?.cancel();
@@ -203,10 +204,7 @@ class _SetupScreenState extends State<SetupScreen> {
           _resultsFor = inputs;
           _progress = null;
         });
-        if (_saveAfterRegen) {
-          _saveAfterRegen = false;
-          _save();
-        }
+        if (saveAfter) _save();
       },
       onError: (Object e) {
         if (!mounted || job.generation != app.engine.latestGeneration || e is CancelledException) return;
@@ -240,9 +238,8 @@ class _SetupScreenState extends State<SetupScreen> {
       _focus = null;
       _physical = FabricCalc.toUnit(FabricCalc.finishedCm(_width, _count), unit);
       _physCtl.text = _physical.toStringAsFixed(1);
-      _saveAfterRegen = true;
     });
-    _regenerate();
+    _regenerate(saveAfter: true);
   }
 
   Future<void> _save() async {
@@ -416,6 +413,8 @@ class _SetupScreenState extends State<SetupScreen> {
             value: _width.toDouble(),
             min: _minWidth.toDouble(),
             max: _maxWidth.toDouble(),
+            // Klavye ve ekran okuyucu adımı tek ilmek olsun (adımsız sürgüde aralığın %5'i kadar atlar).
+            divisions: _maxWidth > _minWidth ? _maxWidth - _minWidth : null,
             display: '$_width × $_height',
             onChanged: (v) => setState(() => _width = v.round()),
             onChangeEnd: (_) => _schedule(),
@@ -468,7 +467,7 @@ class _SetupScreenState extends State<SetupScreen> {
               children: [
                 InfoRow(l.patternSizeLabel, '${fmtLen(context, fabric.patternWidthCm, unit)} × ${fmtLen(context, fabric.patternHeightCm, unit)} $ul'),
                 InfoRow(l.fabricCutLabel, '${fmtLen(context, fabric.fabricWidthCm, unit)} × ${fmtLen(context, fabric.fabricHeightCm, unit)} $ul'),
-                InfoRow(l.shoppingLabel, '${fabric.shoppingWidthCm} × ${fabric.shoppingHeightCm} cm'),
+                InfoRow(l.shoppingLabel, '${fabric.shoppingWidth(unit)} × ${fabric.shoppingHeight(unit)} $ul'),
               ],
             ),
           ),
@@ -741,32 +740,37 @@ class _SetupScreenState extends State<SetupScreen> {
         ],
       );
     }
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: selected ? cs.primary : cs.outline.withValues(alpha: 0.4), width: selected ? 2.5 : 1),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => setState(() => _selected = m),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? cs.primary : null, size: 20),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                ],
-              ),
-              Text(hint, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 8),
-              body,
-            ],
+    // Seçim kenarlık ve simgeyle gösterilir; ekran okuyucuya da "seçili" olarak bildirilir.
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: Card(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: selected ? cs.primary : cs.outline.withValues(alpha: 0.4), width: selected ? 2.5 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => setState(() => _selected = m),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? cs.primary : null, size: 20),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                  ],
+                ),
+                Text(hint, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 8),
+                body,
+              ],
+            ),
           ),
         ),
       ),

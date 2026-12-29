@@ -82,7 +82,7 @@ bool _isCandidate(PatternGrid g, int x, int y, BitMask? protect, BitMask? edited
 }
 
 /// Tek ilmek temizliği. Her geçiş önceki grid'in sabit kopyasından üretilir; renkler topluca güncellenir.
-/// [sourceLab]: hücre başına kaynak örnek (3 × hücre). [paletteLab]: 3 × palet.
+/// [sourceLab]: hücre başına kaynak örnek (3 × hücre); yoksa ek maliyet iki iplik rengi arasındaki farktır. [paletteLab]: 3 × palet.
 CleanupResult cleanupIsolated({
   required PatternGrid grid,
   required CleanupLevel level,
@@ -121,7 +121,16 @@ CleanupResult cleanupIsolated({
         for (final alt in alts) {
           double cost;
           if (sourceLab == null) {
-            cost = 0;
+            // Kaynak örnek yok (isim/tarih deseni, fotoğrafsız yedek): hücrenin kendi rengi kaynak sayılır.
+            // Böylece harf noktası gibi zeminden belirgin farklı tek ilmekler eşiği aşar ve silinmez.
+            cost = deltaE00(
+              paletteLab[cur * 3],
+              paletteLab[cur * 3 + 1],
+              paletteLab[cur * 3 + 2],
+              paletteLab[alt * 3],
+              paletteLab[alt * 3 + 1],
+              paletteLab[alt * 3 + 2],
+            );
           } else {
             final sl = sourceLab[i * 3], sa = sourceLab[i * 3 + 1], sb = sourceLab[i * 3 + 2];
             final dCur = deltaE00(sl, sa, sb, paletteLab[cur * 3], paletteLab[cur * 3 + 1], paletteLab[cur * 3 + 2]);

@@ -73,7 +73,7 @@ class WorkingImage {
   final String format;
 }
 
-/// Görseli çözer, EXIF yönünü uygular, büyük görseli aşamalı küçültür. Metadata taşınmaz.
+/// Görseli çözer, EXIF yönünü uygular, büyük görseli küçültür. Metadata taşınmaz.
 WorkingImage decodeWorkingImage(Uint8List bytes, {int maxEdge = kWorkingMaxEdge}) {
   final probe = probeImage(bytes);
   if (probe.pixels > kMaxSourcePixels) {
@@ -88,29 +88,26 @@ WorkingImage decodeWorkingImage(Uint8List bytes, {int maxEdge = kWorkingMaxEdge}
   }
   if (decoded == null) throw const ImageInputException(ImageInputError.corrupt);
   final hadIcc = decoded.iccProfile != null;
-  var oriented = img.bakeOrientation(decoded);
-  oriented = _progressiveDownscale(oriented, maxEdge);
-  final rgba = _toRgba(oriented);
+  final rgba = _downscaleToRgba(img.bakeOrientation(decoded), maxEdge);
   return WorkingImage(image: rgba, sourceWidth: probe.width, sourceHeight: probe.height, assumedSrgb: hadIcc, format: probe.format);
 }
 
-img.Image _progressiveDownscale(img.Image src, int maxEdge) {
-  var cur = src;
-  int longEdge(img.Image i) => i.width > i.height ? i.width : i.height;
-  // Önce yarıya indirerek (alan ortalaması), sonra tam hedefe.
-  while (longEdge(cur) > maxEdge * 2) {
-    cur = img.copyResize(cur, width: (cur.width / 2).round(), height: (cur.height / 2).round(), interpolation: img.Interpolation.average);
-  }
-  if (longEdge(cur) > maxEdge) {
-    final s = maxEdge / longEdge(cur);
-    cur = img.copyResize(
-      cur,
-      width: (cur.width * s).round().clamp(1, maxEdge),
-      height: (cur.height * s).round().clamp(1, maxEdge),
-      interpolation: img.Interpolation.average,
-    );
-  }
-  return cur;
+/// En fazla [maxEdge] uzun kenara indirir. Küçültme doğrusal RGB'de, alfa ağırlıklı alan ortalamasıdır
+/// (bkz. [downscaleArea]); hedef satır satır üretilir, kaynağın ikinci bir tam kopyası oluşmaz.
+RgbaImage _downscaleToRgba(img.Image src, int maxEdge) {
+  final longEdge = src.width > src.height ? src.width : src.height;
+  if (longEdge <= maxEdge) return _toRgba(src);
+  final s = maxEdge / longEdge;
+  final direct = src.format == img.Format.uint8 && !src.hasPalette && (src.numChannels == 3 || src.numChannels == 4);
+  final im = direct ? src : src.convert(numChannels: 4, format: img.Format.uint8, alpha: 255);
+  return downscaleArea(
+    im.toUint8List(),
+    im.width,
+    im.height,
+    im.numChannels,
+    (im.width * s).round().clamp(1, maxEdge),
+    (im.height * s).round().clamp(1, maxEdge),
+  );
 }
 
 RgbaImage _toRgba(img.Image i) {
@@ -191,14 +188,7 @@ RgbaImage applyCrop(RgbaImage working, CropSpec crop, {int maxEdge = kNormalized
   final longEdge = w > h ? w : h;
   if (longEdge > maxEdge) {
     final s = maxEdge / longEdge;
-    final im = img.Image.fromBytes(width: w, height: h, bytes: out.pixels.buffer, numChannels: 4);
-    final resized = img.copyResize(
-      im,
-      width: (w * s).round().clamp(1, maxEdge),
-      height: (h * s).round().clamp(1, maxEdge),
-      interpolation: img.Interpolation.average,
-    );
-    out = _toRgba(resized);
+    out = downscaleArea(out.pixels, w, h, 4, (w * s).round().clamp(1, maxEdge), (h * s).round().clamp(1, maxEdge));
   }
   return out;
 }

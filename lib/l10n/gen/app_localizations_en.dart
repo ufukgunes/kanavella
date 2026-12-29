@@ -84,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSamplePro => 'Parrot · 84 × 56 · Pro demo';
 
   @override
-  String get homeSampleNote => 'Samples do not use your active project.';
+  String get homeSampleNote => 'Samples don\'t count as your active project.';
 
   @override
   String get homeProjects => 'Projects';
@@ -107,6 +107,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String progressPercent(Object percent) {
     return '$percent% done';
+  }
+
+  @override
+  String percentValue(Object value) {
+    return '$value%';
   }
 
   @override
@@ -440,13 +445,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get purchasePending => 'Payment pending. Your work is saved.';
+  String get purchasePending => 'Payment pending. Your work is unchanged.';
 
   @override
-  String get purchaseFailed => 'Purchase failed. Your work is saved.';
+  String get purchaseFailed => 'Purchase failed. Your work is unchanged.';
 
   @override
-  String get purchaseCancelled => 'Purchase cancelled. Your work is saved.';
+  String get purchaseCancelled => 'Purchase cancelled. Your work is unchanged.';
 
   @override
   String get purchaseSuccess => 'Pro unlocked. Thank you!';
@@ -456,7 +461,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchaseUnavailable =>
-      'Purchases are not available here. You can still preview Pro features.';
+      'Can\'t reach the store right now. Check your connection and try again.';
+
+  @override
+  String get paywallNoStore =>
+      'Purchases aren\'t available in the browser. You can preview Pro features here. A purchase made in the mobile app applies to that app only.';
 
   @override
   String get purchaseNotConfigured =>
@@ -643,6 +652,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pro features are locked. You can still view, mark and back up this project.';
 
   @override
+  String get archivedReadOnly =>
+      'This project is in the archive. You can view it, export the PDF and back it up. Make it active to keep working on it.';
+
+  @override
   String get zoomIn => 'Zoom in';
 
   @override
@@ -694,6 +707,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get markOwned => 'I have it';
+
+  @override
+  String get markNotOwned => 'I don\'t have it';
 
   @override
   String get setAmount => 'Set amount';
@@ -772,6 +788,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String csvRowsBad(Object count) {
     return 'Rows with problems: $count';
+  }
+
+  @override
+  String csvRowsUpdate(Object count) {
+    return 'Already in your list, will be updated: $count';
   }
 
   @override

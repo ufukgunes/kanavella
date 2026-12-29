@@ -16,9 +16,12 @@ class CsvRowIssue {
 }
 
 class CsvImportPreview {
-  CsvImportPreview({required this.entries, required this.issues, this.headerError});
+  CsvImportPreview({required this.entries, required this.issues, this.headerError, this.updates = 0});
   final List<InventoryEntry> entries;
   final List<CsvRowIssue> issues;
+
+  /// Listede zaten bulunan (marka + kod) ve içe aktarınca güncellenecek satır sayısı.
+  final int updates;
 
   /// Başlık satırı eksik veya hatalıysa beklenmeyen sütun adı.
   final String? headerError;
@@ -90,8 +93,9 @@ int? parseHexColor(String s) {
   var v = s.trim();
   if (v.startsWith('#')) v = v.substring(1);
   if (v.length == 3) v = v.split('').map((c) => '$c$c').join();
-  if (v.length != 6) return null;
-  return int.tryParse(v, radix: 16);
+  // Yalnız onaltılık rakamlar: int.tryParse "+1234F" ve "-12345" gibi işaretli değerleri de kabul eder.
+  if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) return null;
+  return int.parse(v, radix: 16);
 }
 
 double? _num(String s) {
@@ -162,13 +166,14 @@ CsvImportPreview previewCsv(String text, {Set<String> existingKeys = const {}}) 
         owned: true,
         skeinLengthM: length,
         skeinStrands: strands?.round(),
-        separable: (strands ?? 1) > 1,
+        // Tel sayısı boşsa çile kapasitesi bilinmiyor sayılır; yalnız açıkça 1 yazılırsa ayrılamayan iptir.
+        separable: strands == null || strands.round() > 1,
         unitPrice: price,
         currency: currency.isEmpty ? null : currency,
       ),
     );
   }
-  return CsvImportPreview(entries: entries, issues: issues);
+  return CsvImportPreview(entries: entries, issues: issues, updates: entries.where((e) => existingKeys.contains(e.key)).length);
 }
 
 /// Alışveriş CSV'si (Pro).
@@ -176,3 +181,19 @@ String shoppingCsv(List<List<String>> rows) {
   String esc(String s) => (s.contains(',') || s.contains('"') || s.contains('\n')) ? '"${s.replaceAll('"', '""')}"' : s;
   return rows.map((r) => r.map(esc).join(',')).join('\n');
 }
+
+/// Listede zaten olan kaydı CSV satırıyla günceller. CSV'de boş bırakılan alan eldeki değeri silmez;
+/// stok miktarı ve "elimde var" işareti korunur ([owned] açıksa işaret eklenir).
+InventoryEntry mergeCsvEntry(InventoryEntry prev, InventoryEntry csv, {required bool owned}) => InventoryEntry(
+  brand: prev.brand,
+  code: prev.code,
+  name: csv.name.isEmpty ? prev.name : csv.name,
+  rgb: csv.rgb ?? prev.rgb,
+  owned: prev.owned || owned,
+  stockMeters: prev.stockMeters,
+  skeinLengthM: csv.skeinLengthM ?? prev.skeinLengthM,
+  skeinStrands: csv.skeinStrands ?? prev.skeinStrands,
+  separable: csv.skeinStrands == null ? prev.separable : csv.separable,
+  unitPrice: csv.unitPrice ?? prev.unitPrice,
+  currency: csv.currency ?? prev.currency,
+);

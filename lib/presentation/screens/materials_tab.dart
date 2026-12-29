@@ -128,6 +128,9 @@ class MaterialsTab extends StatelessWidget {
                     if (!app.canAddInventory) return;
                   }
                   await app.upsertInventory((inv ?? InventoryEntry(brand: t.brand, code: t.code, name: t.name)).copyWith(owned: true));
+                } else if (v == 'notOwned' && inv != null) {
+                  // Yanlış işaret buradan düzeltilir; kayıt ve bilgileri listede kalır.
+                  await app.upsertInventory(inv.copyWith(owned: false));
                 } else if (v == 'amount' && context.mounted) {
                   final amount = await askAmount(context, inv?.stockMeters);
                   if (amount == null) return;
@@ -142,6 +145,7 @@ class MaterialsTab extends StatelessWidget {
               },
               itemBuilder: (_) => [
                 if (inv == null || !inv.owned) PopupMenuItem(value: 'owned', child: Text(l.markOwned)),
+                if (inv != null && inv.owned) PopupMenuItem(value: 'notOwned', child: Text(l.markNotOwned)),
                 PopupMenuItem(value: 'amount', child: Text(l.setAmount)),
               ],
             ),

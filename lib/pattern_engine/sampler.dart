@@ -181,3 +181,63 @@ ResolvedCells resolveTransparency(SampledCells s, TransparentMode mode, int bgRg
   }
   return ResolvedCells(s.cols, s.rows, rgb8, empty);
 }
+
+/// Büyük görseli [dstW] × [dstH] boyutuna indirger: doğrusal RGB'de alan ortalaması, renkler alfa ile ağırlıklı.
+///
+/// [src] satır öncelikli 8 bit veridir; [channels] 3 (RGB) veya 4 (RGBA). Saydam piksellerin rengi
+/// ortalamaya katılmaz, bu yüzden saydam kenarlarda koyu hale oluşmaz. Ara bellek tek hedef satırı kadardır.
+RgbaImage downscaleArea(Uint8List src, int width, int height, int channels, int dstW, int dstH) {
+  if (channels != 3 && channels != 4) throw ArgumentError('channels 3 veya 4 olmalı');
+  if (src.length < width * height * channels) throw ArgumentError('Görüntü uzunluğu uyuşmuyor');
+  final lut = kSrgbToLinear;
+  final xs = _spans(width, dstW);
+  final ys = _spans(height, dstH);
+  final out = Uint8List(dstW * dstH * 4);
+  final acc = Float64List(dstW * 4);
+  final hasAlpha = channels == 4;
+  for (var cy = 0; cy < dstH; cy++) {
+    acc.fillRange(0, acc.length, 0);
+    final ySpan = ys[cy];
+    var spanH = 0.0;
+    for (var k = 0; k < ySpan.weights.length; k++) {
+      final wy = ySpan.weights[k];
+      spanH += wy;
+      final rowBase = (ySpan.start + k) * width * channels;
+      for (var cx = 0; cx < dstW; cx++) {
+        final xSpan = xs[cx];
+        final ww = xSpan.weights;
+        var sr = 0.0, sg = 0.0, sb = 0.0, sa = 0.0;
+        var p = rowBase + xSpan.start * channels;
+        for (var j = 0; j < ww.length; j++, p += channels) {
+          final a = hasAlpha ? src[p + 3] / 255.0 * ww[j] : ww[j];
+          if (a > 0) {
+            sr += lut[src[p]] * a;
+            sg += lut[src[p + 1]] * a;
+            sb += lut[src[p + 2]] * a;
+            sa += a;
+          }
+        }
+        final m = cx * 4;
+        acc[m] += sr * wy;
+        acc[m + 1] += sg * wy;
+        acc[m + 2] += sb * wy;
+        acc[m + 3] += sa * wy;
+      }
+    }
+    for (var cx = 0; cx < dstW; cx++) {
+      final m = cx * 4;
+      final sa = acc[m + 3];
+      final o = (cy * dstW + cx) * 4;
+      if (sa <= 0) continue; // tümü saydam: (0,0,0,0)
+      var spanW = 0.0;
+      for (final v in xs[cx].weights) {
+        spanW += v;
+      }
+      out[o] = linearToSrgb8(acc[m] / sa);
+      out[o + 1] = linearToSrgb8(acc[m + 1] / sa);
+      out[o + 2] = linearToSrgb8(acc[m + 2] / sa);
+      out[o + 3] = (sa / (spanW * spanH) * 255 + 0.5).floor().clamp(0, 255);
+    }
+  }
+  return RgbaImage(dstW, dstH, out);
+}

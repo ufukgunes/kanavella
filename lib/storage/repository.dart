@@ -113,10 +113,13 @@ class Repository {
     return rev;
   }
 
+  /// Günlükte kalan her kayıt anlık görüntüden sonradır: anlık görüntü yazılırken o ana kadarki kayıtlar aynı
+  /// işlemde silinir. Kayıt anahtarı [PatternRevision.progressSeq] ile karşılaştırılmaz, çünkü veri dosyası
+  /// sıkıştırıldıktan sonra uygulama yeniden açılınca anahtarlar yeniden 1'den başlar.
   Future<void> _applyPendingEvents(PatternRevision rev) async {
     final events = await _events.find(
       db,
-      finder: Finder(filter: Filter.and([Filter.equals('rev', rev.id), Filter.greaterThan(Field.key, rev.progressSeq)]), sortOrders: [SortOrder(Field.key)]),
+      finder: Finder(filter: Filter.equals('rev', rev.id), sortOrders: [SortOrder(Field.key)]),
     );
     final applied = <String>{};
     for (final s in events) {
@@ -136,7 +139,8 @@ class Repository {
       // Bu sırada silinen projenin verisi geri yazılmaz.
       if (!await _projects.record(rev.projectId).exists(txn)) return;
       await _revisions.record(rev.id).put(txn, rev.toJson());
-      await _events.delete(txn, finder: Finder(filter: Filter.and([Filter.equals('rev', rev.id), Filter.lessThanOrEquals(Field.key, rev.progressSeq)])));
+      // Bellekteki durum, günlüğe yazılmış bütün hareketleri içerir (önce bellek güncellenir, sonra günlüğe eklenir).
+      await _events.delete(txn, finder: Finder(filter: Filter.equals('rev', rev.id)));
     });
   }
 

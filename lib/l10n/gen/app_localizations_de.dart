@@ -84,7 +84,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeSamplePro => 'Papagei · 84 × 56 · Pro-Demo';
 
   @override
-  String get homeSampleNote => 'Beispiele belegen nicht dein aktives Projekt.';
+  String get homeSampleNote =>
+      'Beispiele zählen nicht als dein aktives Projekt.';
 
   @override
   String get homeProjects => 'Projekte';
@@ -107,6 +108,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String progressPercent(Object percent) {
     return '$percent % erledigt';
+  }
+
+  @override
+  String percentValue(Object value) {
+    return '$value %';
   }
 
   @override
@@ -441,15 +447,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get purchasePending =>
-      'Zahlung ausstehend. Deine Arbeit ist gespeichert.';
+      'Zahlung ausstehend. Deine Arbeit bleibt unverändert.';
 
   @override
   String get purchaseFailed =>
-      'Kauf fehlgeschlagen. Deine Arbeit ist gespeichert.';
+      'Kauf fehlgeschlagen. Deine Arbeit bleibt unverändert.';
 
   @override
   String get purchaseCancelled =>
-      'Kauf abgebrochen. Deine Arbeit ist gespeichert.';
+      'Kauf abgebrochen. Deine Arbeit bleibt unverändert.';
 
   @override
   String get purchaseSuccess => 'Pro freigeschaltet. Danke!';
@@ -459,7 +465,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get purchaseUnavailable =>
-      'Käufe sind hier nicht möglich. Du kannst Pro-Funktionen trotzdem ansehen.';
+      'Der Store ist gerade nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get paywallNoStore =>
+      'Im Browser sind keine Käufe möglich. Du kannst die Pro-Funktionen hier ansehen. Ein Kauf in der mobilen App gilt nur für diese App.';
 
   @override
   String get purchaseNotConfigured =>
@@ -646,6 +656,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Pro-Funktionen sind gesperrt. Du kannst dieses Projekt weiter ansehen, markieren und sichern.';
 
   @override
+  String get archivedReadOnly =>
+      'Dieses Projekt liegt im Archiv. Du kannst es ansehen, als PDF exportieren und sichern. Aktiviere es, um daran weiterzuarbeiten.';
+
+  @override
   String get zoomIn => 'Vergrößern';
 
   @override
@@ -697,6 +711,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get markOwned => 'Habe ich';
+
+  @override
+  String get markNotOwned => 'Habe ich nicht';
 
   @override
   String get setAmount => 'Menge eingeben';
@@ -774,6 +791,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String csvRowsBad(Object count) {
     return 'Zeilen mit Problemen: $count';
+  }
+
+  @override
+  String csvRowsUpdate(Object count) {
+    return 'Bereits in deiner Liste, wird aktualisiert: $count';
   }
 
   @override
@@ -940,7 +962,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backupErrVersion =>
-      'Diese Sicherung stammt von einer neueren Version und kann nicht geöffnet werden.';
+      'Diese Sicherung stammt von einer neueren App-Version und kann nicht geöffnet werden.';
 
   @override
   String get backupErrPath =>
@@ -1059,7 +1081,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get completeHint =>
-      'Alle Stiche sind markiert. Zu den abgeschlossenen Projekten verschieben?';
+      'Alle Stiche sind markiert. Zu den fertigen Projekten verschieben?';
 
   @override
   String get noSourcePhoto =>
@@ -1088,7 +1110,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pdfBrand => 'Marke';
 
   @override
-  String get pdfCode => 'Nummer';
+  String get pdfCode => 'Code';
 
   @override
   String get pdfName => 'Name';

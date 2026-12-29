@@ -92,6 +92,8 @@ void main() {
           'onSecondary/secondary': (cs.onSecondary, cs.secondary),
           'onError/error': (cs.onError, cs.error),
           'onSurfaceVariant/surface': (cs.onSurfaceVariant, cs.surface),
+          'onErrorContainer/errorContainer (uyarı kutusu)': (cs.onErrorContainer, cs.errorContainer),
+          'onSurface/surfaceContainerHighest (bilgi kutusu)': (cs.onSurface, cs.surfaceContainerHighest),
         };
         for (final e in pairs.entries) {
           final ratio = contrastRatio(_rgb(e.value.$1), _rgb(e.value.$2));

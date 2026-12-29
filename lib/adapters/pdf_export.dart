@@ -271,7 +271,7 @@ Future<PdfBuildResult> buildPatternPdf({
           _infoRow(strings.fabricCount, '${num2(revision.settings.count, revision.settings.count % 1 == 0 ? 0 : 1)} ct'),
           _infoRow(strings.patternSize, '${len(fabric.patternWidthCm)} × ${len(fabric.patternHeightCm)}'),
           _infoRow(strings.fabricSize, '${len(fabric.fabricWidthCm)} × ${len(fabric.fabricHeightCm)}'),
-          _infoRow(strings.shoppingSize, '${fabric.shoppingWidthCm} × ${fabric.shoppingHeightCm} cm'),
+          _infoRow(strings.shoppingSize, '${fabric.shoppingWidth(unit)} × ${fabric.shoppingHeight(unit)} ${strings.unitLabel}'),
           pw.SizedBox(height: 12),
           pw.Text(strings.pageMap, style: pw.TextStyle(fontSize: 11, font: bold)),
           pw.SizedBox(height: 4),

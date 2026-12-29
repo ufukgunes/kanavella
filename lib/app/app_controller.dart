@@ -236,6 +236,9 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  /// Bu ortamda hiç satın alma yok (web): ödeme ekranı satın alma düğmesi yerine açıklama gösterir.
+  bool get canPurchaseHere => purchases is! UnavailableGateway;
+
   /// Yalnız test sağlayıcısında: sonraki test ödemesinin sonucu.
   FakePurchaseGateway? get fakeGateway => purchases is FakePurchaseGateway ? purchases as FakePurchaseGateway : null;
 
@@ -403,7 +406,7 @@ class AppController extends ChangeNotifier {
       final isNew = !byKey.containsKey(e.key);
       if (isNew && limits.maxInventory != null && byKey.length >= limits.maxInventory!) continue;
       final prev = byKey[e.key];
-      byKey[e.key] = prev == null ? e.copyWith(owned: owned) : e.copyWith(stockMeters: prev.stockMeters, owned: prev.owned || owned);
+      byKey[e.key] = prev == null ? e.copyWith(owned: owned) : mergeCsvEntry(prev, e, owned: owned);
       added++;
     }
     await repo.replaceInventory(byKey.values.toList());

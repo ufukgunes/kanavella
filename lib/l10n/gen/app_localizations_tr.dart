@@ -110,6 +110,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String percentValue(Object value) {
+    return '%$value';
+  }
+
+  @override
   String get noStitchesToDo => 'İşlenecek ilmek yok';
 
   @override
@@ -440,14 +445,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get purchasePending => 'Ödeme bekleniyor. Çalışman kaydedildi.';
+  String get purchasePending =>
+      'Ödeme bekleniyor. Çalışman olduğu gibi duruyor.';
 
   @override
-  String get purchaseFailed => 'Satın alma başarısız. Çalışman kaydedildi.';
+  String get purchaseFailed =>
+      'Satın alma başarısız. Çalışman olduğu gibi duruyor.';
 
   @override
   String get purchaseCancelled =>
-      'Satın alma iptal edildi. Çalışman kaydedildi.';
+      'Satın alma iptal edildi. Çalışman olduğu gibi duruyor.';
 
   @override
   String get purchaseSuccess => 'Pro açıldı. Teşekkürler!';
@@ -457,7 +464,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get purchaseUnavailable =>
-      'Burada satın alma yapılamıyor. Pro özelliklerini önizleyebilirsin.';
+      'Mağazaya şu anda ulaşılamıyor. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get paywallNoStore =>
+      'Tarayıcıda satın alma yapılamıyor. Pro özelliklerini burada önizleyebilirsin. Mobil uygulamada yapılan satın alma yalnız o uygulamada geçerlidir.';
 
   @override
   String get purchaseNotConfigured =>
@@ -644,6 +655,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Pro özellikleri kilitli. Bu projeyi yine de görüntüleyebilir, işaretleyebilir ve yedekleyebilirsin.';
 
   @override
+  String get archivedReadOnly =>
+      'Bu proje arşivde. Görüntüleyebilir, PDF alabilir ve yedekleyebilirsin. Üzerinde çalışmak için aktif yap.';
+
+  @override
   String get zoomIn => 'Yakınlaştır';
 
   @override
@@ -654,7 +669,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Tuşlar: oklar kaydırır, + ve − yakınlaştırır, Boşluk işaretler, Ctrl+Z geri alır';
+      'Tuşlar: oklar imleci taşır, + ve − yakınlaştırır, Boşluk işaretler, Ctrl+Z geri alır';
 
   @override
   String get materialsTitle => 'Bu desenin iplikleri';
@@ -676,7 +691,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statusUnknown => 'Miktar bilinmiyor';
 
   @override
-  String get statusNotOwned => 'Elde yok';
+  String get statusNotOwned => 'Elimde yok';
 
   @override
   String buySkeins(Object count) {
@@ -694,7 +709,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get calibratedEstimate => 'Kendi kalibrasyonuna göre.';
 
   @override
-  String get markOwned => 'Bende var';
+  String get markOwned => 'Elimde var';
+
+  @override
+  String get markNotOwned => 'Elimde yok';
 
   @override
   String get setAmount => 'Miktar gir';
@@ -774,6 +792,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String csvRowsBad(Object count) {
     return 'Sorunlu satır: $count';
+  }
+
+  @override
+  String csvRowsUpdate(Object count) {
+    return 'Listende zaten var, güncellenecek: $count';
   }
 
   @override

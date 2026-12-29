@@ -200,6 +200,9 @@ class _PatternViewState extends State<PatternView> {
 
   final Map<int, Offset> _pointers = {};
   Offset? _downPos;
+
+  /// Bu dokunuş sırasında ikinci bir parmak değdi; bütün parmaklar kalkıp yeni dokunuş başlayana kadar çizim yok.
+  bool _multiTouch = false;
   bool _stroking = false;
   Offset _lastPoint = Offset.zero;
   Offset _lastFocal = Offset.zero;
@@ -443,7 +446,9 @@ class _PatternViewState extends State<PatternView> {
             _pointers[e.pointer] = e.localPosition;
             if (_pointers.length == 1) {
               _downPos = e.localPosition;
+              _multiTouch = false;
             } else {
+              _multiTouch = true;
               _cancelStroke();
             }
           },
@@ -469,7 +474,9 @@ class _PatternViewState extends State<PatternView> {
             },
             onScaleStart: (s) {
               final drawing = widget.pointerMode != PointerMode.move;
-              if (drawing && s.pointerCount == 1 && _pointers.length <= 1) {
+              // İki parmakla yakınlaştırmadan sonra kalan parmak çizim başlatmaz, yalnız kaydırır:
+              // yoksa ilk dokunuş noktasından parmağa kadar bir çizgi işaretlenirdi.
+              if (drawing && s.pointerCount == 1 && _pointers.length <= 1 && !_multiTouch) {
                 _stroking = true;
                 _lastCell = null;
                 widget.onStrokeStart?.call();

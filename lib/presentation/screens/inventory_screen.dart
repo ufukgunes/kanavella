@@ -53,7 +53,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     }
     if (f == null || !mounted) return;
     final text = decodeCsvBytes(f.bytes, turkish: l.localeName.startsWith('tr'));
-    final preview = previewCsv(text);
+    final preview = previewCsv(text, existingKeys: {for (final e in app.inventory) e.key});
     var owned = true;
     final go = await showDialog<bool>(
       context: context,
@@ -68,6 +68,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(l.csvRowsOk(preview.entries.length), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if (preview.updates > 0) Text(l.csvRowsUpdate(preview.updates)),
                       Text(l.csvRowsBad(preview.issues.length)),
                       const SizedBox(height: 8),
                       for (final i in preview.issues.take(30)) Text(l.csvErrorLine(i.line, _csvError(l, i)), style: Theme.of(ctx).textTheme.bodySmall),

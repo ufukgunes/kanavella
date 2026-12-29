@@ -134,7 +134,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
   Future<void> _setStatus(ProjectStatus s) async {
     final c = _c!;
     final app = c.app;
-    if (s == ProjectStatus.active && !app.canCreateActiveProject && c.project.status != ProjectStatus.active) {
+    // Örnekler aktif proje hakkını kullanmaz; yeniden etkinleştirmek ödeme ekranı açmaz.
+    if (s == ProjectStatus.active && !c.project.isSample && !app.canCreateActiveProject && c.project.status != ProjectStatus.active) {
       final choice = await showPaywall(context, reasons: const [ProReason.activeProjects]);
       if (choice != PaywallChoice.purchased || !app.canCreateActiveProject) return;
     }
@@ -192,6 +193,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   Future<void> _regenerate() async {
     final c = _c!;
+    if (c.archiveLocked) {
+      showSnack(context, context.l.archivedReadOnly);
+      return;
+    }
     final app = c.app;
     final s = c.rev.settings;
     var bytes = await app.repo.getSource(c.project.id);
@@ -236,6 +241,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   Future<void> _recrop() async {
     final c = _c!;
+    if (c.archiveLocked) {
+      showSnack(context, context.l.archivedReadOnly);
+      return;
+    }
     final full = await c.app.repo.getFullSource(c.project.id);
     if (!mounted) return;
     if (full == null) {
@@ -357,7 +366,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final cur = _cursor ?? 0;
     if (cur >= c.rev.grid.length) return;
     setState(() => _cursor = cur);
-    if (_tab == ProjectTab.stitch && c.rev.grid.cells[cur] != kEmptyCell) c.toggleCell(cur);
+    if (_tab == ProjectTab.stitch && !c.archiveLocked && c.rev.grid.cells[cur] != kEmptyCell) c.toggleCell(cur);
     if (_tab == ProjectTab.edit && !_editLocked(c) && !c.showBase) c.editTap(cur);
   }
 
@@ -370,6 +379,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final ctrl = HardwareKeyboard.instance.isControlPressed || HardwareKeyboard.instance.isMetaPressed;
     final shift = HardwareKeyboard.instance.isShiftPressed;
     final g = c.rev.grid;
+    if (ctrl && c.archiveLocked && (k == LogicalKeyboardKey.keyZ || k == LogicalKeyboardKey.keyY)) return KeyEventResult.handled;
     if (ctrl && k == LogicalKeyboardKey.keyZ) {
       shift ? c.redo() : c.undo();
       return KeyEventResult.handled;
@@ -401,6 +411,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
       // Desenin üzerindeki bir düğme odaktaysa tuş o düğmenindir.
       if (!_focus.hasPrimaryFocus) return KeyEventResult.ignored;
       if (_tab == ProjectTab.stitch) {
+        if (c.archiveLocked) return KeyEventResult.handled;
         if (shift) {
           c.markRow(y);
         } else if (g.cells[cur] != kEmptyCell) {
@@ -421,8 +432,22 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   // -------------------------------------------------------------- arayüz
 
+  /// Kilit nedeni: arşivdeki proje (aktif yapılabilir) veya ücretsiz sınırı aşan proje.
+  Widget _lockNotice(ProjectController c, AppLocalizations l) {
+    if (!c.archiveLocked) return NoticeBox(text: l.readOnlyHint);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NoticeBox(text: l.archivedReadOnly, icon: Icons.inventory_2_outlined),
+        const SizedBox(height: 8),
+        OutlinedButton(onPressed: () => _setStatus(ProjectStatus.active), child: Text(l.makeActive)),
+      ],
+    );
+  }
+
   bool _editLocked(ProjectController c) {
     final app = c.app;
+    if (c.archiveLocked) return true;
     if (app.isPro) return false;
     return proReasonsFor(limits: app.limits, width: c.rev.grid.width, height: c.rev.grid.height, colors: c.rev.palette.length).isNotEmpty;
   }
@@ -471,8 +496,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
               title: Text(c.project.name, overflow: TextOverflow.ellipsis),
               actions: [
                 if (_tab == ProjectTab.edit || _tab == ProjectTab.stitch) ...[
-                  IconButton(tooltip: l.undo, onPressed: c.canUndo ? c.undo : null, icon: const Icon(Icons.undo)),
-                  IconButton(tooltip: l.redo, onPressed: c.canRedo ? c.redo : null, icon: const Icon(Icons.redo)),
+                  IconButton(tooltip: l.undo, onPressed: c.canUndo && !c.archiveLocked ? c.undo : null, icon: const Icon(Icons.undo)),
+                  IconButton(tooltip: l.redo, onPressed: c.canRedo && !c.archiveLocked ? c.redo : null, icon: const Icon(Icons.redo)),
                 ],
                 PopupMenuButton<String>(
                   onSelected: (v) {
@@ -561,14 +586,15 @@ class _ProjectScreenState extends State<ProjectScreen> {
         };
         final view = _patternView(c, l);
         if (wide) {
+          // Geniş ekranda araçlar solda, desen sağda (kurulum ve ana ekranla aynı).
           return Row(
             children: [
-              Expanded(child: view),
-              const VerticalDivider(width: 1),
               SizedBox(
                 width: 340,
                 child: SingleChildScrollView(padding: const EdgeInsets.all(12), child: panel),
               ),
+              const VerticalDivider(width: 1),
+              Expanded(child: view),
             ],
           );
         }
@@ -602,7 +628,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     // "Önce" görünümü salt okunurdur: görünmeyen güncel desen yanlışlıkla boyanmaz.
     final locked = _editLocked(c) || c.showBase;
     final pointer = switch (_tab) {
-      ProjectTab.stitch => _markMode ? PointerMode.mark : PointerMode.move,
+      ProjectTab.stitch => _markMode && !c.archiveLocked ? PointerMode.mark : PointerMode.move,
       ProjectTab.edit => locked ? PointerMode.move : PointerMode.edit,
       _ => PointerMode.move,
     };
@@ -661,7 +687,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
               onTap: (i) {
                 _focus.requestFocus();
                 setState(() => _cursor = i);
-                if (_tab == ProjectTab.stitch && _markMode && grid.cells[i] != kEmptyCell) c.toggleCell(i);
+                if (_tab == ProjectTab.stitch && _markMode && !c.archiveLocked && grid.cells[i] != kEmptyCell) c.toggleCell(i);
                 if (_tab == ProjectTab.edit && !locked) c.editTap(i);
               },
               onStrokeStart: () {
@@ -737,7 +763,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
             ),
           ),
         const SizedBox(height: 12),
-        if (_editLocked(c)) NoticeBox(text: l.readOnlyHint),
+        if (_editLocked(c)) _lockNotice(c, l),
         InfoRow(l.patternSizeLabel, l.sizeLabel(g.width, g.height)),
         Text(l.stitchesLabel(fmtNum(context, stats.stitches))),
         Text(l.colorsLabel(c.rev.palette.length)),
@@ -801,10 +827,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
   Widget _editPanel(ProjectController c, AppLocalizations l) {
     final app = c.app;
     if (_editLocked(c)) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [NoticeBox(text: l.readOnlyHint)],
-      );
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_lockNotice(c, l)]);
     }
     final tools = [
       (EditTool.paint, Icons.brush, l.toolPaint, false),
@@ -887,7 +910,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                     final r = await showPaywall(context, reasons: const [ProReason.advancedCleanup]);
                     if (r != PaywallChoice.purchased || !app.limits.advancedCleanup) return;
                   }
-                  final n = await c.runCleanup(lv, useProtect: app.limits.protectMask);
+                  final n = await c.runCleanup(lv);
                   if (mounted) showSnack(context, l.cleanupResult(n));
                 },
                 child: Text(lv == CleanupLevel.balanced ? l.cleanupBalanced : '${l.cleanupEasy}${app.limits.advancedCleanup ? '' : ' · Pro'}'),
@@ -958,14 +981,17 @@ class _ProjectScreenState extends State<ProjectScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<bool>(
-          segments: [
-            ButtonSegment(value: false, icon: const Icon(Icons.pan_tool_outlined), label: Text(l.modeMove)),
-            ButtonSegment(value: true, icon: const Icon(Icons.check), label: Text(l.modeMark)),
-          ],
-          selected: {_markMode},
-          onSelectionChanged: (s) => setState(() => _markMode = s.first),
-        ),
+        if (c.archiveLocked)
+          _lockNotice(c, l)
+        else
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, icon: const Icon(Icons.pan_tool_outlined), label: Text(l.modeMove)),
+              ButtonSegment(value: true, icon: const Icon(Icons.check), label: Text(l.modeMark)),
+            ],
+            selected: {_markMode},
+            onSelectionChanged: (s) => setState(() => _markMode = s.first),
+          ),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -998,7 +1024,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
         const SizedBox(height: 10),
         if (cy != null && cy < g.height)
           OutlinedButton.icon(
-            onPressed: rowIndices(g, cy, focusColor: focus).isEmpty ? null : () => c.markRow(cy),
+            onPressed: c.archiveLocked || rowIndices(g, cy, focusColor: focus).isEmpty ? null : () => c.markRow(cy),
             icon: const Icon(Icons.table_rows_outlined),
             label: Text(
               rowIndices(g, cy, focusColor: focus).any((i) => !c.rev.progress[i]) || rowIndices(g, cy, focusColor: focus).isEmpty

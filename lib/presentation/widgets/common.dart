@@ -109,25 +109,27 @@ class InfoRow extends StatelessWidget {
 }
 
 class NoticeBox extends StatelessWidget {
-  const NoticeBox({super.key, required this.text, this.icon = Icons.info_outline, this.warning = false});
+  const NoticeBox({super.key, required this.text, this.icon, this.warning = false});
   final String text;
-  final IconData icon;
+
+  /// Verilmezse uyarıda üçgen, bilgide "i": uyarı yalnız renkle ayırt edilmez.
+  final IconData? icon;
   final bool warning;
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final fg = warning ? cs.onErrorContainer : cs.onSurface;
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: warning ? cs.errorContainer.withValues(alpha: 0.5) : cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: warning ? cs.errorContainer : cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: warning ? cs.error : cs.onSurface),
+          Icon(icon ?? (warning ? Icons.warning_amber_rounded : Icons.info_outline), size: 20, color: fg),
           const SizedBox(width: 10),
-          Expanded(child: Text(text)),
+          Expanded(
+            child: Text(text, style: TextStyle(color: fg)),
+          ),
         ],
       ),
     );
@@ -244,26 +246,39 @@ class LabeledSlider extends StatelessWidget {
   final ValueChanged<double>? onChangeEnd;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
+  Widget build(BuildContext context) {
+    final shown = display ?? value.round().toString();
+    // Ekran okuyucu tek öğe okur: ad + gerçek değer ("Renk sayısı, 12"), aralığın yüzdesi değil.
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label)),
-          Text(display ?? value.round().toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+          Row(
+            children: [
+              Expanded(child: Text(label)),
+              ExcludeSemantics(
+                child: Text(shown, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+          // Çok adımlı sürgüde adım çizgileri tek bir kalın çizgiye dönüşür; gösterilmez.
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(tickMarkShape: (divisions ?? 0) > 60 ? SliderTickMarkShape.noTickMark : null),
+            child: Slider(
+              value: value.clamp(min, max),
+              min: min,
+              max: max,
+              divisions: divisions,
+              label: shown,
+              semanticFormatterCallback: (v) => (v - value).abs() < 1e-9 ? shown : v.round().toString(),
+              onChanged: onChanged,
+              onChangeEnd: onChangeEnd,
+            ),
+          ),
         ],
       ),
-      Slider(
-        value: value.clamp(min, max),
-        min: min,
-        max: max,
-        divisions: divisions,
-        label: display ?? value.round().toString(),
-        onChanged: onChanged,
-        onChangeEnd: onChangeEnd,
-      ),
-    ],
-  );
+    );
+  }
 }
 
 /// Dar bölmede kelimeyi ortasından bölmek yerine sığana kadar küçülten tek satırlık etiket.

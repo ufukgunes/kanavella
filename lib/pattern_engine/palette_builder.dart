@@ -100,6 +100,10 @@ PaletteBuildResult buildPalette({
           if (dist[c][bestIdx] < best[c]) best[c] = dist[c][bestIdx];
         }
       }
+      if (chosen.isEmpty) {
+        // Elde iplik yok, yeni kod izni de yok: tam kataloğa habersiz dönme, eksikliği bildir.
+        return PaletteBuildResult(threads: const [], newKeys: const {}, error: PaletteError.inventoryEmpty);
+      }
       final sub = ThreadSet([for (final i in chosen.toList()..sort()) full.threads[i]]);
       return _mapCenters(centers, sub, ownedKeys);
   }

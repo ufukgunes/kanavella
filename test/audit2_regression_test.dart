@@ -183,7 +183,7 @@ void main() {
     final buy = find.widgetWithText(FilledButton, 'Buy Pro · €9.99');
     await tester.tap(buy);
     await _settle(tester, 6);
-    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Purchase failed. Your work is saved.')), findsOneWidget);
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Purchase failed. Your work is unchanged.')), findsOneWidget);
     expect(tester.widget<FilledButton>(buy).onPressed, isNotNull);
   });
 

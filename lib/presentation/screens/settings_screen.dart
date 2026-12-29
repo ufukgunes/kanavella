@@ -77,7 +77,7 @@ class SettingsScreen extends StatelessWidget {
                     onPressed: () => showPaywall(context, reasons: const []),
                     child: Text(l.paywallTitle),
                   ),
-                TextButton.icon(onPressed: app.restorePurchases, icon: const Icon(Icons.restore), label: Text(l.restorePurchases)),
+                if (app.canPurchaseHere) TextButton.icon(onPressed: app.restorePurchases, icon: const Icon(Icons.restore), label: Text(l.restorePurchases)),
               ],
             ),
             const Divider(height: 32),

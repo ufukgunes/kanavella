@@ -84,7 +84,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeSamplePro => 'Loro · 84 × 56 · demo Pro';
 
   @override
-  String get homeSampleNote => 'Los ejemplos no usan tu proyecto activo.';
+  String get homeSampleNote =>
+      'Los ejemplos no cuentan como tu proyecto activo.';
 
   @override
   String get homeProjects => 'Proyectos';
@@ -107,6 +108,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String progressPercent(Object percent) {
     return '$percent % hecho';
+  }
+
+  @override
+  String percentValue(Object value) {
+    return '$value %';
   }
 
   @override
@@ -291,7 +297,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get modeOwnedHint => 'Solo los hilos que marcaste como tuyos';
+  String get modeOwnedHint => 'Solo los hilos marcados con «Lo tengo»';
 
   @override
   String newCodesLabel(Object count) {
@@ -442,13 +448,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get purchasePending => 'Pago pendiente. Tu trabajo está guardado.';
+  String get purchasePending => 'Pago pendiente. Tu trabajo sigue igual.';
 
   @override
-  String get purchaseFailed => 'La compra falló. Tu trabajo está guardado.';
+  String get purchaseFailed => 'La compra falló. Tu trabajo sigue igual.';
 
   @override
-  String get purchaseCancelled => 'Compra cancelada. Tu trabajo está guardado.';
+  String get purchaseCancelled => 'Compra cancelada. Tu trabajo sigue igual.';
 
   @override
   String get purchaseSuccess => 'Pro desbloqueado. ¡Gracias!';
@@ -459,7 +465,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get purchaseUnavailable =>
-      'Aquí no se pueden hacer compras. Aun así puedes ver las funciones Pro.';
+      'Ahora no se puede acceder a la tienda. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get paywallNoStore =>
+      'En el navegador no se pueden hacer compras. Aquí puedes ver las funciones Pro. Una compra hecha en la app móvil solo vale para esa app.';
 
   @override
   String get purchaseNotConfigured =>
@@ -643,7 +653,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get readOnlyHint =>
-      'Las funciones Pro están bloqueadas. Aún puedes ver, marcar y copiar este proyecto.';
+      'Las funciones Pro están bloqueadas. Aún puedes ver, marcar y guardar una copia de este proyecto.';
+
+  @override
+  String get archivedReadOnly =>
+      'Este proyecto está en el archivo. Puedes verlo, exportar el PDF y guardar una copia. Actívalo para seguir trabajando en él.';
 
   @override
   String get zoomIn => 'Acercar';
@@ -697,6 +711,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get markOwned => 'Lo tengo';
+
+  @override
+  String get markNotOwned => 'No lo tengo';
 
   @override
   String get setAmount => 'Indicar cantidad';
@@ -776,6 +793,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String csvRowsBad(Object count) {
     return 'Filas con problemas: $count';
+  }
+
+  @override
+  String csvRowsUpdate(Object count) {
+    return 'Ya en tu lista, se actualizarán: $count';
   }
 
   @override
@@ -1351,7 +1373,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noneOwnedHint =>
-      'Ningún hilo de tu lista está marcado como tuyo. Marca los que tienes.';
+      'Ningún hilo de tu lista está marcado con «Lo tengo». Marca los que tienes.';
 
   @override
   String get sampleProjectName => 'Loro';

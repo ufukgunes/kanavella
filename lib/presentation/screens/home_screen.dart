@@ -297,7 +297,7 @@ class _ProgressRing extends StatelessWidget {
               Icon(Icons.check, color: KColors.sageDark, size: size * 0.45)
             else
               Text(
-                fraction == null ? '–' : '${(fraction! * 100).floor()}%',
+                fraction == null ? '–' : context.l.percentValue((fraction! * 100).floor()),
                 style: TextStyle(fontSize: size * 0.22, fontWeight: FontWeight.w700),
               ),
           ],

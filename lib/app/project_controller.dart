@@ -129,6 +129,10 @@ class ProjectController extends ChangeNotifier {
     return c;
   }
 
+  /// Ücretsiz sürümde tek aktif proje vardır; arşivdeki ve tamamlanan projeler görüntülenir, PDF ve yedek alınır,
+  /// ama aktif yapılmadan işaretlenmez ve düzenlenmez. Örnekler bu hakkı kullanmaz.
+  bool get archiveLocked => app.limits.maxActiveProjects != null && !project.isSample && project.status != ProjectStatus.active;
+
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
 
@@ -704,17 +708,11 @@ class ProjectController extends ChangeNotifier {
   }
 
   /// Dağınık ilmek temizliği (korunan ve elle düzenlenen hücreler değişmez). Tek geri alma hareketi.
-  Future<int> runCleanup(CleanupLevel level, {bool useProtect = true}) async {
+  /// Var olan koruma maskesi Pro olmasa da geçerlidir: Pro yalnız maskeyi düzenlemeyi açar.
+  Future<int> runCleanup(CleanupLevel level) async {
     var count = 0;
     await _snapshotEdit(() async {
-      final res = cleanupIsolated(
-        grid: rev.grid,
-        level: level,
-        sourceLab: _sourceLab(),
-        paletteLab: _paletteLab(),
-        protect: useProtect ? rev.protect : null,
-        edited: rev.edited,
-      );
+      final res = cleanupIsolated(grid: rev.grid, level: level, sourceLab: _sourceLab(), paletteLab: _paletteLab(), protect: rev.protect, edited: rev.edited);
       for (final i in res.changedIndices) {
         rev.grid.cells[i] = res.grid.cells[i];
         rev.progress[i] = false;

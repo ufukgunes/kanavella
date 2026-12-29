@@ -251,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSampleNote.
   ///
   /// In en, this message translates to:
-  /// **'Samples do not use your active project.'**
+  /// **'Samples don\'t count as your active project.'**
   String get homeSampleNote;
 
   /// No description provided for @homeProjects.
@@ -289,6 +289,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% done'**
   String progressPercent(Object percent);
+
+  /// No description provided for @percentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percentValue(Object value);
 
   /// No description provided for @noStitchesToDo.
   ///
@@ -851,19 +857,19 @@ abstract class AppLocalizations {
   /// No description provided for @purchasePending.
   ///
   /// In en, this message translates to:
-  /// **'Payment pending. Your work is saved.'**
+  /// **'Payment pending. Your work is unchanged.'**
   String get purchasePending;
 
   /// No description provided for @purchaseFailed.
   ///
   /// In en, this message translates to:
-  /// **'Purchase failed. Your work is saved.'**
+  /// **'Purchase failed. Your work is unchanged.'**
   String get purchaseFailed;
 
   /// No description provided for @purchaseCancelled.
   ///
   /// In en, this message translates to:
-  /// **'Purchase cancelled. Your work is saved.'**
+  /// **'Purchase cancelled. Your work is unchanged.'**
   String get purchaseCancelled;
 
   /// No description provided for @purchaseSuccess.
@@ -881,8 +887,14 @@ abstract class AppLocalizations {
   /// No description provided for @purchaseUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Purchases are not available here. You can still preview Pro features.'**
+  /// **'Can\'t reach the store right now. Check your connection and try again.'**
   String get purchaseUnavailable;
+
+  /// No description provided for @paywallNoStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases aren\'t available in the browser. You can preview Pro features here. A purchase made in the mobile app applies to that app only.'**
+  String get paywallNoStore;
 
   /// No description provided for @purchaseNotConfigured.
   ///
@@ -1220,6 +1232,12 @@ abstract class AppLocalizations {
   /// **'Pro features are locked. You can still view, mark and back up this project.'**
   String get readOnlyHint;
 
+  /// No description provided for @archivedReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This project is in the archive. You can view it, export the PDF and back it up. Make it active to keep working on it.'**
+  String get archivedReadOnly;
+
   /// No description provided for @zoomIn.
   ///
   /// In en, this message translates to:
@@ -1309,6 +1327,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I have it'**
   String get markOwned;
+
+  /// No description provided for @markNotOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t have it'**
+  String get markNotOwned;
 
   /// No description provided for @setAmount.
   ///
@@ -1447,6 +1471,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rows with problems: {count}'**
   String csvRowsBad(Object count);
+
+  /// No description provided for @csvRowsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your list, will be updated: {count}'**
+  String csvRowsUpdate(Object count);
 
   /// No description provided for @csvErrorLine.
   ///
