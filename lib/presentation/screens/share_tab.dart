@@ -57,6 +57,10 @@ class _ShareTabState extends State<ShareTab> {
   /// Vurgulanan iplik; revizyon değişip renk sırası kayınca da aynı ipliği gösterir.
   String? _highlightKey;
   bool _busy = false;
+
+  /// PDF hazırlanıyor. İptal edilirse veya yerine yenisi başlarsa süren işin sonucu atılır.
+  bool _pdfBusy = false;
+  int _pdfRun = 0;
   bool _includePhoto = false;
 
   ProjectController get c => widget.controller;
@@ -82,7 +86,11 @@ class _ShareTabState extends State<ShareTab> {
   Future<void> _buildPdf() async {
     final app = AppScope.read(context);
     final l = context.l;
-    setState(() => _busy = true);
+    final run = ++_pdfRun;
+    setState(() {
+      _busy = true;
+      _pdfBusy = true;
+    });
     try {
       await c.flush();
       final regular = (await rootBundle.load('assets/fonts/NotoSans-Regular.ttf')).buffer.asUint8List();
@@ -102,24 +110,37 @@ class _ShareTabState extends State<ShareTab> {
         ),
         demoCatalog: c.rev.palette.any((p) => p.thread.isDemo),
       ));
-      if (!mounted) return;
+      if (!mounted || run != _pdfRun) return; // iptal edildi
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => PdfPreviewScreen(bytes: res.bytes, fileName: '${safeFileName(c.project.name)}.pdf'),
         ),
       );
     } on PdfExportException catch (e) {
-      if (!mounted) return;
+      if (!mounted || run != _pdfRun) return;
       showSnack(context, switch (e.error) {
         PdfExportError.missingGlyph => l.pdfMissingGlyph(e.detail ?? '?'),
         PdfExportError.duplicateSymbol => l.pdfDuplicate,
         PdfExportError.emptyPattern => l.pdfEmpty,
       });
     } catch (e) {
-      if (mounted) showSnack(context, l.errorGeneric('$e'));
+      if (mounted && run == _pdfRun) showSnack(context, l.errorGeneric('$e'));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted && run == _pdfRun) {
+        setState(() {
+          _busy = false;
+          _pdfBusy = false;
+        });
+      }
     }
+  }
+
+  void _cancelPdf() {
+    _pdfRun++;
+    setState(() {
+      _busy = false;
+      _pdfBusy = false;
+    });
   }
 
   Future<void> _exportBackup() async {
@@ -227,6 +248,13 @@ class _ShareTabState extends State<ShareTab> {
           icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.picture_as_pdf_outlined),
           label: Text(l.pdfPreview),
         ),
+        if (_pdfBusy)
+          Row(
+            children: [
+              Expanded(child: Text(l.pdfPreparing, style: Theme.of(context).textTheme.bodySmall)),
+              TextButton(onPressed: _cancelPdf, child: Text(l.cancel)),
+            ],
+          ),
         const Divider(height: 40),
         Text(l.backupTitle, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),

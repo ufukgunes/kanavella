@@ -319,6 +319,15 @@ class ProjectController extends ChangeNotifier {
     if (idx.isEmpty) return;
     final e = ProgressEvent(id: newId(), revisionId: rev.id, value: value, indices: idx, at: DateTime.now().toUtc());
     await _write(() async => _lastSeq = await app.repo.appendProgress(project.id, e));
+    if (!_checkpointed) {
+      // Oturumun ilk değişikliğinden sonra geri dönüş noktası: yalnız işaretleyen kullanıcı için de (şartname §8).
+      _checkpointed = true;
+      try {
+        await app.repo.addCheckpoint(project.id, rev, 'firstChange');
+      } catch (_) {
+        _checkpointed = false; // işaret günlükte; nokta sonraki harekette yeniden denenir
+      }
+    }
     _eventsSinceCompact++;
     if (_eventsSinceCompact >= 40) await compact();
   }

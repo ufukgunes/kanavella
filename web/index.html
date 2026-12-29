@@ -36,6 +36,10 @@
       if (el) el.remove();
     }, { once: true });
   </script>
+  <script>
+    // PDF önizlemesi pdf.js dosyalarını uygulamanın kendi paketinden yükler; dış adres (CDN) kullanılmaz.
+    window.dartPdfJsBaseUrl = new URL('pdfjs/', document.baseURI).href;
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

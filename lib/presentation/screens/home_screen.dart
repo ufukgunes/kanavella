@@ -34,6 +34,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final PickedFile? f;
     try {
       f = await app.files.pickImage();
+    } on FileTooLargeException catch (e) {
+      if (mounted) showSnack(context, context.l.imageTooLarge('${e.bytes ~/ (1024 * 1024)} MB'));
+      return;
     } catch (_) {
       if (mounted) showSnack(context, context.l.errorFileRead);
       return;
@@ -68,6 +71,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final PickedFile? f;
     try {
       f = await app.files.pickBackup();
+    } on FileTooLargeException {
+      if (mounted) showSnack(context, l.backupErrTooLarge);
+      return;
     } catch (_) {
       if (mounted) showSnack(context, l.errorFileRead);
       return;

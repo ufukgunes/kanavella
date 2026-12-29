@@ -734,6 +734,8 @@ class _SetupScreenState extends State<SetupScreen> {
                 child: Text(l.deltaDetails(fmtNum(context, r.meanDeltaE, decimals: 2), fmtNum(context, r.p95DeltaE, decimals: 2))),
               ),
               Align(alignment: Alignment.centerLeft, child: Text(l.rowChangesLabel(r.stats.rowColorChanges))),
+              // Üretim sırasındaki temizliğin değiştirdiği ilmek sayısı; "Detaylı" seçilirse hiçbiri değişmez.
+              if (r.cleanupChanged.isNotEmpty) Align(alignment: Alignment.centerLeft, child: Text(l.cleanupResult(r.cleanupChanged.length))),
               Align(alignment: Alignment.centerLeft, child: Text(l.stitchesLabel(r.stats.stitches))),
             ],
           ),

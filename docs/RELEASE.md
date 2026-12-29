@@ -86,7 +86,7 @@ Gerçek mağaza ürünü olmadığından bu adımlar hiç denenmedi.
 - [ ] İptal ve reddedilen kart: açıklama görünüyor, proje duruyor.
 - [ ] Bekleyen ödeme (Play "yavaş test kartı"): önce "bekleniyor", onaydan sonra Pro.
 - [ ] Uygulamayı silip yeniden kurma → "Satın alımları geri yükle" çalışıyor.
-- [ ] İade sonrası davranış: projeler ve işaretler duruyor, yeni Pro eylemleri kilitli.
+- [ ] İade sonrası davranış: projeler ve işaretler duruyor, yeni Pro eylemleri kilitli. Not: mağazadaki iade uygulamaya kendiliğinden bildirilmez; sürüm derlemesinde Pro o cihazda açık kalır (D65). Kesin iptal istenirse sunucu doğrulaması eklenmelidir.
 
 ## 5. Web
 

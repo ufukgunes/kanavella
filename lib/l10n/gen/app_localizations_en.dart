@@ -894,6 +894,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfPreview => 'Preview and share';
 
   @override
+  String get pdfPreparing => 'Preparing the PDF…';
+
+  @override
   String pdfMissingGlyph(Object symbol) {
     return 'A symbol is missing from the PDF font ($symbol). Export stopped.';
   }
@@ -931,7 +934,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupPhotoExcluded =>
-      'The photo is not included. To regenerate from the photo later, choose it again.';
+      'The original photo is not included (the backup keeps a pattern-sized color preview). To regenerate from the photo later, choose it again.';
 
   @override
   String get backupExport => 'Export backup';
@@ -1080,7 +1083,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSourcePhoto =>
-      'No photo is stored for this project. Start a new pattern from the photo instead.';
+      'No photo is stored for this project. Choose the photo again to continue.';
 
   @override
   String get checkpointHint =>

@@ -9,7 +9,8 @@
 'use strict';
 
 const CACHE = 'kanavella-offline-v1';
-const SHELL = ['./', 'index.html', 'flutter_bootstrap.js', 'main.dart.js', 'manifest.json', 'favicon.png'];
+// pdf.js yalnız PDF önizlemesinde istenir; ilk yüklemede önbelleğe alınmazsa çevrimdışı önizleme açılmaz.
+const SHELL = ['./', 'index.html', 'flutter_bootstrap.js', 'main.dart.js', 'manifest.json', 'favicon.png', 'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

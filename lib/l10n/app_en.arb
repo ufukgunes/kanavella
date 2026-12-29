@@ -303,6 +303,7 @@
     }
   },
   "pdfPreview": "Preview and share",
+  "pdfPreparing": "Preparing the PDF…",
   "pdfMissingGlyph": "A symbol is missing from the PDF font ({symbol}). Export stopped.",
   "pdfDuplicate": "Duplicate symbols found. Export stopped.",
   "pdfEmpty": "There are no stitches to export.",
@@ -316,7 +317,7 @@
     }
   },
   "backupPhotoIncluded": "The photo is included.",
-  "backupPhotoExcluded": "The photo is not included. To regenerate from the photo later, choose it again.",
+  "backupPhotoExcluded": "The original photo is not included (the backup keeps a pattern-sized color preview). To regenerate from the photo later, choose it again.",
   "backupExport": "Export backup",
   "backupSaved": "Backup saved.",
   "backupImported": "Imported as a new project: {name}",
@@ -362,7 +363,7 @@
   "licenses": "Open-source licenses",
   "errorStorage": "Could not save. Free some space and try again. Your previous data is unchanged.",
   "completeHint": "Every stitch is marked. Move it to completed projects?",
-  "noSourcePhoto": "No photo is stored for this project. Start a new pattern from the photo instead.",
+  "noSourcePhoto": "No photo is stored for this project. Choose the photo again to continue.",
   "checkpointHint": "Saved automatically before big changes. Restoring creates a new revision.",
   "demoCatalogSource": "{count} original demo colors made for Kanavella ({date}). They are not real thread codes and cannot be bought.",
   "@demoCatalogSource": {

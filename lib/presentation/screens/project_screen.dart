@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../adapters/file_adapter.dart';
 import '../../app/app_controller.dart';
 import '../../app/project_controller.dart';
 import '../../app/scope.dart';
@@ -203,7 +204,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final full = s.crop == null ? null : await app.repo.getFullSource(c.project.id);
     if (!mounted) return;
     if (bytes == null) {
-      showSnack(context, context.l.noSourcePhoto);
+      await _repickPhoto();
       return;
     }
     await c.flush();
@@ -248,14 +249,49 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final full = await c.app.repo.getFullSource(c.project.id);
     if (!mounted) return;
     if (full == null) {
-      showSnack(context, context.l.noSourcePhoto);
+      await _repickPhoto();
       return;
     }
+    await _cropExisting(full, '');
+  }
+
+  /// Fotoğrafı saklanmayan proje (ör. fotoğrafsız yedekten geri yüklenen): kullanıcı fotoğrafı yeniden seçer,
+  /// kadrajı onaylar ve desen bu projede yeni revizyon olarak yeniden üretilir.
+  Future<void> _repickPhoto() async {
+    final c = _c!;
+    final l = context.l;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(l.noSourcePhoto),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.homeNewFromPhoto)),
+        ],
+      ),
+    );
+    if (go != true || !mounted) return;
+    final PickedFile? f;
+    try {
+      f = await c.app.files.pickImage();
+    } on FileTooLargeException catch (e) {
+      if (mounted) showSnack(context, l.imageTooLarge('${e.bytes ~/ (1024 * 1024)} MB'));
+      return;
+    } catch (_) {
+      if (mounted) showSnack(context, l.errorFileRead);
+      return;
+    }
+    if (f == null || !mounted) return;
+    await _cropExisting(f.bytes, f.name);
+  }
+
+  Future<void> _cropExisting(Uint8List bytes, String fileName) async {
+    final c = _c!;
     await c.flush();
     if (!mounted) return;
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => CropScreen(bytes: full, fileName: '', existing: c),
+        builder: (_) => CropScreen(bytes: bytes, fileName: fileName, existing: c),
       ),
     );
     if (changed == true && mounted) {
@@ -370,6 +406,24 @@ class _ProjectScreenState extends State<ProjectScreen> {
     if (_tab == ProjectTab.edit && !_editLocked(c) && !c.showBase) c.editTap(cur);
   }
 
+  /// Yakınlaştırma ve konumu kaydeder; düğme ve klavyeyle yapılan yakınlaştırma da yeniden açılışta korunur.
+  void _saveViewport(ProjectController c) => c.updateView(
+    ViewState(
+      scale: _viewport.scale,
+      dx: _viewport.offset.dx,
+      dy: _viewport.offset.dy,
+      focusColor: c.view.focusColor,
+      lastX: c.view.lastX,
+      lastY: c.view.lastY,
+      viewMode: c.view.viewMode,
+    ),
+  );
+
+  void _zoomBy(ProjectController c, double factor) {
+    _viewport.zoomAt(_viewport.size.center(Offset.zero), factor);
+    _saveViewport(c);
+  }
+
   // -------------------------------------------------------------- klavye
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
@@ -389,11 +443,11 @@ class _ProjectScreenState extends State<ProjectScreen> {
       return KeyEventResult.handled;
     }
     if (k == LogicalKeyboardKey.equal || k == LogicalKeyboardKey.add || k == LogicalKeyboardKey.numpadAdd) {
-      _viewport.zoomAt(_viewport.size.center(Offset.zero), 1.25);
+      _zoomBy(c, 1.25);
       return KeyEventResult.handled;
     }
     if (k == LogicalKeyboardKey.minus || k == LogicalKeyboardKey.numpadSubtract) {
-      _viewport.zoomAt(_viewport.size.center(Offset.zero), 0.8);
+      _zoomBy(c, 0.8);
       return KeyEventResult.handled;
     }
     var cur = _cursor ?? 0;
@@ -673,17 +727,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 CustomSemanticsAction(label: l.a11yDown): () => _moveCursor(c, 0, 1),
                 CustomSemanticsAction(label: l.a11yUp): () => _moveCursor(c, 0, -1),
               },
-              onViewportSettled: () => c.updateView(
-                ViewState(
-                  scale: _viewport.scale,
-                  dx: _viewport.offset.dx,
-                  dy: _viewport.offset.dy,
-                  focusColor: c.view.focusColor,
-                  lastX: c.view.lastX,
-                  lastY: c.view.lastY,
-                  viewMode: c.view.viewMode,
-                ),
-              ),
+              onViewportSettled: () => _saveViewport(c),
               onTap: (i) {
                 _focus.requestFocus();
                 setState(() => _cursor = i);
@@ -715,9 +759,16 @@ class _ProjectScreenState extends State<ProjectScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton(tooltip: l.zoomOut, icon: const Icon(Icons.remove), onPressed: () => _viewport.zoomAt(_viewport.size.center(Offset.zero), 0.8)),
-                  IconButton(tooltip: l.fitView, icon: const Icon(Icons.fit_screen), onPressed: _viewport.fit),
-                  IconButton(tooltip: l.zoomIn, icon: const Icon(Icons.add), onPressed: () => _viewport.zoomAt(_viewport.size.center(Offset.zero), 1.25)),
+                  IconButton(tooltip: l.zoomOut, icon: const Icon(Icons.remove), onPressed: () => _zoomBy(c, 0.8)),
+                  IconButton(
+                    tooltip: l.fitView,
+                    icon: const Icon(Icons.fit_screen),
+                    onPressed: () {
+                      _viewport.fit();
+                      _saveViewport(c);
+                    },
+                  ),
+                  IconButton(tooltip: l.zoomIn, icon: const Icon(Icons.add), onPressed: () => _zoomBy(c, 1.25)),
                 ],
               ),
             ),

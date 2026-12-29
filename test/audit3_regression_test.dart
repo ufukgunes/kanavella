@@ -398,6 +398,64 @@ void main() {
     });
   });
 
+  group('Geri dönüş noktası ve görünüm', () {
+    test('Oturumun ilk işaretinden sonra bir kontrol noktası oluşur, sonrakilerde yenisi oluşmaz', () async {
+      final app = await _app();
+      final p = await app.createProject(
+        name: 'cp',
+        kind: ProjectKind.text,
+        grid: _grid(['0000', '0000']),
+        palette: [demoCatalog.threads[0]],
+        settings: const GenerationSettings(cols: 4, rows: 2),
+      );
+      final c = await ProjectController.open(app, p.id);
+      expect(await c.listCheckpoints(), isEmpty);
+      await c.toggleCell(0);
+      var cps = await c.listCheckpoints();
+      expect(cps.map((e) => e.reason), ['firstChange']);
+      expect(cps.single.revision.progress[0], isTrue, reason: 'ilk değişiklikten sonraki durum');
+      await c.toggleCell(1);
+      await c.markRow(1);
+      cps = await c.listCheckpoints();
+      expect(cps, hasLength(1));
+      await c.flush();
+      c.dispose();
+      app.dispose();
+    });
+
+    testWidgets('Düğmeyle yapılan yakınlaştırma kaydedilir', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2200);
+      tester.view.devicePixelRatio = 2.5;
+      addTearDown(tester.view.reset);
+      final app = (await tester.runAsync(_app))!;
+      final p = (await tester.runAsync(
+        () => app.createProject(
+          name: 'z',
+          kind: ProjectKind.text,
+          grid: _grid(['0000', '0000']),
+          palette: [demoCatalog.threads[0]],
+          settings: const GenerationSettings(cols: 4, rows: 2),
+        ),
+      ))!;
+      await tester.pumpWidget(
+        KanavellaApp(
+          controller: app,
+          home: ProjectScreen(projectId: p.id, initialTab: ProjectTab.stitch),
+        ),
+      );
+      await _settle(tester, 8);
+      final before = (await tester.runAsync(() => app.repo.getView(p.id)))!.scale;
+      await tester.tap(find.byTooltip('Zoom out'));
+      await tester.tap(find.byTooltip('Zoom out'));
+      await _settle(tester, 4);
+      final after = (await tester.runAsync(() => app.repo.getView(p.id)))!.scale;
+      expect(after, isNot(before));
+      expect(after, tester.widget<PatternView>(find.byType(PatternView)).viewport.scale);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  });
+
   group('Kumaş ve arayüz', () {
     test('Alışveriş önerisi inçte de tam sayıya yukarı yuvarlanır', () {
       const f = FabricCalc(columns: 84, rows: 56, count: 14, marginCm: 5);

@@ -103,6 +103,7 @@ Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 | image | 4.13.1 | MIT | JPEG/PNG/WebP çözme, EXIF yönü, PNG/JPEG kodlama |
 | pdf | 3.13.1 | Apache-2.0 | PDF üretimi |
 | printing | 5.15.1 | Apache-2.0 | PDF sayfalarını önizleme için rasterleştirme |
+| pdf.js (pdfjs-dist) | 6.2.108 | Apache-2.0 (`web/pdfjs/LICENSE`) | Yalnız web: PDF önizlemesi; dış siteden indirilmesin diye pakette (D64) |
 | file_picker | 13.6.3 | MIT | Dosya seçme ve kaydetme |
 | share_plus | 13.3.1 | BSD-3-Clause | Sistem paylaşım sayfası |
 | sembast / sembast_web | 3.10.3+1 / 2.4.7 | BSD-2-Clause | Yerel veritabanı (IndexedDB web'de) |

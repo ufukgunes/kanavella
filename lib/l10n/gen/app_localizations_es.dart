@@ -899,6 +899,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pdfPreview => 'Vista previa y compartir';
 
   @override
+  String get pdfPreparing => 'Preparando el PDF…';
+
+  @override
   String pdfMissingGlyph(Object symbol) {
     return 'Falta un símbolo en la fuente del PDF ($symbol). Exportación detenida.';
   }
@@ -936,7 +939,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupPhotoExcluded =>
-      'La foto no está incluida. Para regenerar desde la foto más adelante, vuelve a elegirla.';
+      'La foto original no está incluida (la copia conserva una vista de colores del tamaño del diseño). Para regenerar desde la foto más adelante, vuelve a elegirla.';
 
   @override
   String get backupExport => 'Exportar copia';
@@ -1086,7 +1089,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noSourcePhoto =>
-      'Este proyecto no tiene foto guardada. Empieza un diseño nuevo desde la foto.';
+      'Este proyecto no tiene foto guardada. Vuelve a elegir la foto para continuar.';
 
   @override
   String get checkpointHint =>

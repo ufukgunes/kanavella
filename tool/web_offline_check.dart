@@ -10,6 +10,8 @@
 //    uygulamanın yine açıldığını doğrular.
 // 4. Sayfanın yaptığı tüm istekleri kaydeder; başka siteye giden istek varsa
 //    başarısız sayılır. İki ekran görüntüsü kaydeder.
+// 5. PDF önizlemesinin kullandığı pdf.js dosyalarının paketten geldiğini ve
+//    çevrimdışı yüklendiğini doğrular.
 //
 // Yalnız geliştirme aracıdır; uygulamaya dahil edilmez.
 import 'dart:async';
@@ -87,7 +89,15 @@ Future<void> main(List<String> args) async {
 
     final cached = await _waitCacheStable(cdp);
     stdout.writeln('Önbellekteki dosya: ${cached.length}');
-    for (final must in ['main.dart.js', 'flutter_bootstrap.js', 'canvaskit.wasm', 'NotoSans-Regular.ttf', 'FontManifest.json']) {
+    for (final must in [
+      'main.dart.js',
+      'flutter_bootstrap.js',
+      'canvaskit.wasm',
+      'NotoSans-Regular.ttf',
+      'FontManifest.json',
+      'pdfjs/pdf.min.mjs',
+      'pdfjs/pdf.worker.min.mjs',
+    ]) {
       if (!cached.any((u) => u.contains(must))) failures.add('önbellekte yok: $must');
     }
     await _screenshot(cdp, File('${outDir.path}/kanavella_web_online.png'));
@@ -103,6 +113,52 @@ Future<void> main(List<String> args) async {
     if (!offline) failures.add('çevrimdışı açılışta ilk kare gelmedi');
     await Future<void>.delayed(const Duration(seconds: 2));
     await _screenshot(cdp, File('${outDir.path}/kanavella_web_offline.png'));
+
+    // ---- 2b. PDF önizlemesinin kullandığı pdf.js paketten ve çevrimdışı yüklenir (dış adresten değil)
+    Object? pdfJs;
+    try {
+      pdfJs = await cdp.eval(
+        "(async () => { const b = window.dartPdfJsBaseUrl || ''; const m = await import(b + 'pdf.min.mjs'); "
+        "const w = await fetch(b + 'pdf.worker.min.mjs'); return b + ' ' + (typeof m.getDocument) + ' ' + w.ok; })()",
+      );
+    } catch (e) {
+      pdfJs = 'hata: $e';
+    }
+    stdout.writeln('pdf.js (çevrimdışı): $pdfJs');
+    if (pdfJs != '$origin/pdfjs/ function true') failures.add('pdf.js çevrimdışı yüklenemedi: $pdfJs');
+
+    // ---- 2c. Paketteki pdf.js, uygulamanın ürettiği örnek PDF'i çevrimdışı açıp ilk sayfayı çizer
+    final sample = File(opt('pdf', 'samples/parrot-84x56.pdf'));
+    if (sample.existsSync()) {
+      Object? rendered;
+      try {
+        rendered = await cdp.eval('''
+(async () => {
+  const b = window.dartPdfJsBaseUrl;
+  const m = await import(b + 'pdf.min.mjs');
+  m.GlobalWorkerOptions.workerSrc = b + 'pdf.worker.min.mjs';
+  const raw = atob("${base64Encode(sample.readAsBytesSync())}");
+  const data = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) data[i] = raw.charCodeAt(i);
+  const doc = await m.getDocument({ data }).promise;
+  const page = await doc.getPage(1);
+  const viewport = page.getViewport({ scale: 1 });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  const ctx = canvas.getContext('2d');
+  await page.render({ canvasContext: ctx, canvas, viewport }).promise;
+  const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let ink = 0;
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 0 && px[i] + px[i + 1] + px[i + 2] < 720) ink++;
+  return doc.numPages + ' sayfa, ilk sayfa ' + canvas.width + 'x' + canvas.height + ', boyalı piksel ' + (ink > 1000 ? 'var' : 'YOK');
+})()''');
+      } catch (e) {
+        rendered = 'hata: $e';
+      }
+      stdout.writeln('Örnek PDF (çevrimdışı): $rendered');
+      if (rendered is! String || !rendered.endsWith('boyalı piksel var')) failures.add('örnek PDF çevrimdışı çizilemedi: $rendered');
+    }
 
     // ---- 3. üçüncü taraf istekleri
     final foreign = requests.where((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u != 'about:blank').toSet();

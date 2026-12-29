@@ -892,6 +892,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pdfPreview => 'Önizle ve paylaş';
 
   @override
+  String get pdfPreparing => 'PDF hazırlanıyor…';
+
+  @override
   String pdfMissingGlyph(Object symbol) {
     return 'PDF fontunda bir sembol eksik ($symbol). Dışa aktarım durduruldu.';
   }
@@ -924,7 +927,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupPhotoExcluded =>
-      'Fotoğraf dahil değil. Daha sonra fotoğraftan yeniden üretmek için kaynağı tekrar seçmen gerekir.';
+      'Özgün fotoğraf dahil değil (yedekte desen boyutunda bir renk önizlemesi kalır). Daha sonra fotoğraftan yeniden üretmek için fotoğrafı tekrar seçmen gerekir.';
 
   @override
   String get backupExport => 'Yedeği dışa aktar';
@@ -1072,7 +1075,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noSourcePhoto =>
-      'Bu proje için saklanan fotoğraf yok. Fotoğraftan yeni bir desen başlat.';
+      'Bu proje için saklanan fotoğraf yok. Devam etmek için fotoğrafı yeniden seç.';
 
   @override
   String get checkpointHint =>

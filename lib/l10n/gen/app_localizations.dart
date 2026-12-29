@@ -1634,6 +1634,12 @@ abstract class AppLocalizations {
   /// **'Preview and share'**
   String get pdfPreview;
 
+  /// No description provided for @pdfPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the PDF…'**
+  String get pdfPreparing;
+
   /// No description provided for @pdfMissingGlyph.
   ///
   /// In en, this message translates to:
@@ -1685,7 +1691,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPhotoExcluded.
   ///
   /// In en, this message translates to:
-  /// **'The photo is not included. To regenerate from the photo later, choose it again.'**
+  /// **'The original photo is not included (the backup keeps a pattern-sized color preview). To regenerate from the photo later, choose it again.'**
   String get backupPhotoExcluded;
 
   /// No description provided for @backupExport.
@@ -1961,7 +1967,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSourcePhoto.
   ///
   /// In en, this message translates to:
-  /// **'No photo is stored for this project. Start a new pattern from the photo instead.'**
+  /// **'No photo is stored for this project. Choose the photo again to continue.'**
   String get noSourcePhoto;
 
   /// No description provided for @checkpointHint.

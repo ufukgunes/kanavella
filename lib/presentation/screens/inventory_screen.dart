@@ -47,6 +47,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final PickedFile? f;
     try {
       f = await app.files.pickCsv();
+    } on FileTooLargeException {
+      if (mounted) showSnack(context, l.backupErrTooLarge);
+      return;
     } catch (_) {
       if (mounted) showSnack(context, l.errorFileRead);
       return;
