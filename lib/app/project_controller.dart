@@ -69,6 +69,14 @@ class _Snapshot {
   }
 }
 
+class _ParkAction extends _Action {
+  _ParkAction(this.index, this.old);
+  final int index;
+
+  /// Değişiklikten önceki iplik anahtarı; işaret yoksa null.
+  final String? old;
+}
+
 class _SnapshotAction extends _Action {
   _SnapshotAction(this.before);
   final _Snapshot before;
@@ -125,6 +133,9 @@ class ProjectController extends ChangeNotifier {
     final view = await app.repo.getView(projectId);
     final c = ProjectController._(app, p, rev, view);
     c._lastSeq = rev.progressSeq;
+    // Önceki oturumda işlenen hücrelerin bırakma kaydı artık geri alınamaz; birikmesin.
+    final parked = rev.parkedCells.toSet();
+    rev.parked.removeWhere((i, _) => !parked.contains(i));
     if (view.focusColor != null && view.focusColor! >= rev.palette.length) {
       c.view = ViewState(scale: view.scale, dx: view.dx, dy: view.dy, lastX: view.lastX, lastY: view.lastY, viewMode: view.viewMode);
     }
@@ -335,6 +346,37 @@ class ProjectController extends ChangeNotifier {
   /// [from] hücresinden sonraki işlenmemiş öbek (renk odağına uyarak).
   RemainingCluster? nextCluster(int? from) => nextRemaining(rev.grid, rev.progress, from: from, focusColor: view.focusColor);
 
+  // --------------------------------------------------------- iplik bırakma
+
+  /// İpliği bırakılan yerler (renk odağına uyarak). İlmek işaretlenince kendiliğinden listeden çıkar.
+  List<int> get parkedCells {
+    final focus = view.focusColor;
+    return [
+      for (final i in rev.parkedCells)
+        if (focus == null || rev.grid.cells[i] == focus) i,
+    ];
+  }
+
+  /// Hücreye iplik bırakır, bırakılmışsa kaldırır. Boş, işlenmiş veya renk odağının dışındaki hücrede bir şey
+  /// yapmaz ve false döner: işaret, ipliğin devam edeceği ilmektir.
+  bool togglePark(int index) {
+    if (index < 0 || index >= rev.grid.length) return false;
+    final thread = rev.threadKeyAt(index);
+    final focus = view.focusColor;
+    if (thread == null || rev.progress[index] || (focus != null && rev.grid.cells[index] != focus)) return false;
+    final old = rev.parked[index];
+    _setPark(index, old == thread ? null : thread);
+    _undo.add(_ParkAction(index, old));
+    _redo.clear();
+    _changed();
+    return true;
+  }
+
+  void _setPark(int index, String? thread) {
+    thread == null ? rev.parked.remove(index) : rev.parked[index] = thread;
+    _scheduleSave();
+  }
+
   // ------------------------------------------------------------ süre tutma
 
   WorkLog get workLog => project.workLog;
@@ -443,6 +485,10 @@ class ProjectController extends ChangeNotifier {
         }
         _scheduleSave();
         return _MaskAction(a.indices, cur, !a.value);
+      case _ParkAction():
+        final cur = _ParkAction(a.index, rev.parked[a.index]);
+        _setPark(a.index, a.old);
+        return cur;
       case _SnapshotAction():
         await compact();
         final after = _Snapshot(rev);
@@ -817,6 +863,7 @@ class ProjectController extends ChangeNotifier {
         if (old.palette[a].thread.key == next.palette[b].thread.key) next.progress[i] = true;
       }
     }
+    if (old.grid.sameShape(next.grid)) next.parked.addAll(old.parked);
     if (newSource != null) await app.repo.replaceNormalizedSource(project.id, newSource);
     await _activateRevision(next);
     await _saveProjectSummary();

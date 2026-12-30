@@ -23,7 +23,7 @@ Android için Android SDK + JDK 21, iOS için macOS + Xcode gerekir.
 ```bash
 flutter run -d chrome            # web
 flutter run -d <android-cihaz>   # Android
-flutter test                     # birim ve bileşen testleri (K01–K29 kapsamı için docs/ACCEPTANCE.md)
+flutter test                     # birim ve bileşen testleri (K01–K30 kapsamı için docs/ACCEPTANCE.md)
 flutter analyze
 dart run tool/release_check.dart    # yayın öncesi denetim ve kalan dış işler
 ```

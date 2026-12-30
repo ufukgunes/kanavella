@@ -18,6 +18,7 @@ BORDAR
 • Não procure os pontos esquecidos: salte para o grupo seguinte com um toque
 • Foque uma só cor e veja quantos pontos faltam em cada uma
 • Se quiser, cronometre e veja o tempo restante ao seu ritmo
+• Marque onde deixou cada linha
 • Feche a app e continue onde parou
 
 IMPRIMIR

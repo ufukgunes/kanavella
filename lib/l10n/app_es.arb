@@ -197,7 +197,7 @@
   "zoomIn": "Acercar",
   "zoomOut": "Alejar",
   "fitView": "Ajustar",
-  "keyboardHint": "Teclas: flechas mueven, + y − acercan, Espacio marca, Ctrl+Z deshace, N siguiente grupo, F pantalla completa",
+  "keyboardHint": "Teclas: flechas mueven, + y − acercan, Espacio marca, Ctrl+Z deshace, N siguiente grupo, F pantalla completa, P deja el hilo",
 
   "materialsTitle": "Hilos de este diseño",
   "needLabel": "Necesitas {m} m",
@@ -464,5 +464,14 @@
   "restoreDoneArchived": "Añadidos al archivo por el límite gratuito: {count}",
   "restoreDoneThreads": "Hilos añadidos: {count}",
   "restoreThreadsSkipped": "Hilos no añadidos por el límite gratuito: {count}",
-  "restoreFailed": "No se pudo restaurar: {names}"
+  "restoreFailed": "No se pudo restaurar: {names}",
+  "parkThread": "Dejar el hilo",
+  "parkHint": "Toca la puntada donde continuarás; el hilo se marca ahí.",
+  "parkOnlyOpen": "Elige una puntada que aún no esté hecha.",
+  "parkOnlyFocus": "El enfoque de color está activo: solo se puede dejar el hilo de ese color.",
+  "parkedThreads": "Hilos en espera",
+  "parkedHint": "La marca desaparece al marcar la puntada.",
+  "parkRemove": "Quitar la marca",
+  "a11yParked": "hilo en espera aquí",
+  "showAllCount": "Mostrar todo ({count})"
 }

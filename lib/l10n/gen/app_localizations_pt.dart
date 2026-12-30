@@ -673,7 +673,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Teclas: setas movem, + e − aproximam, Espaço marca, Ctrl+Z desfaz, N grupo seguinte, F ecrã inteiro';
+      'Teclas: setas movem, + e − aproximam, Espaço marca, Ctrl+Z desfaz, N grupo seguinte, F ecrã inteiro, P deixa a linha';
 
   @override
   String get materialsTitle => 'Linhas deste desenho';
@@ -1645,5 +1645,36 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String restoreFailed(Object names) {
     return 'Não foi possível restaurar: $names';
+  }
+
+  @override
+  String get parkThread => 'Deixar a linha';
+
+  @override
+  String get parkHint =>
+      'Toque no ponto onde vai continuar; a linha fica marcada aí.';
+
+  @override
+  String get parkOnlyOpen => 'Escolha um ponto que ainda não esteja feito.';
+
+  @override
+  String get parkOnlyFocus =>
+      'O foco de cor está ativo: só pode deixar a linha dessa cor.';
+
+  @override
+  String get parkedThreads => 'Linhas à espera';
+
+  @override
+  String get parkedHint => 'A marca desaparece quando marcar o ponto.';
+
+  @override
+  String get parkRemove => 'Remover a marca';
+
+  @override
+  String get a11yParked => 'linha à espera aqui';
+
+  @override
+  String showAllCount(Object count) {
+    return 'Mostrar tudo ($count)';
   }
 }

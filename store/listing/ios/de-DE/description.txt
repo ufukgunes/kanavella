@@ -18,6 +18,7 @@ STICKEN
 • Vergessene Stiche nicht mehr suchen: mit einem Tippen zur nächsten Gruppe
 • Eine Farbe hervorheben und sehen, wie viele Stiche je Farbe übrig sind
 • Wenn du magst, Zeit messen und die Restzeit bei deinem Tempo sehen
+• Markiere, wo du jeden Faden geparkt hast
 • App schließen und später genau dort weitermachen
 
 DRUCKEN

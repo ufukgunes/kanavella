@@ -1259,7 +1259,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyboardHint.
   ///
   /// In en, this message translates to:
-  /// **'Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen'**
+  /// **'Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen, P park thread'**
   String get keyboardHint;
 
   /// No description provided for @materialsTitle.
@@ -2827,6 +2827,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not be restored: {names}'**
   String restoreFailed(Object names);
+
+  /// No description provided for @parkThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Park thread'**
+  String get parkThread;
+
+  /// No description provided for @parkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the stitch where you will continue; the thread is marked there.'**
+  String get parkHint;
+
+  /// No description provided for @parkOnlyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stitch that is not done yet.'**
+  String get parkOnlyOpen;
+
+  /// No description provided for @parkOnlyFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Color focus is on: only the focused color can be parked.'**
+  String get parkOnlyFocus;
+
+  /// No description provided for @parkedThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Parked threads'**
+  String get parkedThreads;
+
+  /// No description provided for @parkedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The marker disappears when you mark the stitch.'**
+  String get parkedHint;
+
+  /// No description provided for @parkRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove marker'**
+  String get parkRemove;
+
+  /// No description provided for @a11yParked.
+  ///
+  /// In en, this message translates to:
+  /// **'thread parked here'**
+  String get a11yParked;
+
+  /// No description provided for @showAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String showAllCount(Object count);
 }
 
 class _AppLocalizationsDelegate

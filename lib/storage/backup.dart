@@ -131,6 +131,7 @@ List<PatternRevision> revisionsForBackup(
       'palette': [for (final p in r.palette) p.toJson()],
       if (r.basePalette != null) 'basePalette': [for (final p in r.basePalette!) p.toJson()],
       'progressSeq': 0,
+      if (r.parked.isNotEmpty) 'parked': parkedToJson(r.parked),
     });
     files['$base/grid.u16'] = _u16Bytes(r.grid.cells);
     files['$base/base.u16'] = _u16Bytes(r.baseGrid.cells);
@@ -315,6 +316,7 @@ BackupContents importBackup(Uint8List bytes, {bool keepOriginal = false}) {
           protect: bits('protect.bits'),
           edited: bits('edited.bits'),
           progress: progress,
+          parked: parkedFromJson(meta['parked'], n),
         ),
       );
     } on BackupException {

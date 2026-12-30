@@ -96,7 +96,7 @@ class _BackupScreenState extends State<BackupScreen> {
               Row(
                 children: [
                   Expanded(child: Text(l.backupAllPreparing(done, total), style: text.bodySmall)),
-                  TextButton(onPressed: () => setState(() => _cancelled = true), child: Text(l.cancel)),
+                  IconButton(tooltip: l.cancel, icon: const Icon(Icons.close), onPressed: () => setState(() => _cancelled = true)),
                 ],
               ),
             ],

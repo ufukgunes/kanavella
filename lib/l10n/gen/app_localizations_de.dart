@@ -670,7 +670,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Tasten: Pfeile bewegen, + und − zoomen, Leertaste markiert, Strg+Z macht rückgängig, N nächste Gruppe, F Vollbild';
+      'Tasten: Pfeile bewegen, + und − zoomen, Leertaste markiert, Strg+Z macht rückgängig, N nächste Gruppe, F Vollbild, P parkt den Faden';
 
   @override
   String get materialsTitle => 'Garne für dieses Muster';
@@ -1644,5 +1644,37 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String restoreFailed(Object names) {
     return 'Nicht wiederhergestellt: $names';
+  }
+
+  @override
+  String get parkThread => 'Faden parken';
+
+  @override
+  String get parkHint =>
+      'Tippe auf den Stich, an dem du weitermachst; der Faden wird dort markiert.';
+
+  @override
+  String get parkOnlyOpen => 'Wähle einen Stich, der noch nicht fertig ist.';
+
+  @override
+  String get parkOnlyFocus =>
+      'Farbfokus ist aktiv: Nur die ausgewählte Farbe kann geparkt werden.';
+
+  @override
+  String get parkedThreads => 'Geparkte Fäden';
+
+  @override
+  String get parkedHint =>
+      'Die Markierung verschwindet, sobald du den Stich markierst.';
+
+  @override
+  String get parkRemove => 'Markierung entfernen';
+
+  @override
+  String get a11yParked => 'Faden hier geparkt';
+
+  @override
+  String showAllCount(Object count) {
+    return 'Alle anzeigen ($count)';
   }
 }

@@ -18,6 +18,7 @@ DÜZENLE
 • Dağınık kalan ilmekleri aratma: sonraki öbeğe tek dokunuşla geç
 • Tek renge odaklan, her renkte kaç ilmek kaldığını gör
 • İstersen süre tut, kalan süreyi kendi hızınla öğren
+• İpliği bıraktığın yeri desende işaretle
 • Uygulamayı kapat, sonra kaldığın yerden devam et
 
 YAZDIR

@@ -180,9 +180,11 @@ class PatternRevision {
     BitMask? edited,
     BitMask? progress,
     this.progressSeq = 0,
+    Map<int, String>? parked,
   }) : protect = protect ?? BitMask(grid.length),
        edited = edited ?? BitMask(grid.length),
-       progress = progress ?? BitMask(grid.length);
+       progress = progress ?? BitMask(grid.length),
+       parked = parked ?? {};
 
   final String id;
   final String projectId;
@@ -209,6 +211,22 @@ class PatternRevision {
   /// Anlık görüntüye işlenmiş son günlük sırası.
   int progressSeq;
 
+  /// İpliği bırakılan hücreler: hücre → iplik anahtarı. Hücre işlenince veya ipliği değişince kayıt
+  /// silinmez, yalnız geçersiz olur ([parkedCells]); geri alınca işaret yeniden görünür.
+  final Map<int, String> parked;
+
+  /// Hücredeki ipliğin anahtarı; boş hücrede null.
+  String? threadKeyAt(int i) {
+    final c = grid.cells[i];
+    return c == kEmptyCell || c >= palette.length ? null : palette[c].thread.key;
+  }
+
+  /// Hâlâ işlenmemiş ve ipliği aynı olan bırakma yerleri, satır sırasıyla.
+  List<int> get parkedCells => [
+    for (final MapEntry(key: i, value: thread) in parked.entries)
+      if (i < grid.length && !progress[i] && threadKeyAt(i) == thread) i,
+  ]..sort();
+
   bool get hasProgress => !progress.isEmpty;
 
   List<PaletteEntry> get effectiveBasePalette => basePalette ?? palette;
@@ -228,6 +246,7 @@ class PatternRevision {
     protect: protect.copy(),
     edited: edited.copy(),
     progress: progress.copy(),
+    parked: {...parked},
   );
 
   Map<String, Object?> toJson() => {
@@ -248,6 +267,7 @@ class PatternRevision {
     'edited': base64Encode(edited.bytes),
     'progress': base64Encode(progress.bytes),
     'progressSeq': progressSeq,
+    if (parked.isNotEmpty) 'parked': parkedToJson(parked),
   };
 
   static PatternRevision fromJson(Map<String, Object?> j) {
@@ -288,8 +308,22 @@ class PatternRevision {
       edited: mask('edited'),
       progress: mask('progress'),
       progressSeq: (j['progressSeq'] as num?)?.toInt() ?? 0,
+      parked: parkedFromJson(j['parked'], n),
     );
   }
+}
+
+Map<String, String> parkedToJson(Map<int, String> parked) => {for (final e in parked.entries) '${e.key}': e.value};
+
+/// Bozuk veya desenin dışında kalan kayıt atlanır; işaretin kaybı deseni açılmaz yapmaz.
+Map<int, String> parkedFromJson(Object? j, int cells) {
+  final out = <int, String>{};
+  if (j is! Map) return out;
+  for (final e in j.entries) {
+    final i = int.tryParse('${e.key}'), thread = e.value;
+    if (i != null && i >= 0 && i < cells && thread is String) out[i] = thread;
+  }
+  return out;
 }
 
 /// İsteğe bağlı palet listesi (yoksa null).

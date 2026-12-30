@@ -223,7 +223,7 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "fitView": "Fit",
-  "keyboardHint": "Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen",
+  "keyboardHint": "Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen, P park thread",
   "materialsTitle": "Threads for this pattern",
   "needLabel": "Need {m} m",
   "statusEnough": "Enough",
@@ -574,5 +574,14 @@
   "restoreDoneArchived": "Added to the archive because of the free limit: {count}",
   "restoreDoneThreads": "Threads added: {count}",
   "restoreThreadsSkipped": "Threads not added because of the free limit: {count}",
-  "restoreFailed": "Could not be restored: {names}"
+  "restoreFailed": "Could not be restored: {names}",
+  "parkThread": "Park thread",
+  "parkHint": "Tap the stitch where you will continue; the thread is marked there.",
+  "parkOnlyOpen": "Choose a stitch that is not done yet.",
+  "parkOnlyFocus": "Color focus is on: only the focused color can be parked.",
+  "parkedThreads": "Parked threads",
+  "parkedHint": "The marker disappears when you mark the stitch.",
+  "parkRemove": "Remove marker",
+  "a11yParked": "thread parked here",
+  "showAllCount": "Show all ({count})"
 }

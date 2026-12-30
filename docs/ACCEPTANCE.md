@@ -1,4 +1,4 @@
-# Kabul testleri raporu (K01–K29)
+# Kabul testleri raporu (K01–K30)
 
 Tarih: 2026-12-30 (ilk rapor 2026-12-20) · Flutter 3.50.1 · Windows 11 geliştirme makinesi; Android öykünücüsü (Pixel 7 profili, API 35) ve başsız Chrome.
 Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçti**, **Kısmen** (otomatik kısım geçti, bir bölümü elle/cihazda doğrulanmadı), **Çalıştırılamadı**.
@@ -34,6 +34,7 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | K27 | İşle ekranında ekran açık kalır, 15 dakikada bırakır | Kısmen | `comfort_widget_test.dart` K27 | Ne zaman istenip bırakıldığı sahte kanalla test edildi. Android, iOS ve tarayıcı tarafındaki gerçek ekran davranışı cihazda denenmedi. |
 | K28 | Bütün projeleri tek dosyada yedekle, yeni cihazda geri yükle | Geçti | `backup_all_test.dart` K28 | Desen, işaret, durum, tarih, fotoğraf ve iplik listesi aynen döner. 20 proje (200 × 200, üçer revizyon): 2 sn ve 9 MB, fotoğraflı 6 sn ve 38 MB (Windows, test ortamı). Telefonda ölçülmedi. |
 | K29 | Toplu yedekte bozuk parça, ücretsiz sınır, dolu depolama, ikinci kez açma | Geçti | `backup_all_test.dart` K29 | Sağlam projeler gelir, gelmeyenin adı yazılır, cihazdakiler değişmez. Ekranlar 320 × 568, 2× yazı ve Almanca ile denendi. |
+| K30 | İpliği bırak, işle, geri al, yeniden aç, yedekle | Geçti | `parking_test.dart` K30 | İşaret işlenen ilmekte kalkar, geri alınca döner; her yakınlaştırmada görünür ve komşu sembolü örtmez (20 pikselden küçük hücrede iğne komşu hücrelerin üstünde durur). 320 × 568, 2× yazı ve Almanca ile, tam ekranda da denendi. |
 
 ## Uçtan uca akış
 
@@ -117,7 +118,7 @@ Bilerek açık bırakılanlar: oran değişince yalnız kırpma sunulur, boşluk
 | --- | --- |
 | Çalışan kaynak, örnek proje, özgün demo kataloğu, kaynak/izin tablosu | Tamam (`samples/`, README) |
 | README, kurulum ve derleme komutları, bağımlılıklar ve lisanslar | Tamam |
-| K01–K29 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
+| K01–K30 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
 | Android, iOS, web gerçek derleme durumu | Tamam; iOS imzasız derlendi ve simülatörde denendi; gerçek iPhone'da denenmedi |
 | Üretim kataloğunda doğrulanmamış gerçek renk kodu veya demo satın alma yok | Tamam: yalnız "DEMO" etiketli özgün renkler; sürüm derlemesinde test satın alması kabul edilmez |
 | Harici yedek, uygulama kapanması, çevrimdışı kullanım, ücretsiz tam akış | Tamam (öykünücüde) |

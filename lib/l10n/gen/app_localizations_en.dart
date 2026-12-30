@@ -666,7 +666,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen';
+      'Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen, P park thread';
 
   @override
   String get materialsTitle => 'Threads for this pattern';
@@ -1638,5 +1638,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String restoreFailed(Object names) {
     return 'Could not be restored: $names';
+  }
+
+  @override
+  String get parkThread => 'Park thread';
+
+  @override
+  String get parkHint =>
+      'Tap the stitch where you will continue; the thread is marked there.';
+
+  @override
+  String get parkOnlyOpen => 'Choose a stitch that is not done yet.';
+
+  @override
+  String get parkOnlyFocus =>
+      'Color focus is on: only the focused color can be parked.';
+
+  @override
+  String get parkedThreads => 'Parked threads';
+
+  @override
+  String get parkedHint => 'The marker disappears when you mark the stitch.';
+
+  @override
+  String get parkRemove => 'Remove marker';
+
+  @override
+  String get a11yParked => 'thread parked here';
+
+  @override
+  String showAllCount(Object count) {
+    return 'Show all ($count)';
   }
 }

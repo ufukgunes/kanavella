@@ -54,6 +54,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
   bool _darkFabric = false;
   int? _cursor;
 
+  /// "İpliği bırak" seçildi: sıradaki dokunuş ilmek işaretlemez, ipliğin bırakıldığı yeri gösterir.
+  bool _parking = false;
+  bool _allParked = false;
+
   @override
   void initState() {
     super.initState();
@@ -403,6 +407,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
       l.a11yCell(cur ~/ g.width + 1, cur % g.width + 1),
       if (v == kEmptyCell || v >= pal.length) l.a11yEmpty else '${pal[v].symbol}, ${demoLabel(pal[v].thread)}, ${context.threadName(pal[v].thread)}',
       if (v != kEmptyCell && !c.showBase && c.rev.progress[cur]) l.a11yDone,
+      if (_tab == ProjectTab.stitch && c.parkedCells.contains(cur)) l.a11yParked,
     ].join(', ');
   }
 
@@ -441,6 +446,38 @@ class _ProjectScreenState extends State<ProjectScreen> {
     _saveViewport(c);
   }
 
+  /// İpliğin bırakılacağı ilmeği seçtirir. Hücreler dokunulamayacak kadar küçükse son çalışılan yere yaklaşır.
+  void _startParking(ProjectController c) {
+    setState(() => _parking = true);
+    // Yönerge desen alanını daraltabilir; yakınlaştırma yeni ölçüye göre yapılır.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_viewport.ready || _viewport.scale >= 14) return;
+      final cur = _cursor;
+      if (cur != null && cur < c.rev.grid.length) {
+        _showCell(c, cur);
+      } else {
+        _zoomBy(c, 20 / _viewport.scale);
+      }
+    });
+  }
+
+  void _parkAt(ProjectController c, int cell) {
+    setState(() => _cursor = cell);
+    if (c.togglePark(cell)) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar(); // "işlenmemiş ilmek seç" uyarısı geçersiz kaldı
+      setState(() => _parking = false);
+    } else {
+      final color = c.rev.grid.cells[cell], focus = c.view.focusColor;
+      showSnack(context, focus != null && color != kEmptyCell && color != focus ? context.l.parkOnlyFocus : context.l.parkOnlyOpen);
+    }
+  }
+
+  void _showCell(ProjectController c, int cell) {
+    final x = cell % c.rev.grid.width, y = cell ~/ c.rev.grid.width;
+    _viewport.showCells(left: x, top: y, right: x, bottom: y, anchor: cell);
+    _saveViewport(c);
+  }
+
   void _zoomBy(ProjectController c, double factor) {
     _viewport.zoomAt(_viewport.size.center(Offset.zero), factor);
     _saveViewport(c);
@@ -470,6 +507,14 @@ class _ProjectScreenState extends State<ProjectScreen> {
     }
     if (k == LogicalKeyboardKey.minus || k == LogicalKeyboardKey.numpadSubtract) {
       _zoomBy(c, 0.8);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.escape && _parking) {
+      setState(() => _parking = false);
+      return KeyEventResult.handled;
+    }
+    if (_tab == ProjectTab.stitch && !ctrl && k == LogicalKeyboardKey.keyP && _cursor != null) {
+      if (!c.archiveLocked) _parkAt(c, _cursor!);
       return KeyEventResult.handled;
     }
     if (k == LogicalKeyboardKey.escape && _full) {
@@ -541,7 +586,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   void _selectTab(int i) {
-    setState(() => _tab = ProjectTab.values[i]);
+    setState(() {
+      _tab = ProjectTab.values[i];
+      _parking = false;
+    });
     final c = _c;
     if (c != null && c.showBase && _tab != ProjectTab.edit) _setShowBase(c, false);
   }
@@ -656,9 +704,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
         );
         return PurchaseNoticeListener(
           child: PopScope(
-            canPop: !full,
+            canPop: !full && !_parking,
             onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) _setFull(false);
+              if (didPop) return;
+              _parking ? setState(() => _parking = false) : _setFull(false);
             },
             child: ScreenAwake(enabled: _tab == ProjectTab.stitch && AppScope.of(context).keepScreenOn && !c.archiveLocked, child: scaffold),
           ),
@@ -682,60 +731,71 @@ class _ProjectScreenState extends State<ProjectScreen> {
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
           ),
         ),
-        LayoutBuilder(
-          builder: (context, box) {
-            // Yedi düğme tek satırda kalır: dar telefonda her biri biraz daralır (320'de 44), yüksekliği 48 kalır.
-            // Dokunma payı kapatılmazsa düğme kendini 48'e geri büyütür ve satır taşar.
-            final side = ((box.maxWidth - 8) / 7).clamp(40.0, 48.0);
-            const tight = ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap);
-            Widget button(String tip, Widget icon, VoidCallback? onPressed) => IconButton(
-              tooltip: tip,
-              constraints: BoxConstraints.tightFor(width: side, height: 48),
-              padding: EdgeInsets.zero,
-              style: tight,
-              icon: icon,
-              onPressed: onPressed,
-            );
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (!c.archiveLocked)
-                    for (final (mode, icon, label) in _stitchModes(l))
-                      Semantics(
-                        selected: _stitchMode == mode,
-                        inMutuallyExclusiveGroup: true,
-                        child: IconButton(
-                          tooltip: label,
-                          isSelected: _stitchMode == mode,
-                          constraints: BoxConstraints.tightFor(width: side, height: 48),
-                          padding: EdgeInsets.zero,
-                          style: _stitchMode == mode
-                              ? IconButton.styleFrom(
-                                  backgroundColor: Theme.of(context).colorScheme.secondary,
-                                  foregroundColor: Theme.of(context).colorScheme.onSecondary,
-                                ).merge(tight)
-                              : tight,
-                          icon: Icon(icon),
-                          onPressed: () => setState(() => _stitchMode = mode),
+        if (_parking)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+            child: Row(
+              children: [
+                Expanded(child: Semantics(liveRegion: true, child: Text(l.parkHint))),
+                IconButton(tooltip: l.cancel, icon: const Icon(Icons.close), onPressed: () => setState(() => _parking = false)),
+              ],
+            ),
+          )
+        else
+          LayoutBuilder(
+            builder: (context, box) {
+              // Yedi düğme tek satırda kalır: dar telefonda her biri biraz daralır (320'de 44), yüksekliği 48 kalır.
+              // Dokunma payı kapatılmazsa düğme kendini 48'e geri büyütür ve satır taşar.
+              final side = ((box.maxWidth - 8) / 7).clamp(40.0, 48.0);
+              const tight = ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap);
+              Widget button(String tip, Widget icon, VoidCallback? onPressed) => IconButton(
+                tooltip: tip,
+                constraints: BoxConstraints.tightFor(width: side, height: 48),
+                padding: EdgeInsets.zero,
+                style: tight,
+                icon: icon,
+                onPressed: onPressed,
+              );
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (!c.archiveLocked)
+                      for (final (mode, icon, label) in _stitchModes(l))
+                        Semantics(
+                          selected: _stitchMode == mode,
+                          inMutuallyExclusiveGroup: true,
+                          child: IconButton(
+                            tooltip: label,
+                            isSelected: _stitchMode == mode,
+                            constraints: BoxConstraints.tightFor(width: side, height: 48),
+                            padding: EdgeInsets.zero,
+                            style: _stitchMode == mode
+                                ? IconButton.styleFrom(
+                                    backgroundColor: Theme.of(context).colorScheme.secondary,
+                                    foregroundColor: Theme.of(context).colorScheme.onSecondary,
+                                  ).merge(tight)
+                                : tight,
+                            icon: Icon(icon),
+                            onPressed: () => setState(() => _stitchMode = mode),
+                          ),
                         ),
-                      ),
-                  button(l.undo, const Icon(Icons.undo), c.canUndo && !c.archiveLocked ? c.undo : null),
-                  button(l.nextCluster, const Icon(Icons.skip_next_outlined), p.complete || !p.hasWork ? null : () => _nextCluster(c)),
-                  button(
-                    l.focusColor,
-                    focus == null
-                        ? const Icon(Icons.palette_outlined)
-                        : ColorBox(rgb: c.rev.palette[focus].thread.rgb, size: 28, symbol: c.rev.palette[focus].symbol),
-                    () => _pickFocus(c),
-                  ),
-                  button(l.exitFullScreen, const Icon(Icons.fullscreen_exit), () => _setFull(false)),
-                ],
-              ),
-            );
-          },
-        ),
+                    button(l.undo, const Icon(Icons.undo), c.canUndo && !c.archiveLocked ? c.undo : null),
+                    button(l.nextCluster, const Icon(Icons.skip_next_outlined), p.complete || !p.hasWork ? null : () => _nextCluster(c)),
+                    button(
+                      l.focusColor,
+                      focus == null
+                          ? const Icon(Icons.palette_outlined)
+                          : ColorBox(rgb: c.rev.palette[focus].thread.rgb, size: 28, symbol: c.rev.palette[focus].symbol),
+                      () => _pickFocus(c),
+                    ),
+                    button(l.exitFullScreen, const Icon(Icons.fullscreen_exit), () => _setFull(false)),
+                  ],
+                ),
+              );
+            },
+          ),
       ],
     );
   }
@@ -766,12 +826,17 @@ class _ProjectScreenState extends State<ProjectScreen> {
               _palette(c, l, selected: c.view.focusColor, onTap: (i) => Navigator.pop(ctx, i), remaining: c.remainingPerColor),
               const SizedBox(height: 8),
               OutlinedButton(onPressed: () => Navigator.pop(ctx, -1), child: Text(l.allColors)),
+              if (!c.archiveLocked) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(onPressed: () => Navigator.pop(ctx, -2), icon: const Icon(Icons.push_pin_outlined), label: Text(l.parkThread)),
+              ],
             ],
           ),
         ),
       ),
     );
-    if (pick != null) c.setFocusColor(pick < 0 ? null : pick);
+    if (pick == null || !mounted) return;
+    pick == -2 ? _startParking(c) : c.setFocusColor(pick < 0 ? null : pick);
   }
 
   Widget _tabBody(BuildContext context, ProjectController c, AppLocalizations l) {
@@ -837,7 +902,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     // "Önce" görünümü salt okunurdur: görünmeyen güncel desen yanlışlıkla boyanmaz.
     final locked = _editLocked(c) || c.showBase;
     final pointer = switch (_tab) {
-      ProjectTab.stitch when c.archiveLocked => PointerMode.move,
+      ProjectTab.stitch when c.archiveLocked || _parking => PointerMode.move,
       ProjectTab.stitch => switch (_stitchMode) {
         StitchMode.move => PointerMode.move,
         StitchMode.mark => PointerMode.mark,
@@ -864,6 +929,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
       showProtect: _tab == ProjectTab.edit,
       // Bitmiş görünümde (işlenmiş, kasnak) imleç çerçevesi desenin üstünde leke gibi durur.
       cursor: mode == PatternViewMode.fabric || mode == PatternViewMode.hoop ? null : _cursor,
+      parked: _tab == ProjectTab.stitch ? c.parkedCells : const [],
     );
     return Focus(
       focusNode: _focus,
@@ -890,6 +956,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 CustomSemanticsAction(label: l.a11yLeft): () => _moveCursor(c, -1, 0),
                 CustomSemanticsAction(label: l.a11yDown): () => _moveCursor(c, 0, 1),
                 CustomSemanticsAction(label: l.a11yUp): () => _moveCursor(c, 0, -1),
+                if (_tab == ProjectTab.stitch && !c.archiveLocked && _cursor != null)
+                  CustomSemanticsAction(label: c.parkedCells.contains(_cursor) ? l.parkRemove : l.parkThread): () => _parkAt(c, _cursor!),
               },
               onViewportSettled: () => _saveViewport(c),
               onSelect: (a, b) {
@@ -898,6 +966,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
               },
               onTap: (i) {
                 _focus.requestFocus();
+                if (_parking) return _parkAt(c, i);
                 setState(() => _cursor = i);
                 if (_tab == ProjectTab.stitch && _stitchMode != StitchMode.move && !c.archiveLocked && grid.cells[i] != kEmptyCell) c.toggleCell(i);
                 if (_tab == ProjectTab.edit && !locked) c.editTap(i);
@@ -1233,6 +1302,68 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   // ------------------------------------------------------------- işleme
 
+  /// "İpliği bırak" düğmesi; seçilince yerini yönerge alır.
+  List<Widget> _parkButton(ProjectController c, AppLocalizations l) {
+    return [
+      if (_parking) ...[
+        Semantics(
+          liveRegion: true,
+          child: NoticeBox(text: l.parkHint, icon: Icons.push_pin_outlined),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(onPressed: () => setState(() => _parking = false), child: Text(l.cancel)),
+        ),
+      ] else
+        OutlinedButton.icon(
+          onPressed: c.progress.complete || !c.progress.hasWork ? null : () => _startParking(c),
+          icon: const Icon(Icons.push_pin_outlined),
+          label: Text(l.parkThread),
+        ),
+    ];
+  }
+
+  /// Bırakılan iplikler: dokununca yerine gider.
+  List<Widget> _parkList(ProjectController c, AppLocalizations l) {
+    final cells = c.parkedCells, g = c.rev.grid;
+    const few = 4;
+    final shown = _allParked || cells.length <= few + 1 ? cells : cells.sublist(0, few);
+    return [
+      if (cells.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text(l.parkedThreads, style: Theme.of(context).textTheme.titleSmall),
+        Text(l.parkedHint, style: Theme.of(context).textTheme.bodySmall),
+        for (final i in shown)
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    setState(() => _cursor = i);
+                    _showCell(c, i);
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: ColorBox(rgb: c.rev.palette[g.cells[i]].thread.rgb, size: 28, symbol: c.rev.palette[g.cells[i]].symbol),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text('${demoLabel(c.rev.palette[g.cells[i]].thread)}\n${l.a11yCell(i ~/ g.width + 1, i % g.width + 1)}')),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(tooltip: l.parkRemove, icon: const Icon(Icons.close), onPressed: () => c.togglePark(i)),
+            ],
+          ),
+        if (shown.length < cells.length) TextButton(onPressed: () => setState(() => _allParked = true), child: Text(l.showAllCount(cells.length))),
+      ],
+    ];
+  }
+
   Widget _stitchPanel(ProjectController c, AppLocalizations l) {
     final focus = c.view.focusColor;
     final p = focus == null ? c.progress : c.progressFor(focus);
@@ -1312,6 +1443,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
             ),
           ),
         ],
+        if (!c.archiveLocked) ...[const SizedBox(height: 8), ..._parkButton(c, l)],
         const SizedBox(height: 10),
         Row(
           children: [
@@ -1326,6 +1458,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
         ),
         const SizedBox(height: 6),
         _palette(c, l, selected: focus, onTap: (i) => c.setFocusColor(focus == i ? null : i), remaining: c.remainingPerColor),
+        if (!c.archiveLocked) ..._parkList(c, l),
         const SizedBox(height: 10),
         if (!c.archiveLocked) _WorkLogBox(controller: c, timeLeft: _timeLeft(c)),
         if (showKeyboardHint(context)) ...[const SizedBox(height: 10), Text(l.keyboardHint, style: Theme.of(context).textTheme.bodySmall)],

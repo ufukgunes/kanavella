@@ -18,6 +18,7 @@ BORDA
 • No busques las puntadas olvidadas: salta al siguiente grupo con un toque
 • Enfoca un solo color y mira cuántas puntadas faltan en cada uno
 • Si quieres, cronometra y mira el tiempo restante a tu ritmo
+• Marca dónde dejaste cada hilo
 • Cierra la app y sigue donde lo dejaste
 
 IMPRIME

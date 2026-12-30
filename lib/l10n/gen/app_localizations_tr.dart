@@ -669,7 +669,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Tuşlar: oklar imleci taşır, + ve − yakınlaştırır, Boşluk işaretler, Ctrl+Z geri alır, N sonraki öbek, F tam ekran';
+      'Tuşlar: oklar imleci taşır, + ve − yakınlaştırır, Boşluk işaretler, Ctrl+Z geri alır, N sonraki öbek, F tam ekran, P ipliği bırakır';
 
   @override
   String get materialsTitle => 'Bu desenin iplikleri';
@@ -1608,5 +1608,36 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String restoreFailed(Object names) {
     return 'Geri yüklenemeyen: $names';
+  }
+
+  @override
+  String get parkThread => 'İpliği bırak';
+
+  @override
+  String get parkHint =>
+      'Devam edeceğin ilmeğe dokun; iplik orada işaretlenir.';
+
+  @override
+  String get parkOnlyOpen => 'Henüz işlenmemiş bir ilmek seç.';
+
+  @override
+  String get parkOnlyFocus =>
+      'Renk odağı açık: iplik yalnız odaktaki renge bırakılır.';
+
+  @override
+  String get parkedThreads => 'Bırakılan iplikler';
+
+  @override
+  String get parkedHint => 'İlmeği işaretleyince kendiliğinden kalkar.';
+
+  @override
+  String get parkRemove => 'İşareti kaldır';
+
+  @override
+  String get a11yParked => 'iplik burada bırakıldı';
+
+  @override
+  String showAllCount(Object count) {
+    return 'Tümünü göster ($count)';
   }
 }

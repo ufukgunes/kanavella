@@ -197,7 +197,7 @@
   "zoomIn": "Vergrößern",
   "zoomOut": "Verkleinern",
   "fitView": "Einpassen",
-  "keyboardHint": "Tasten: Pfeile bewegen, + und − zoomen, Leertaste markiert, Strg+Z macht rückgängig, N nächste Gruppe, F Vollbild",
+  "keyboardHint": "Tasten: Pfeile bewegen, + und − zoomen, Leertaste markiert, Strg+Z macht rückgängig, N nächste Gruppe, F Vollbild, P parkt den Faden",
 
   "materialsTitle": "Garne für dieses Muster",
   "needLabel": "Bedarf {m} m",
@@ -464,5 +464,14 @@
   "restoreDoneArchived": "Wegen der kostenlosen Grenze im Archiv: {count}",
   "restoreDoneThreads": "Hinzugefügte Garne: {count}",
   "restoreThreadsSkipped": "Wegen der kostenlosen Grenze nicht hinzugefügte Garne: {count}",
-  "restoreFailed": "Nicht wiederhergestellt: {names}"
+  "restoreFailed": "Nicht wiederhergestellt: {names}",
+  "parkThread": "Faden parken",
+  "parkHint": "Tippe auf den Stich, an dem du weitermachst; der Faden wird dort markiert.",
+  "parkOnlyOpen": "Wähle einen Stich, der noch nicht fertig ist.",
+  "parkOnlyFocus": "Farbfokus ist aktiv: Nur die ausgewählte Farbe kann geparkt werden.",
+  "parkedThreads": "Geparkte Fäden",
+  "parkedHint": "Die Markierung verschwindet, sobald du den Stich markierst.",
+  "parkRemove": "Markierung entfernen",
+  "a11yParked": "Faden hier geparkt",
+  "showAllCount": "Alle anzeigen ({count})"
 }

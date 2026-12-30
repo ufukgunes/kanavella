@@ -670,7 +670,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Teclas: flechas mueven, + y − acercan, Espacio marca, Ctrl+Z deshace, N siguiente grupo, F pantalla completa';
+      'Teclas: flechas mueven, + y − acercan, Espacio marca, Ctrl+Z deshace, N siguiente grupo, F pantalla completa, P deja el hilo';
 
   @override
   String get materialsTitle => 'Hilos de este diseño';
@@ -1643,5 +1643,36 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String restoreFailed(Object names) {
     return 'No se pudo restaurar: $names';
+  }
+
+  @override
+  String get parkThread => 'Dejar el hilo';
+
+  @override
+  String get parkHint =>
+      'Toca la puntada donde continuarás; el hilo se marca ahí.';
+
+  @override
+  String get parkOnlyOpen => 'Elige una puntada que aún no esté hecha.';
+
+  @override
+  String get parkOnlyFocus =>
+      'El enfoque de color está activo: solo se puede dejar el hilo de ese color.';
+
+  @override
+  String get parkedThreads => 'Hilos en espera';
+
+  @override
+  String get parkedHint => 'La marca desaparece al marcar la puntada.';
+
+  @override
+  String get parkRemove => 'Quitar la marca';
+
+  @override
+  String get a11yParked => 'hilo en espera aquí';
+
+  @override
+  String showAllCount(Object count) {
+    return 'Mostrar todo ($count)';
   }
 }

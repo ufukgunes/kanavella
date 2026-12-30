@@ -197,7 +197,7 @@
   "zoomIn": "Yakınlaştır",
   "zoomOut": "Uzaklaştır",
   "fitView": "Sığdır",
-  "keyboardHint": "Tuşlar: oklar imleci taşır, + ve − yakınlaştırır, Boşluk işaretler, Ctrl+Z geri alır, N sonraki öbek, F tam ekran",
+  "keyboardHint": "Tuşlar: oklar imleci taşır, + ve − yakınlaştırır, Boşluk işaretler, Ctrl+Z geri alır, N sonraki öbek, F tam ekran, P ipliği bırakır",
 
   "materialsTitle": "Bu desenin iplikleri",
   "needLabel": "Gereken {m} m",
@@ -464,5 +464,14 @@
   "restoreDoneArchived": "Ücretsiz sınır nedeniyle arşive eklenen: {count}",
   "restoreDoneThreads": "Eklenen iplik: {count}",
   "restoreThreadsSkipped": "Ücretsiz sınır nedeniyle eklenmeyen iplik: {count}",
-  "restoreFailed": "Geri yüklenemeyen: {names}"
+  "restoreFailed": "Geri yüklenemeyen: {names}",
+  "parkThread": "İpliği bırak",
+  "parkHint": "Devam edeceğin ilmeğe dokun; iplik orada işaretlenir.",
+  "parkOnlyOpen": "Henüz işlenmemiş bir ilmek seç.",
+  "parkOnlyFocus": "Renk odağı açık: iplik yalnız odaktaki renge bırakılır.",
+  "parkedThreads": "Bırakılan iplikler",
+  "parkedHint": "İlmeği işaretleyince kendiliğinden kalkar.",
+  "parkRemove": "İşareti kaldır",
+  "a11yParked": "iplik burada bırakıldı",
+  "showAllCount": "Tümünü göster ({count})"
 }

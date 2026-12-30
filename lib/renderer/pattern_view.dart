@@ -207,6 +207,7 @@ class PatternPaintData {
     this.showProgress = false,
     this.showProtect = false,
     this.cursor,
+    this.parked = const [],
   });
 
   final PatternGrid grid;
@@ -222,6 +223,9 @@ class PatternPaintData {
   final bool showProgress;
   final bool showProtect;
   final int? cursor;
+
+  /// İpliği bırakılan hücreler; her yakınlaştırmada görünür.
+  final List<int> parked;
 }
 
 class PatternView extends StatefulWidget {
@@ -806,6 +810,7 @@ class _PatternPainter extends CustomPainter {
           ..color = const Color(0xFF6B6060),
       );
     }
+    if (data.parked.isNotEmpty) _drawParked(canvas, Rect.fromLTRB(-40, -40, size.width + 40, size.height + 40));
     final cur = data.cursor;
     if (cur != null && cur >= 0 && cur < g.length) {
       final cx = cur % g.width, cy = cur ~/ g.width;
@@ -913,6 +918,54 @@ class _PatternPainter extends CustomPainter {
         ..strokeWidth = math.max(1.5, s * 0.14)
         ..strokeCap = StrokeCap.round,
     );
+  }
+
+  static const _parkColor = Color(0xFFD84A00);
+
+  /// Bırakılan iplik: yakında hücrenin çerçevesi ve köşesi (sembol okunur kalır), uzakta ipliğin rengini
+  /// taşıyan ve ucu hücreyi gösteren iğne.
+  void _drawParked(Canvas canvas, Rect visible) {
+    final g = data.grid;
+    final s = viewport.scale, o = viewport.offset;
+    Paint line(Color c, double w) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeJoin = StrokeJoin.round
+      ..color = c;
+    const white = Color(0xFFFFFFFF);
+    for (final i in data.parked) {
+      if (i >= g.length) continue;
+      final cell = Rect.fromLTWH(o.dx + (i % g.width) * s, o.dy + (i ~/ g.width) * s, s, s);
+      if (!visible.overlaps(cell)) continue;
+      if (s >= 20) {
+        final box = cell.deflate(1.5);
+        final corner = Path()
+          ..moveTo(box.right - s * 0.42, box.top)
+          ..lineTo(box.right, box.top)
+          ..lineTo(box.right, box.top + s * 0.42)
+          ..close();
+        canvas
+          ..drawRect(box, line(white, 5))
+          ..drawPath(corner, line(white, 3))
+          ..drawPath(corner, Paint()..color = _parkColor)
+          ..drawRect(box, line(_parkColor, 2.5));
+        continue;
+      }
+      const r = 7.0;
+      final tip = cell.center, head = tip.translate(0, -r * 2.2);
+      final pin = Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(head.dx - r * 0.9, head.dy + r * 0.45)
+        ..arcToPoint(Offset(head.dx + r * 0.9, head.dy + r * 0.45), radius: const Radius.circular(r), largeArc: true)
+        ..close();
+      final color = g.cells[i] < data.colors.length ? data.colors[g.cells[i]] : 0xFFFFFF;
+      canvas
+        ..drawPath(pin, line(white, 5))
+        ..drawPath(pin, Paint()..color = _parkColor)
+        ..drawPath(pin, line(_parkColor, 1.5))
+        ..drawCircle(head, r * 0.62, Paint()..color = white)
+        ..drawCircle(head, r * 0.46, Paint()..color = Color(0xFF000000 | color));
+    }
   }
 
   void _drawDoneMarks(Canvas canvas, int x0, int y0, int x1, int y1) {

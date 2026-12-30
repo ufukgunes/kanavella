@@ -197,7 +197,7 @@
   "zoomIn": "Aproximar",
   "zoomOut": "Afastar",
   "fitView": "Ajustar",
-  "keyboardHint": "Teclas: setas movem, + e − aproximam, Espaço marca, Ctrl+Z desfaz, N grupo seguinte, F ecrã inteiro",
+  "keyboardHint": "Teclas: setas movem, + e − aproximam, Espaço marca, Ctrl+Z desfaz, N grupo seguinte, F ecrã inteiro, P deixa a linha",
 
   "materialsTitle": "Linhas deste desenho",
   "needLabel": "Precisa de {m} m",
@@ -464,5 +464,14 @@
   "restoreDoneArchived": "Adicionados ao arquivo devido ao limite grátis: {count}",
   "restoreDoneThreads": "Linhas adicionadas: {count}",
   "restoreThreadsSkipped": "Linhas não adicionadas devido ao limite grátis: {count}",
-  "restoreFailed": "Não foi possível restaurar: {names}"
+  "restoreFailed": "Não foi possível restaurar: {names}",
+  "parkThread": "Deixar a linha",
+  "parkHint": "Toque no ponto onde vai continuar; a linha fica marcada aí.",
+  "parkOnlyOpen": "Escolha um ponto que ainda não esteja feito.",
+  "parkOnlyFocus": "O foco de cor está ativo: só pode deixar a linha dessa cor.",
+  "parkedThreads": "Linhas à espera",
+  "parkedHint": "A marca desaparece quando marcar o ponto.",
+  "parkRemove": "Remover a marca",
+  "a11yParked": "linha à espera aqui",
+  "showAllCount": "Mostrar tudo ({count})"
 }
