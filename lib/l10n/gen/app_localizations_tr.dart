@@ -1318,7 +1318,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get policyStorageBody =>
-      'Projeler, ilmek işaretleri, iplik listen, ayarlar ve Pro satın alımının durumu. Bir projeyi silmek verilerini de siler. Uygulamayı kaldırmak veya web sürümünde site verilerini temizlemek her şeyi siler.';
+      'Projeler, ilmek işaretleri (günü ve sırasıyla), iplik listen, ayarlar ve Pro satın alımının durumu. Bir projeyi silmek verilerini de siler. Uygulamayı kaldırmak veya web sürümünde site verilerini temizlemek her şeyi siler.';
 
   @override
   String get policySharingTitle => 'Paylaşım ve yedekler';

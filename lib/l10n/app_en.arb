@@ -461,7 +461,7 @@
   "policyPhotosTitle": "Photos",
   "policyPhotosBody": "You choose each photo with the system picker; the app has no access to the rest of your gallery. The photo is converted on the device. Only a small cropped copy without location data is stored with the project. The whole photo is kept only if you turn that option on.",
   "policyStorageTitle": "What is stored on the device",
-  "policyStorageBody": "Projects, stitch marks, your thread list, settings and the status of a Pro purchase. Deleting a project deletes its data. Removing the app, or clearing the site data in the web version, deletes everything.",
+  "policyStorageBody": "Projects, stitch marks (with their day and order), your thread list, settings and the status of a Pro purchase. Deleting a project deletes its data. Removing the app, or clearing the site data in the web version, deletes everything.",
   "policySharingTitle": "Sharing and backups",
   "policySharingBody": "Images, PDFs and backup files leave the app only when you save or share them, and go only where you send them. A PDF contains no photo, location or notes. On Android the app data is excluded from Google cloud backup. On iPhone and iPad it can be part of your own device backup, depending on your Apple settings.",
   "policyPurchaseTitle": "Purchases",

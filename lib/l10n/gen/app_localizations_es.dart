@@ -1332,7 +1332,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get policyStorageBody =>
-      'Proyectos, marcas de puntadas, tu lista de hilos, ajustes y el estado de una compra Pro. Al eliminar un proyecto se eliminan sus datos. Al desinstalar la app, o al borrar los datos del sitio en la versión web, se elimina todo.';
+      'Proyectos, marcas de puntadas (con su día y su orden), tu lista de hilos, ajustes y el estado de una compra Pro. Al eliminar un proyecto se eliminan sus datos. Al desinstalar la app, o al borrar los datos del sitio en la versión web, se elimina todo.';
 
   @override
   String get policySharingTitle => 'Compartir y copias de seguridad';

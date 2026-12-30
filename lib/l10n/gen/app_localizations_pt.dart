@@ -1335,7 +1335,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get policyStorageBody =>
-      'Projetos, marcas de pontos, a sua lista de linhas, definições e o estado de uma compra Pro. Eliminar um projeto elimina os seus dados. Remover a app, ou limpar os dados do site na versão web, elimina tudo.';
+      'Projetos, marcas de pontos (com o dia e a ordem), a sua lista de linhas, definições e o estado de uma compra Pro. Eliminar um projeto elimina os seus dados. Remover a app, ou limpar os dados do site na versão web, elimina tudo.';
 
   @override
   String get policySharingTitle => 'Partilha e cópias de segurança';

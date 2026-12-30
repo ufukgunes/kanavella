@@ -1331,7 +1331,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get policyStorageBody =>
-      'Projekte, Stichmarkierungen, deine Garnliste, Einstellungen und der Status eines Pro-Kaufs. Wenn du ein Projekt löschst, werden seine Daten gelöscht. Das Entfernen der App oder, in der Webversion, das Löschen der Websitedaten löscht alles.';
+      'Projekte, Stichmarkierungen (mit Tag und Reihenfolge), deine Garnliste, Einstellungen und der Status eines Pro-Kaufs. Wenn du ein Projekt löschst, werden seine Daten gelöscht. Das Entfernen der App oder, in der Webversion, das Löschen der Websitedaten löscht alles.';
 
   @override
   String get policySharingTitle => 'Teilen und Sicherungen';

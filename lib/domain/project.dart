@@ -11,6 +11,7 @@ import 'focus_region.dart';
 import 'frame_size.dart';
 import 'grid.dart';
 import 'ids.dart';
+import 'stitch_order.dart';
 import 'thread.dart';
 import 'work_log.dart';
 
@@ -190,10 +191,12 @@ class PatternRevision {
     BitMask? progress,
     this.progressSeq = 0,
     Map<int, String>? parked,
+    StitchOrder? order,
   }) : protect = protect ?? BitMask(grid.length),
        edited = edited ?? BitMask(grid.length),
        progress = progress ?? BitMask(grid.length),
-       parked = parked ?? {};
+       parked = parked ?? {},
+       order = order ?? StitchOrder(grid.length);
 
   final String id;
   final String projectId;
@@ -223,6 +226,9 @@ class PatternRevision {
   /// İpliği bırakılan hücreler: hücre → iplik anahtarı. Hücre işlenince veya ipliği değişince kayıt
   /// silinmez, yalnız geçersiz olur ([parkedCells]); geri alınca işaret yeniden görünür.
   final Map<int, String> parked;
+
+  /// İşaretlerin hangi sırayla ve hangi gün konduğu.
+  final StitchOrder order;
 
   /// Hücredeki ipliğin anahtarı; boş hücrede null.
   String? threadKeyAt(int i) {
@@ -256,28 +262,33 @@ class PatternRevision {
     edited: edited.copy(),
     progress: progress.copy(),
     parked: {...parked},
+    order: order.copy(),
   );
 
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'projectId': projectId,
-    'createdAt': createdAt.toIso8601String(),
-    'parentId': parentId,
-    'reason': reason,
-    'settings': settings.toJson(),
-    'width': grid.width,
-    'height': grid.height,
-    'grid': encodeU16(grid.cells),
-    'baseGrid': encodeU16(baseGrid.cells),
-    'palette': [for (final p in palette) p.toJson()],
-    if (basePalette != null) 'basePalette': [for (final p in basePalette!) p.toJson()],
-    'source': sourceRgb8 == null ? null : base64Encode(sourceRgb8!),
-    'protect': base64Encode(protect.bytes),
-    'edited': base64Encode(edited.bytes),
-    'progress': base64Encode(progress.bytes),
-    'progressSeq': progressSeq,
-    if (parked.isNotEmpty) 'parked': parkedToJson(parked),
-  };
+  Map<String, Object?> toJson() {
+    final stitchOrder = order.encode(progress);
+    return {
+      'id': id,
+      'projectId': projectId,
+      'createdAt': createdAt.toIso8601String(),
+      'parentId': parentId,
+      'reason': reason,
+      'settings': settings.toJson(),
+      'width': grid.width,
+      'height': grid.height,
+      'grid': encodeU16(grid.cells),
+      'baseGrid': encodeU16(baseGrid.cells),
+      'palette': [for (final p in palette) p.toJson()],
+      if (basePalette != null) 'basePalette': [for (final p in basePalette!) p.toJson()],
+      'source': sourceRgb8 == null ? null : base64Encode(sourceRgb8!),
+      'protect': base64Encode(protect.bytes),
+      'edited': base64Encode(edited.bytes),
+      'progress': base64Encode(progress.bytes),
+      'progressSeq': progressSeq,
+      if (parked.isNotEmpty) 'parked': parkedToJson(parked),
+      if (stitchOrder.isNotEmpty) 'order': base64Encode(stitchOrder),
+    };
+  }
 
   static PatternRevision fromJson(Map<String, Object?> j) {
     final w = (j['width'] as num).toInt();
@@ -318,6 +329,7 @@ class PatternRevision {
       progress: mask('progress'),
       progressSeq: (j['progressSeq'] as num?)?.toInt() ?? 0,
       parked: parkedFromJson(j['parked'], n),
+      order: StitchOrder.fromJson(j['order'], n),
     );
   }
 }
@@ -532,14 +544,17 @@ class Checkpoint {
 
 /// İlerleme günlüğü kaydı. Değeri açıkça taşır; aynı kimlik iki kez uygulanmaz.
 class ProgressEvent {
-  const ProgressEvent({required this.id, required this.revisionId, required this.value, required this.indices, required this.at});
+  const ProgressEvent({required this.id, required this.revisionId, required this.value, required this.indices, required this.at, this.keepsOrder = false});
   final String id;
   final String revisionId;
   final bool value;
   final List<int> indices;
   final DateTime at;
 
-  Map<String, Object?> toJson() => {'id': id, 'rev': revisionId, 'v': value, 'i': indices, 'at': at.toIso8601String()};
+  /// Geri alma veya yineleme: işaret döner ama ilmek yeni işlenmiş sayılmaz ([StitchOrder]).
+  final bool keepsOrder;
+
+  Map<String, Object?> toJson() => {'id': id, 'rev': revisionId, 'v': value, 'i': indices, 'at': at.toIso8601String(), if (keepsOrder) 'u': true};
 
   static ProgressEvent fromJson(Map<String, Object?> j) => ProgressEvent(
     id: j['id'] as String,
@@ -547,5 +562,6 @@ class ProgressEvent {
     value: j['v'] == true,
     indices: [for (final i in (j['i'] as List)) (i as num).toInt()],
     at: DateTime.parse(j['at'] as String),
+    keepsOrder: j['u'] == true,
   );
 }

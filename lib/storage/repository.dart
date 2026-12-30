@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:sembast/sembast.dart';
 
+import '../domain/grid.dart';
 import '../domain/ids.dart';
 import '../domain/inventory.dart';
 import '../domain/project.dart';
@@ -125,11 +126,14 @@ class Repository {
     for (final s in events) {
       final e = ProgressEvent.fromJson(_clone(s.value));
       if (!applied.add(e.id)) continue; // aynı işlem kimliği iki kez işlenmez
-      for (final i in e.indices) {
-        if (i < 0 || i >= rev.grid.length) continue;
-        if (rev.grid.cells[i] == 0xFFFF) continue; // boş hücre tamamlanmış sayılmaz
+      final cells = [
+        for (final i in e.indices)
+          if (i >= 0 && i < rev.grid.length && rev.grid.cells[i] != kEmptyCell) i, // boş hücre tamamlanmış sayılmaz
+      ];
+      for (final i in cells) {
         rev.progress[i] = e.value;
       }
+      if (e.value && !e.keepsOrder) rev.order.mark(cells, e.at);
       rev.progressSeq = s.key;
     }
   }

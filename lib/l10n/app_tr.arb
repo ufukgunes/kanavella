@@ -387,7 +387,7 @@
   "policyPhotosTitle": "Fotoğraflar",
   "policyPhotosBody": "Her fotoğrafı sistemin seçicisiyle sen seçersin; uygulama galerinin kalanına erişemez. Fotoğraf cihazda işlenir. Projeyle birlikte yalnız küçük, kırpılmış ve konum bilgisi içermeyen bir kopya saklanır. Fotoğrafın tamamı ancak sen bu seçeneği açarsan tutulur.",
   "policyStorageTitle": "Cihazda ne saklanır",
-  "policyStorageBody": "Projeler, ilmek işaretleri, iplik listen, ayarlar ve Pro satın alımının durumu. Bir projeyi silmek verilerini de siler. Uygulamayı kaldırmak veya web sürümünde site verilerini temizlemek her şeyi siler.",
+  "policyStorageBody": "Projeler, ilmek işaretleri (günü ve sırasıyla), iplik listen, ayarlar ve Pro satın alımının durumu. Bir projeyi silmek verilerini de siler. Uygulamayı kaldırmak veya web sürümünde site verilerini temizlemek her şeyi siler.",
   "policySharingTitle": "Paylaşım ve yedekler",
   "policySharingBody": "Görseller, PDF'ler ve yedek dosyaları yalnız sen kaydettiğinde veya paylaştığında uygulamadan çıkar ve yalnız gönderdiğin yere gider. PDF'de fotoğraf, konum veya not yoktur. Android'de uygulama verileri Google bulut yedeğine alınmaz. iPhone ve iPad'de Apple ayarlarına göre kendi cihaz yedeğinin parçası olabilir.",
   "policyPurchaseTitle": "Satın almalar",

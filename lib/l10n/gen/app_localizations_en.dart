@@ -1325,7 +1325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get policyStorageBody =>
-      'Projects, stitch marks, your thread list, settings and the status of a Pro purchase. Deleting a project deletes its data. Removing the app, or clearing the site data in the web version, deletes everything.';
+      'Projects, stitch marks (with their day and order), your thread list, settings and the status of a Pro purchase. Deleting a project deletes its data. Removing the app, or clearing the site data in the web version, deletes everything.';
 
   @override
   String get policySharingTitle => 'Sharing and backups';

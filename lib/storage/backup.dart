@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import '../domain/grid.dart';
 import '../domain/ids.dart';
 import '../domain/project.dart';
+import '../domain/stitch_order.dart';
 
 /// `.kanavella` yedek biçimi. ZIP içinde sürümlü manifest, proje, revizyonlar
 /// (grid, işaretler, palet kopyası, ayarlar) ve isteğe bağlı fotoğraf.
@@ -86,12 +87,20 @@ List<PatternRevision> revisionsForBackup(
   final keep = <String>{};
   var raw = 0, files = 0;
   for (final r in order) {
-    // grid + temel grid (2 × 2 bayt), üç maske, kaynak örneği ve meta için pay.
-    final size = r.grid.length * 4 + 3 * r.progress.bytes.length + (r.sourceRgb8?.length ?? 0) + 4096 + 400 * (r.palette.length + (r.basePalette?.length ?? 0));
-    if (keep.isNotEmpty && (raw + size > maxRawBytes || files + 7 > maxFiles)) break;
+    final stitches = r.order.encode(r.progress).length;
+    // grid + temel grid (2 × 2 bayt), üç maske, kaynak örneği, işleme sırası ve meta için pay.
+    final size =
+        r.grid.length * 4 +
+        3 * r.progress.bytes.length +
+        (r.sourceRgb8?.length ?? 0) +
+        stitches +
+        4096 +
+        400 * (r.palette.length + (r.basePalette?.length ?? 0));
+    final count = stitches > 0 ? 8 : 7;
+    if (keep.isNotEmpty && (raw + size > maxRawBytes || files + count > maxFiles)) break;
     keep.add(r.id);
     raw += size;
-    files += 7;
+    files += count;
   }
   return [
     for (final r in revisions)
@@ -139,6 +148,8 @@ List<PatternRevision> revisionsForBackup(
     files['$base/protect.bits'] = Uint8List.fromList(r.protect.bytes);
     files['$base/edited.bits'] = Uint8List.fromList(r.edited.bytes);
     if (r.sourceRgb8 != null) files['$base/cells.rgb'] = Uint8List.fromList(r.sourceRgb8!);
+    final order = r.order.encode(r.progress);
+    if (order.isNotEmpty) files['$base/order.bin'] = order;
   }
   if (source != null) files['photo/source.bin'] = source;
 
@@ -317,6 +328,7 @@ BackupContents importBackup(Uint8List bytes, {bool keepOriginal = false}) {
           edited: bits('edited.bits'),
           progress: progress,
           parked: parkedFromJson(meta['parked'], n),
+          order: StitchOrder.decode(entries['$base/order.bin'] ?? Uint8List(0), n),
         ),
       );
     } on BackupException {

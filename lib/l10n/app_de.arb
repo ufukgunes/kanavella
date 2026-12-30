@@ -387,7 +387,7 @@
   "policyPhotosTitle": "Fotos",
   "policyPhotosBody": "Du wählst jedes Foto über die Systemauswahl; die App hat keinen Zugriff auf den Rest deiner Galerie. Das Foto wird auf dem Gerät umgewandelt. Im Projekt wird nur eine kleine, zugeschnittene Kopie ohne Standortdaten gespeichert. Das ganze Foto bleibt nur erhalten, wenn du diese Option einschaltest.",
   "policyStorageTitle": "Was auf dem Gerät gespeichert wird",
-  "policyStorageBody": "Projekte, Stichmarkierungen, deine Garnliste, Einstellungen und der Status eines Pro-Kaufs. Wenn du ein Projekt löschst, werden seine Daten gelöscht. Das Entfernen der App oder, in der Webversion, das Löschen der Websitedaten löscht alles.",
+  "policyStorageBody": "Projekte, Stichmarkierungen (mit Tag und Reihenfolge), deine Garnliste, Einstellungen und der Status eines Pro-Kaufs. Wenn du ein Projekt löschst, werden seine Daten gelöscht. Das Entfernen der App oder, in der Webversion, das Löschen der Websitedaten löscht alles.",
   "policySharingTitle": "Teilen und Sicherungen",
   "policySharingBody": "Bilder, PDFs und Sicherungsdateien verlassen die App nur, wenn du sie speicherst oder teilst, und gehen nur dorthin, wohin du sie sendest. Ein PDF enthält weder Foto noch Standort oder Notizen. Unter Android sind die App-Daten von der Google-Cloud-Sicherung ausgenommen. Auf iPhone und iPad können sie je nach Apple-Einstellungen Teil deiner eigenen Gerätesicherung sein.",
   "policyPurchaseTitle": "Käufe",

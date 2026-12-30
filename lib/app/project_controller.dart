@@ -398,10 +398,13 @@ class ProjectController extends ChangeNotifier {
     await commitMarkStroke();
   }
 
-  Future<void> _recordMarks(List<int> idx, bool value) async {
+  /// [undoing]: geri alma veya yineleme. İlmek yeni işlenmiş sayılmaz, işleme sırasındaki eski yerine döner.
+  Future<void> _recordMarks(List<int> idx, bool value, {bool undoing = false}) async {
     if (idx.isEmpty) return;
-    project.workLog = project.workLog.mark(value ? idx.length : -idx.length, DateTime.now());
-    final e = ProgressEvent(id: newId(), revisionId: rev.id, value: value, indices: idx, at: DateTime.now().toUtc());
+    final now = DateTime.now();
+    project.workLog = project.workLog.mark(value ? idx.length : -idx.length, now);
+    if (value && !undoing) rev.order.mark(idx, now);
+    final e = ProgressEvent(id: newId(), revisionId: rev.id, value: value, indices: idx, at: now.toUtc(), keepsOrder: undoing);
     await _write(() async => _lastSeq = await app.repo.appendProgress(project.id, e));
     if (!_checkpointed) {
       // Oturumun ilk değişikliğinden sonra geri dönüş noktası: yalnız işaretleyen kullanıcı için de (şartname §8).
@@ -463,7 +466,7 @@ class ProjectController extends ChangeNotifier {
         for (final i in a.indices) {
           rev.progress[i] = v;
         }
-        await _recordMarks(a.indices, v);
+        await _recordMarks(a.indices, v, undoing: true);
         _scheduleProjectSummary();
         return _MarkAction(a.indices, v);
       case _CellEditAction():
@@ -855,6 +858,7 @@ class ProjectController extends ChangeNotifier {
       palette: palette,
       sourceRgb8: res.sourceRgb8,
       protect: res.protect?.copy(),
+      order: old.grid.width == res.cols && old.grid.height == res.rows ? old.order.copy() : null,
     );
     if (old.grid.sameShape(next.grid) && old.hasProgress) {
       for (var i = 0; i < next.grid.length; i++) {

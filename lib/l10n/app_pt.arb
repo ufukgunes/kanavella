@@ -387,7 +387,7 @@
   "policyPhotosTitle": "Fotos",
   "policyPhotosBody": "Cada foto é escolhida por si no seletor do sistema; a app não tem acesso ao resto da galeria. A foto é convertida no dispositivo. Com o projeto só é guardada uma cópia pequena e recortada, sem dados de localização. A foto completa só é mantida se ativar essa opção.",
   "policyStorageTitle": "O que é guardado no dispositivo",
-  "policyStorageBody": "Projetos, marcas de pontos, a sua lista de linhas, definições e o estado de uma compra Pro. Eliminar um projeto elimina os seus dados. Remover a app, ou limpar os dados do site na versão web, elimina tudo.",
+  "policyStorageBody": "Projetos, marcas de pontos (com o dia e a ordem), a sua lista de linhas, definições e o estado de uma compra Pro. Eliminar um projeto elimina os seus dados. Remover a app, ou limpar os dados do site na versão web, elimina tudo.",
   "policySharingTitle": "Partilha e cópias de segurança",
   "policySharingBody": "Imagens, PDF e cópias de segurança só saem da app quando os guarda ou partilha, e só vão para onde os enviar. Um PDF não contém foto, localização nem notas. No Android, os dados da app ficam fora da cópia na nuvem da Google. No iPhone e no iPad podem fazer parte da cópia do seu próprio dispositivo, conforme as definições da Apple.",
   "policyPurchaseTitle": "Compras",
