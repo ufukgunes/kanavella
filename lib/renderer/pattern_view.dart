@@ -4,15 +4,20 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/grid.dart';
 import '../domain/math_util.dart';
 
+part 'pattern_image.dart';
+part 'pattern_overlay.dart';
+
 enum PatternViewMode { photo, symbols, fabric, hoop }
 
-enum PointerMode { move, mark, edit }
+/// [select]: tek parmakla dikdörtgen alan seçilir; parmak kalkınca [PatternView.onSelect] çağrılır.
+enum PointerMode { move, mark, edit, select }
 
 /// Yakınlaştırma ve konum. Sekmeler arasında paylaşılır: aynı bölge ve yakınlaştırma korunur.
 class PatternViewport extends ChangeNotifier {
@@ -22,16 +27,47 @@ class PatternViewport extends ChangeNotifier {
   int cols = 0, rows = 0;
 
   bool get ready => scale > 0;
-  double get minScale => size.isEmpty || cols == 0 ? 0.5 : math.min(size.width / cols, size.height / rows) * 0.5;
+  double get minScale {
+    if (size.isEmpty || cols == 0) return 0.5;
+    final base = math.min(size.width / cols, size.height / rows) * 0.5;
+    return _hoop ? math.min(base, _hoopScale(size.shortestSide) * 0.8) : base;
+  }
+
   static const double maxScale = 90;
 
   /// Sistem kenar hareketi payı (Android geri hareketi). Sığdırma bu payın içine yerleşir;
   /// ilk ve son sütun hareketle çakışmaz.
   EdgeInsets edgeInsets = EdgeInsets.zero;
 
-  void attach(Size s, int c, int r, {double? savedScale, double? dx, double? dy, EdgeInsets insets = EdgeInsets.zero}) {
-    edgeInsets = insets;
+  /// Üstteki ve soldaki cetvel şeritleri; altlarında kalan hücre görünmez sayılır.
+  EdgeInsets rulers = EdgeInsets.zero;
+
+  /// Kasnak görünümü: sığdırma, deseni saran halkayı da içine alır.
+  bool _hoop = false;
+  bool _disposed = false;
+
+  /// Bundan küçük yükseklik/genişlik değişiminde (ör. panele bir satır eklenmesi) desen yerinden oynamaz.
+  static const double _refitThreshold = 40;
+
+  void attach(
+    Size s,
+    int c,
+    int r, {
+    double? savedScale,
+    double? dx,
+    double? dy,
+    EdgeInsets insets = EdgeInsets.zero,
+    EdgeInsets rulers = EdgeInsets.zero,
+    bool hoop = false,
+  }) {
     final changedGrid = c != cols || r != rows;
+    final resized = (s.width - size.width).abs() > _refitThreshold || (s.height - size.height).abs() > _refitThreshold;
+    // Desenin tamamı görünürken alan değişirse (kasnak, cetvel, tam ekran, döndürme) yeniden sığdırılır;
+    // kullanıcı bir bölgeye yakınlaştıysa o bölge korunur.
+    final refit = ready && !changedGrid && (resized || insets != edgeInsets || rulers != this.rulers || hoop != _hoop) && _wholeVisible;
+    edgeInsets = insets;
+    this.rulers = rulers;
+    _hoop = hoop;
     size = s;
     cols = c;
     rows = r;
@@ -43,18 +79,42 @@ class PatternViewport extends ChangeNotifier {
       } else {
         fit();
       }
+    } else if (refit) {
+      _fit();
+      // Yerleşim sırasında dinleyiciler yeniden kurulamaz; haber kare bitince verilir.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
     }
   }
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  bool get _wholeVisible {
+    if (size.isEmpty || cols == 0) return false;
+    return offset.dx >= -1 && offset.dy >= -1 && offset.dx + cols * scale <= size.width + 1 && offset.dy + rows * scale <= size.height + 1;
+  }
+
+  /// Halkanın dış çapı [side] piksele sığacak ölçek (bkz. [_hoopRadius]).
+  double _hoopScale(double side) => math.max(0.1, (side - 14) / (_diagonal(cols, rows) + 2 * _hoopMargin + 3.2));
+
   void fit() {
-    if (size.isEmpty || cols == 0) return;
-    final ins = edgeInsets;
-    // Pay alanın yarısını aşamaz; dar ekranda sığdırma bozulmaz.
-    final left = math.min(ins.left, size.width / 4), right = math.min(ins.right, size.width / 4);
-    final w = size.width - left - right;
-    scale = math.min(w / cols, size.height / rows) * 0.94;
-    offset = Offset(left + (w - cols * scale) / 2, (size.height - rows * scale) / 2);
+    _fit();
     notifyListeners();
+  }
+
+  void _fit() {
+    if (size.isEmpty || cols == 0) return;
+    // Pay alanın yarısını aşamaz; dar ekranda sığdırma bozulmaz.
+    final left = math.min(math.max(edgeInsets.left, rulers.left), size.width / 4), right = math.min(edgeInsets.right, size.width / 4);
+    final top = math.min(rulers.top, size.height / 4);
+    final w = size.width - left - right, h = size.height - top;
+    scale = _hoop ? _hoopScale(math.min(w, h)) : math.min(w / cols, h / rows) * 0.94;
+    offset = Offset(left + (w - cols * scale) / 2, top + (h - rows * scale) / 2);
   }
 
   void zoomAt(Offset focal, double factor) {
@@ -84,9 +144,9 @@ class PatternViewport extends ChangeNotifier {
   void reveal(int x, int y) {
     final r = Rect.fromLTWH(offset.dx + x * scale, offset.dy + y * scale, scale, scale);
     var dx = 0.0, dy = 0.0;
-    if (r.left < 0) dx = -r.left + scale;
+    if (r.left < rulers.left) dx = rulers.left - r.left + scale;
     if (r.right > size.width) dx = size.width - r.right - scale;
-    if (r.top < 0) dy = -r.top + scale;
+    if (r.top < rulers.top) dy = rulers.top - r.top + scale;
     if (r.bottom > size.height) dy = size.height - r.bottom - scale;
     if (dx != 0 || dy != 0) panBy(Offset(dx, dy));
   }
@@ -98,7 +158,38 @@ class PatternViewport extends ChangeNotifier {
     if (x < 0 || y < 0 || x >= cols || y >= rows) return null;
     return y * cols + x;
   }
+
+  /// [p] desenin dışındaysa en yakın kenar hücresi.
+  int? cellNear(Offset p) {
+    if (!ready) return null;
+    final x = ((p.dx - offset.dx) / scale).floor().clamp(0, cols - 1);
+    final y = ((p.dy - offset.dy) / scale).floor().clamp(0, rows - 1);
+    return y * cols + x;
+  }
+
+  bool inRuler(Offset p) => p.dx < rulers.left || p.dy < rulers.top;
+
+  /// Hücre aralığını (uçlar dahil) ortaya getirir ve sembolleri okunacak kadar yakınlaşır.
+  /// Aralık ekrana sığmıyorsa [anchor] hücresi ortalanır.
+  void showCells({required int left, required int top, required int right, required int bottom, required int anchor, double readable = 20}) {
+    if (!ready) return;
+    if (scale < readable) scale = readable;
+    final view = rulers.deflateRect(Offset.zero & size);
+    final fits = (right - left + 3) * scale <= view.width && (bottom - top + 3) * scale <= view.height;
+    final c = fits ? Offset((left + right + 1) / 2, (top + bottom + 1) / 2) : Offset(anchor % cols + 0.5, anchor ~/ cols + 0.5);
+    offset = view.center - c * scale;
+    _keepVisible();
+    notifyListeners();
+  }
 }
+
+double _diagonal(int cols, int rows) => math.sqrt((cols * cols + rows * rows).toDouble());
+
+/// Desenin köşesi ile halka arasındaki boş kumaş (hücre).
+const double _hoopMargin = 3;
+
+/// Kasnak halkasının iç yarıçapı: deseni kırpmaz, köşeler halkanın içinde kalır.
+double _hoopRadius(int cols, int rows, double scale) => (_diagonal(cols, rows) / 2 + _hoopMargin) * scale;
 
 /// Çizim verisi. Sürüm numaraları önbellekleri geçersiz kılar.
 class PatternPaintData {
@@ -141,6 +232,8 @@ class PatternView extends StatefulWidget {
     this.mode = PatternViewMode.symbols,
     this.pointerMode = PointerMode.move,
     this.darkFabric = false,
+    this.showRulers = false,
+    this.onSelect,
     this.onTap,
     this.onStrokeStart,
     this.onStrokeCell,
@@ -161,6 +254,12 @@ class PatternView extends StatefulWidget {
   final PatternViewMode mode;
   final PointerMode pointerMode;
   final bool darkFabric;
+
+  /// Üstte sütun, solda satır numaraları; kaydırma ve yakınlaştırmada yerinde kalır.
+  final bool showRulers;
+
+  /// [PointerMode.select] ile seçilen alanın iki köşesi.
+  final void Function(int from, int to)? onSelect;
   final void Function(int index)? onTap;
   final VoidCallback? onStrokeStart;
   final void Function(int index)? onStrokeCell;
@@ -208,6 +307,8 @@ class _PatternViewState extends State<PatternView> {
   Offset _lastFocal = Offset.zero;
   double _lastScale = 1;
   int? _lastCell;
+  final ValueNotifier<(int, int)?> _selection = ValueNotifier(null);
+  final _RulerLabels _labels = _RulerLabels();
 
   @override
   void initState() {
@@ -227,6 +328,8 @@ class _PatternViewState extends State<PatternView> {
     _photoImage?.dispose();
     _overlay.image?.dispose();
     _atlas?.dispose();
+    _selection.dispose();
+    _labels.dispose();
     super.dispose();
   }
 
@@ -363,14 +466,15 @@ class _PatternViewState extends State<PatternView> {
     final rec = ui.PictureRecorder();
     final canvas = Canvas(rec);
     const s = _sprite;
-    // Alt çapraz "\" daha koyu, üst çapraz "/" açık: tutarlı üst ip yönü.
+    // Alt çapraz "\" biraz koyu, üst çapraz "/" açık: tutarlı üst ip yönü. Gölge fazla olursa krem ve beyaz
+    // ilmekler gri taramaya döner; ip kumaşı gerçekte olduğu gibi büyük ölçüde örter.
     final under = Paint()
-      ..color = const Color(0xFFB8B8B8)
-      ..strokeWidth = s * 0.26
+      ..color = const Color(0xFFD9D9D9)
+      ..strokeWidth = s * 0.32
       ..strokeCap = StrokeCap.round;
     final over = Paint()
       ..color = const Color(0xFFFFFFFF)
-      ..strokeWidth = s * 0.26
+      ..strokeWidth = s * 0.32
       ..strokeCap = StrokeCap.round;
     final sheen = Paint()
       ..color = const Color(0xFFFFFFFF)
@@ -411,7 +515,7 @@ class _PatternViewState extends State<PatternView> {
     final steps = math.max(1, (dist / math.max(2.0, vp.scale / 3)).ceil());
     for (var k = 0; k <= steps; k++) {
       final p = Offset.lerp(a, b, k / steps)!;
-      final c = vp.cellAt(p);
+      final c = vp.inRuler(p) ? null : vp.cellAt(p);
       if (c != null && c != _lastCell) {
         _lastCell = c;
         widget.onStrokeCell?.call(c);
@@ -421,6 +525,7 @@ class _PatternViewState extends State<PatternView> {
   }
 
   void _cancelStroke() {
+    _selection.value = null;
     if (!_stroking) return;
     _stroking = false;
     widget.onStrokeCancel?.call();
@@ -439,8 +544,21 @@ class _PatternViewState extends State<PatternView> {
     return LayoutBuilder(
       builder: (context, cons) {
         final size = Size(cons.maxWidth, cons.maxHeight);
-        vp.attach(size, d.grid.width, d.grid.height, savedScale: widget.savedScale, dx: widget.savedDx, dy: widget.savedDy, insets: _gestureInsets(context));
+        final font = MediaQuery.textScalerOf(context).scale(10).clamp(10.0, 14.0);
+        final rulers = widget.showRulers ? _rulerInsets(font, d.grid.height) : EdgeInsets.zero;
+        vp.attach(
+          size,
+          d.grid.width,
+          d.grid.height,
+          savedScale: widget.savedScale,
+          dx: widget.savedDx,
+          dy: widget.savedDy,
+          insets: _gestureInsets(context),
+          rulers: rulers,
+          hoop: widget.mode == PatternViewMode.hoop,
+        );
         final dark = Theme.of(context).brightness == Brightness.dark;
+        final scheme = Theme.of(context).colorScheme;
         return Listener(
           onPointerDown: (e) {
             _pointers[e.pointer] = e.localPosition;
@@ -469,14 +587,20 @@ class _PatternViewState extends State<PatternView> {
             // eylemler aşağıdaki Semantics'ten imleçteki hücreye uygulanır.
             excludeFromSemantics: true,
             onTapUp: (dt) {
-              final c = vp.cellAt(dt.localPosition);
+              final c = vp.inRuler(dt.localPosition) ? null : vp.cellAt(dt.localPosition);
               if (c != null) widget.onTap?.call(c);
             },
             onScaleStart: (s) {
-              final drawing = widget.pointerMode != PointerMode.move;
+              // Cetvelden başlayan sürükleme deseni işaretlemez, yalnız kaydırır.
+              final drawing = widget.pointerMode != PointerMode.move && !vp.inRuler(_downPos ?? s.localFocalPoint);
               // İki parmakla yakınlaştırmadan sonra kalan parmak çizim başlatmaz, yalnız kaydırır:
               // yoksa ilk dokunuş noktasından parmağa kadar bir çizgi işaretlenirdi.
               if (drawing && s.pointerCount == 1 && _pointers.length <= 1 && !_multiTouch) {
+                if (widget.pointerMode == PointerMode.select) {
+                  final a = vp.cellNear(_downPos ?? s.localFocalPoint), b = vp.cellNear(s.localFocalPoint);
+                  if (a != null && b != null) _selection.value = (a, b);
+                  return;
+                }
                 _stroking = true;
                 _lastCell = null;
                 widget.onStrokeStart?.call();
@@ -487,6 +611,17 @@ class _PatternViewState extends State<PatternView> {
               }
             },
             onScaleUpdate: (s) {
+              final sel = _selection.value;
+              if (sel != null) {
+                if (s.pointerCount > 1) {
+                  _selection.value = null;
+                  _lastFocal = s.localFocalPoint;
+                  _lastScale = s.scale;
+                } else {
+                  _selection.value = (sel.$1, vp.cellNear(s.localFocalPoint) ?? sel.$2);
+                }
+                return;
+              }
               if (_stroking) {
                 if (s.pointerCount > 1) {
                   _cancelStroke();
@@ -503,7 +638,11 @@ class _PatternViewState extends State<PatternView> {
               _lastScale = s.scale;
             },
             onScaleEnd: (s) {
-              if (_stroking) {
+              final sel = _selection.value;
+              if (sel != null) {
+                _selection.value = null;
+                widget.onSelect?.call(sel.$1, sel.$2);
+              } else if (_stroking) {
                 _stroking = false;
                 widget.onStrokeEnd?.call();
               } else {
@@ -532,6 +671,18 @@ class _PatternViewState extends State<PatternView> {
                     atlas: _atlas,
                     workBg: dark ? const Color(0xFF262626) : const Color(0xFFE9E7E4),
                   ),
+                  foregroundPainter: _OverlayPainter(
+                    viewport: vp,
+                    selection: _selection,
+                    labels: _labels,
+                    rulers: rulers,
+                    font: font,
+                    cursor: d.cursor,
+                    background: scheme.surface,
+                    text: scheme.onSurfaceVariant,
+                    accent: scheme.primary,
+                    onAccent: scheme.onPrimary,
+                  ),
                 ),
               ),
             ),
@@ -553,6 +704,8 @@ class _PatternPainter extends CustomPainter {
     required this.overlayImage,
     required this.atlas,
     required this.workBg,
+    this.export = false,
+    this.stitched,
   }) : super(repaint: viewport);
 
   final PatternPaintData data;
@@ -564,6 +717,12 @@ class _PatternPainter extends CustomPainter {
   final ui.Image? overlayImage;
   final ui.Image? atlas;
   final Color workBg;
+
+  /// Paylaşılan görsel: çerçeve ve imleç yok, ilmekler her ölçekte çarpı olarak çizilir.
+  final bool export;
+
+  /// Verilirse yalnız bu hücreler ilmek olarak, kalanlar soluk renkte çizilir (ilerleme görseli).
+  final BitMask? stitched;
 
   static const _fabricLight = Color(0xFFF3EFE6);
   static const _fabricDark = Color(0xFF2E2E33);
@@ -588,7 +747,7 @@ class _PatternPainter extends CustomPainter {
     if (mode == PatternViewMode.hoop) {
       // Kasnak deseni kırpmaz: halka tüm grid'i içine alır.
       final c = rect.center;
-      final r = math.sqrt(rect.width * rect.width + rect.height * rect.height) / 2 + s * 3;
+      final r = _hoopRadius(g.width, g.height, s);
       canvas.drawCircle(c, r, Paint()..color = fabricColor);
       canvas.drawCircle(
         c,
@@ -614,7 +773,18 @@ class _PatternPainter extends CustomPainter {
       case PatternViewMode.fabric:
       case PatternViewMode.hoop:
         if (mode == PatternViewMode.fabric) canvas.drawRect(rect, Paint()..color = fabricColor);
-        if (s >= 5 && atlas != null) {
+        if (stitched != null && colorImage != null) {
+          canvas.drawImageRect(
+            colorImage!,
+            src,
+            rect,
+            Paint()
+              ..filterQuality = FilterQuality.none
+              ..color = const Color(0x40FFFFFF),
+          );
+        }
+        // Ekrana sığmış desende ilmek 3–5 piksele iner; yüksek yoğunluklu ekranda çarpılar yine seçilir.
+        if (atlas != null && (export || s >= 5 || (s >= 3 && (x1 - x0) * (y1 - y0) <= 20000))) {
           _drawFabricTexture(canvas, x0, y0, x1, y1);
           _drawStitches(canvas, x0, y0, x1, y1);
         } else if (colorImage != null) {
@@ -624,14 +794,18 @@ class _PatternPainter extends CustomPainter {
 
     if (overlayImage != null) canvas.drawImageRect(overlayImage!, src, rect, pixel);
     if (data.showProgress && s >= 8) _drawDoneMarks(canvas, x0, y0, x1, y1);
+    if (export) return;
     if (!fabricMode && s >= 5) _drawGridLines(canvas, x0, y0, x1, y1);
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = const Color(0xFF6B6060),
-    );
+    // Kasnakta desen kumaşın üstünde durur; çerçeve çizgisi kesilmiş bir parça gibi gösterirdi.
+    if (mode != PatternViewMode.hoop) {
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0xFF6B6060),
+      );
+    }
     final cur = data.cursor;
     if (cur != null && cur >= 0 && cur < g.length) {
       final cx = cur % g.width, cy = cur ~/ g.width;
@@ -697,6 +871,7 @@ class _PatternPainter extends CustomPainter {
       for (var x = x0; x < x1; x++) {
         final c = g.at(x, y);
         if (c == kEmptyCell || c >= data.colors.length) continue;
+        if (stitched != null && !stitched![y * g.width + x]) continue;
         xf[k * 4] = k0;
         xf[k * 4 + 2] = o.dx + x * s;
         xf[k * 4 + 3] = o.dy + y * s;

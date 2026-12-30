@@ -21,9 +21,11 @@ import '../domain/project.dart';
 import '../domain/symbols.dart';
 import '../domain/thread.dart';
 import '../domain/thread_estimate.dart';
+import '../domain/work_log.dart';
 import '../pattern_engine/demo_images.dart';
 import '../pattern_engine/engine.dart';
 import '../pattern_engine/image_input.dart';
+import '../pattern_engine/thumb.dart';
 import '../storage/repository.dart';
 
 enum PurchaseNotice { success, pending, failed, cancelled, refunded, restoredNone, unavailable, notConfigured }
@@ -46,7 +48,13 @@ class AppController extends ChangeNotifier {
   LengthUnit unit = LengthUnit.cm;
   Entitlement entitlement = Entitlement.none;
   UsageCalibration calibration = const UsageCalibration();
+
+  /// Kullanıcının elle yazdığı hız; boşsa süre tutulan oturumların ortalaması kullanılır.
   double? stitchesPerHour;
+
+  /// İşleme sekmesi açıkken ekran kararmasın.
+  bool keepScreenOn = true;
+  DateTime? _backupSnoozedUntil;
   List<Project> projects = [];
   List<InventoryEntry> inventory = [];
   List<InventoryEntry>? _inventoryBeforeImport;
@@ -109,6 +117,9 @@ class AppController extends ChangeNotifier {
     entitlement = Entitlement.fromJson(await repo.getJsonSetting('entitlement'));
     calibration = UsageCalibration.fromJson(await repo.getJsonSetting('calibration'));
     stitchesPerHour = (await repo.getSetting('stitchesPerHour') as num?)?.toDouble();
+    keepScreenOn = await repo.getSetting('keepScreenOn') != false;
+    final snooze = await repo.getSetting('backupSnoozedUntil');
+    _backupSnoozedUntil = snooze is String ? DateTime.tryParse(snooze) : null;
     _ownColors = await repo.getSetting('ownColors') as bool?;
     projects = await repo.listProjects();
     inventory = await repo.listInventory();
@@ -164,6 +175,28 @@ class AppController extends ChangeNotifier {
   Future<void> setStitchesPerHour(double? v) async {
     stitchesPerHour = v;
     await repo.putSetting('stitchesPerHour', v);
+    notifyListeners();
+  }
+
+  /// Süre tutulan bütün oturumlardan saat başına ilmek; veri azsa null. [live] açık projenin
+  /// henüz listeye yansımamış hâlidir. Örnek projeler sayılmaz.
+  double? measuredPace([Project? live]) {
+    var stitches = 0, seconds = 0;
+    for (final p in projects) {
+      if (p.isSample) continue;
+      final w = live?.id == p.id ? live!.workLog : p.workLog;
+      stitches += w.timedStitches;
+      seconds += w.timedSeconds;
+    }
+    return WorkLog.paceOf(stitches, seconds);
+  }
+
+  /// Süre tahminlerinde kullanılan hız: önce elle yazılan, yoksa ölçülen.
+  double? effectivePace([Project? live]) => stitchesPerHour ?? measuredPace(live);
+
+  Future<void> setKeepScreenOn(bool v) async {
+    keepScreenOn = v;
+    await repo.putSetting('keepScreenOn', v);
     notifyListeners();
   }
 
@@ -263,6 +296,24 @@ class AppController extends ChangeNotifier {
     return act.first;
   }
 
+  /// Yedeği hatırlatılacak proje: en çok yeni ilmeği birikmiş olan. Kullanıcı ertelediyse null.
+  Project? backupSuggestion([DateTime? now]) {
+    now ??= DateTime.now();
+    final until = _backupSnoozedUntil;
+    if (until != null && now.isBefore(until)) return null;
+    final due = [
+      for (final p in projects)
+        if (p.needsBackup(now)) p,
+    ]..sort((a, b) => (b.doneStitches - (b.doneAtBackup ?? 0)).compareTo(a.doneStitches - (a.doneAtBackup ?? 0)));
+    return due.firstOrNull;
+  }
+
+  Future<void> snoozeBackupSuggestion([DateTime? now]) async {
+    _backupSnoozedUntil = (now ?? DateTime.now()).toUtc().add(Project.kBackupAfter);
+    await repo.putSetting('backupSnoozedUntil', _backupSnoozedUntil!.toIso8601String());
+    notifyListeners();
+  }
+
   List<PaletteEntry> paletteFor(List<ThreadColor> threads) {
     final symbols = assignSymbols(threads.length);
     return [for (var i = 0; i < threads.length; i++) PaletteEntry(thread: threads[i], symbol: symbols[i])];
@@ -307,6 +358,7 @@ class AppController extends ChangeNotifier {
       keepFullSource: fullSource != null,
       totalStitches: grid.stitchCount,
       colorCount: palette.length,
+      thumb: patternThumb(grid, [for (final t in palette) t.rgb]),
     );
     await repo.createProject(p, rev, source: normalizedSource, fullSource: fullSource);
     await refreshProjects();
@@ -396,8 +448,12 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Listenin tamamı CSV olarak; başka cihazda aynı ekrandan içe aktarılır.
+  String exportInventoryCsv() => inventoryCsv(inventory, rgbOf: (e) => catalog.byKey(e.key)?.rgb);
+
   /// CSV önizlemesini uygular; önceki envanter geri alma için saklanır. Ücretsiz kotayı aşan satırlar alınmaz.
-  /// [owned] kapalıysa yeni satırlar yalnız renk listesi olarak eklenir; var olan işaret korunur.
+  /// [owned] kapalıysa yeni satırlar yalnız renk listesi olarak eklenir; var olan işaret korunur. Dosyada
+  /// "elimde var" sütunu doluysa o satırda dosyadaki değer geçerlidir.
   Future<int> applyCsvImport(CsvImportPreview preview, {bool owned = true}) async {
     _inventoryBeforeImport = [...inventory];
     final byKey = {for (final e in inventory) e.key: e};
@@ -406,7 +462,10 @@ class AppController extends ChangeNotifier {
       final isNew = !byKey.containsKey(e.key);
       if (isNew && limits.maxInventory != null && byKey.length >= limits.maxInventory!) continue;
       final prev = byKey[e.key];
-      byKey[e.key] = prev == null ? e.copyWith(owned: owned) : mergeCsvEntry(prev, e, owned: owned);
+      final explicit = preview.explicitOwned.contains(e.key);
+      byKey[e.key] = prev == null
+          ? e.copyWith(owned: explicit ? e.owned : owned)
+          : mergeCsvEntry(prev, e, owned: owned, explicitOwned: explicit, explicitSeparable: preview.explicitSeparable.contains(e.key));
       added++;
     }
     await repo.replaceInventory(byKey.values.toList());
@@ -439,6 +498,8 @@ class AppController extends ChangeNotifier {
     c.project.totalStitches = active.grid.stitchCount;
     c.project.doneStitches = _done(active);
     c.project.colorCount = active.palette.length;
+    c.project.doneAtBackup = c.project.doneStitches; // bu hâli zaten bir yedek dosyasında duruyor
+    c.project.thumb = patternThumb(active.grid, [for (final p in active.palette) p.thread.rgb]);
     await repo.importProject(c.project, c.revisions, source: c.source, view: c.view);
     await refreshProjects();
     return (c.project, archived);

@@ -8,6 +8,7 @@ import '../../adapters/file_adapter.dart';
 import '../../app/app_controller.dart';
 import '../../app/project_controller.dart';
 import '../../app/scope.dart';
+import '../../app/theme.dart';
 import '../../domain/access.dart';
 import '../../domain/grid.dart';
 import '../../domain/progress.dart';
@@ -19,12 +20,16 @@ import '../../pattern_engine/sampler.dart';
 import '../../renderer/pattern_view.dart';
 import '../widgets/common.dart';
 import '../widgets/paywall.dart';
+import '../widgets/screen_awake.dart';
 import 'crop_screen.dart';
 import 'materials_tab.dart';
 import 'setup_screen.dart';
 import 'share_tab.dart';
 
 enum ProjectTab { preview, edit, stitch, materials, share }
+
+/// İşle sekmesinde tek parmağın işi: kaydırma, hücre işaretleme veya alan işaretleme.
+enum StitchMode { move, mark, area }
 
 class ProjectScreen extends StatefulWidget {
   const ProjectScreen({super.key, required this.projectId, this.initialTab = ProjectTab.preview});
@@ -42,7 +47,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
   final _viewport = PatternViewport();
   final _focus = FocusNode(debugLabel: 'pattern');
   AppLifecycleListener? _life;
-  bool _markMode = true;
+  StitchMode _stitchMode = StitchMode.mark;
+
+  /// Tam ekran işleme: başlık, gezinme ve panel gizlenir; altta tek satırlık araç çubuğu kalır.
+  bool _full = false;
   bool _darkFabric = false;
   int? _cursor;
 
@@ -419,6 +427,20 @@ class _ProjectScreenState extends State<ProjectScreen> {
     ),
   );
 
+  void _setFull(bool v) {
+    if (_full != v) setState(() => _full = v);
+  }
+
+  /// İmleçten sonraki işlenmemiş öbeğe gider ve onu okunur boyda ortalar.
+  void _nextCluster(ProjectController c) {
+    final next = c.nextCluster(_cursor);
+    if (next == null) return;
+    setState(() => _cursor = next.first);
+    c.moveCursor(next.first);
+    _viewport.showCells(left: next.left, top: next.top, right: next.right, bottom: next.bottom, anchor: next.first);
+    _saveViewport(c);
+  }
+
   void _zoomBy(ProjectController c, double factor) {
     _viewport.zoomAt(_viewport.size.center(Offset.zero), factor);
     _saveViewport(c);
@@ -448,6 +470,18 @@ class _ProjectScreenState extends State<ProjectScreen> {
     }
     if (k == LogicalKeyboardKey.minus || k == LogicalKeyboardKey.numpadSubtract) {
       _zoomBy(c, 0.8);
+      return KeyEventResult.handled;
+    }
+    if (k == LogicalKeyboardKey.escape && _full) {
+      _setFull(false);
+      return KeyEventResult.handled;
+    }
+    if (_tab == ProjectTab.stitch && !ctrl && k == LogicalKeyboardKey.keyF) {
+      _setFull(!_full);
+      return KeyEventResult.handled;
+    }
+    if (_tab == ProjectTab.stitch && !ctrl && k == LogicalKeyboardKey.keyN) {
+      _nextCluster(c);
       return KeyEventResult.handled;
     }
     var cur = _cursor ?? 0;
@@ -543,84 +577,201 @@ class _ProjectScreenState extends State<ProjectScreen> {
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) {
-        final body = _tabBody(context, c, l);
-        return PurchaseNoticeListener(
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(c.project.name, overflow: TextOverflow.ellipsis),
-              actions: [
-                if (_tab == ProjectTab.edit || _tab == ProjectTab.stitch) ...[
-                  IconButton(tooltip: l.undo, onPressed: c.canUndo && !c.archiveLocked ? c.undo : null, icon: const Icon(Icons.undo)),
-                  IconButton(tooltip: l.redo, onPressed: c.canRedo && !c.archiveLocked ? c.redo : null, icon: const Icon(Icons.redo)),
-                ],
-                PopupMenuButton<String>(
-                  onSelected: (v) {
-                    switch (v) {
-                      case 'rename':
-                        _rename();
-                      case 'regen':
-                        _regenerate();
-                      case 'recrop':
-                        _recrop();
-                      case 'revisions':
-                        _showRevisions();
-                      case 'complete':
-                        _setStatus(ProjectStatus.completed);
-                      case 'archive':
-                        _setStatus(ProjectStatus.archived);
-                      case 'active':
-                        _setStatus(ProjectStatus.active);
-                      case 'delete':
-                        _delete();
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'rename', child: Text(l.rename)),
-                    if (c.project.kind != ProjectKind.text) PopupMenuItem(value: 'regen', child: Text(l.changeSizeOrColors)),
-                    if (c.project.keepFullSource) PopupMenuItem(value: 'recrop', child: Text(l.recrop)),
-                    PopupMenuItem(value: 'revisions', child: Text('${l.revisions} · ${l.checkpoints}')),
-                    if (c.project.status != ProjectStatus.completed) PopupMenuItem(value: 'complete', child: Text(l.markCompleted)),
-                    if (c.project.status != ProjectStatus.archived) PopupMenuItem(value: 'archive', child: Text(l.archive)),
-                    if (c.project.status != ProjectStatus.active) PopupMenuItem(value: 'active', child: Text(l.makeActive)),
-                    PopupMenuItem(value: 'delete', child: Text(l.deleteProject)),
+        final full = _full && _tab == ProjectTab.stitch;
+        final body = full ? _fullBody(context, c, l) : _tabBody(context, c, l);
+        final scaffold = Scaffold(
+          appBar: full
+              ? null
+              : AppBar(
+                  title: Text(c.project.name, overflow: TextOverflow.ellipsis),
+                  actions: [
+                    if (_tab == ProjectTab.edit || _tab == ProjectTab.stitch) ...[
+                      IconButton(tooltip: l.undo, onPressed: c.canUndo && !c.archiveLocked ? c.undo : null, icon: const Icon(Icons.undo)),
+                      IconButton(tooltip: l.redo, onPressed: c.canRedo && !c.archiveLocked ? c.redo : null, icon: const Icon(Icons.redo)),
+                    ],
+                    PopupMenuButton<String>(
+                      onSelected: (v) {
+                        switch (v) {
+                          case 'rename':
+                            _rename();
+                          case 'regen':
+                            _regenerate();
+                          case 'recrop':
+                            _recrop();
+                          case 'revisions':
+                            _showRevisions();
+                          case 'complete':
+                            _setStatus(ProjectStatus.completed);
+                          case 'archive':
+                            _setStatus(ProjectStatus.archived);
+                          case 'active':
+                            _setStatus(ProjectStatus.active);
+                          case 'delete':
+                            _delete();
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'rename', child: Text(l.rename)),
+                        if (c.project.kind != ProjectKind.text) PopupMenuItem(value: 'regen', child: Text(l.changeSizeOrColors)),
+                        if (c.project.keepFullSource) PopupMenuItem(value: 'recrop', child: Text(l.recrop)),
+                        PopupMenuItem(value: 'revisions', child: Text('${l.revisions} · ${l.checkpoints}')),
+                        if (c.project.status != ProjectStatus.completed) PopupMenuItem(value: 'complete', child: Text(l.markCompleted)),
+                        if (c.project.status != ProjectStatus.archived) PopupMenuItem(value: 'archive', child: Text(l.archive)),
+                        if (c.project.status != ProjectStatus.active) PopupMenuItem(value: 'active', child: Text(l.makeActive)),
+                        PopupMenuItem(value: 'delete', child: Text(l.deleteProject)),
+                      ],
+                    ),
                   ],
+                ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                if (c.saveFailed) _saveFailedBar(c, l),
+                Expanded(
+                  child: wide && !full
+                      ? Row(
+                          children: [
+                            NavigationRail(
+                              selectedIndex: _tab.index,
+                              labelType: NavigationRailLabelType.all,
+                              onDestinationSelected: _selectTab,
+                              destinations: [for (final d in destinations) NavigationRailDestination(icon: Icon(d.$2), label: Text(d.$3))],
+                            ),
+                            const VerticalDivider(width: 1),
+                            Expanded(child: body),
+                          ],
+                        )
+                      : body,
                 ),
               ],
             ),
-            body: SafeArea(
-              child: Column(
-                children: [
-                  if (c.saveFailed) _saveFailedBar(c, l),
-                  Expanded(
-                    child: wide
-                        ? Row(
-                            children: [
-                              NavigationRail(
-                                selectedIndex: _tab.index,
-                                labelType: NavigationRailLabelType.all,
-                                onDestinationSelected: _selectTab,
-                                destinations: [for (final d in destinations) NavigationRailDestination(icon: Icon(d.$2), label: Text(d.$3))],
-                              ),
-                              const VerticalDivider(width: 1),
-                              Expanded(child: body),
-                            ],
-                          )
-                        : body,
-                  ),
-                ],
-              ),
-            ),
-            bottomNavigationBar: wide
-                ? null
-                : NavigationBar(
-                    selectedIndex: _tab.index,
-                    onDestinationSelected: _selectTab,
-                    destinations: [for (final d in destinations) NavigationDestination(icon: Icon(d.$2), label: d.$3)],
-                  ),
+          ),
+          bottomNavigationBar: wide || full
+              ? null
+              : NavigationBar(
+                  selectedIndex: _tab.index,
+                  onDestinationSelected: _selectTab,
+                  destinations: [for (final d in destinations) NavigationDestination(icon: Icon(d.$2), label: d.$3)],
+                ),
+        );
+        return PurchaseNoticeListener(
+          child: PopScope(
+            canPop: !full,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) _setFull(false);
+            },
+            child: ScreenAwake(enabled: _tab == ProjectTab.stitch && AppScope.of(context).keepScreenOn && !c.archiveLocked, child: scaffold),
           ),
         );
       },
     );
+  }
+
+  /// Tam ekran: desen ve altında araç çubuğu; hiçbir düğme ilmeklerin üstünü örtmez.
+  Widget _fullBody(BuildContext context, ProjectController c, AppLocalizations l) {
+    final focus = c.view.focusColor;
+    final p = focus == null ? c.progress : c.progressFor(focus);
+    return Column(
+      children: [
+        Expanded(child: _patternView(c, l)),
+        ExcludeSemantics(
+          child: LinearProgressIndicator(
+            value: p.fraction ?? 0,
+            minHeight: 4,
+            color: _doneColor(context),
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+          ),
+        ),
+        LayoutBuilder(
+          builder: (context, box) {
+            // Yedi düğme tek satırda kalır: dar telefonda her biri biraz daralır (320'de 44), yüksekliği 48 kalır.
+            // Dokunma payı kapatılmazsa düğme kendini 48'e geri büyütür ve satır taşar.
+            final side = ((box.maxWidth - 8) / 7).clamp(40.0, 48.0);
+            const tight = ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap);
+            Widget button(String tip, Widget icon, VoidCallback? onPressed) => IconButton(
+              tooltip: tip,
+              constraints: BoxConstraints.tightFor(width: side, height: 48),
+              padding: EdgeInsets.zero,
+              style: tight,
+              icon: icon,
+              onPressed: onPressed,
+            );
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (!c.archiveLocked)
+                    for (final (mode, icon, label) in _stitchModes(l))
+                      Semantics(
+                        selected: _stitchMode == mode,
+                        inMutuallyExclusiveGroup: true,
+                        child: IconButton(
+                          tooltip: label,
+                          isSelected: _stitchMode == mode,
+                          constraints: BoxConstraints.tightFor(width: side, height: 48),
+                          padding: EdgeInsets.zero,
+                          style: _stitchMode == mode
+                              ? IconButton.styleFrom(
+                                  backgroundColor: Theme.of(context).colorScheme.secondary,
+                                  foregroundColor: Theme.of(context).colorScheme.onSecondary,
+                                ).merge(tight)
+                              : tight,
+                          icon: Icon(icon),
+                          onPressed: () => setState(() => _stitchMode = mode),
+                        ),
+                      ),
+                  button(l.undo, const Icon(Icons.undo), c.canUndo && !c.archiveLocked ? c.undo : null),
+                  button(l.nextCluster, const Icon(Icons.skip_next_outlined), p.complete || !p.hasWork ? null : () => _nextCluster(c)),
+                  button(
+                    l.focusColor,
+                    focus == null
+                        ? const Icon(Icons.palette_outlined)
+                        : ColorBox(rgb: c.rev.palette[focus].thread.rgb, size: 28, symbol: c.rev.palette[focus].symbol),
+                    () => _pickFocus(c),
+                  ),
+                  button(l.exitFullScreen, const Icon(Icons.fullscreen_exit), () => _setFull(false)),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  List<(StitchMode, IconData, String)> _stitchModes(AppLocalizations l) => [
+    (StitchMode.move, Icons.pan_tool_outlined, l.modeMove),
+    (StitchMode.mark, Icons.check, l.modeMark),
+    (StitchMode.area, Icons.highlight_alt, l.modeArea),
+  ];
+
+  /// Tamamlanma rengi (adaçayı); açık ve koyu temada yeterli kontrast.
+  Color _doneColor(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? KColors.sage : KColors.sageDark;
+
+  Future<void> _pickFocus(ProjectController c) async {
+    final l = context.l;
+    final pick = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.focusColor, style: Theme.of(ctx).textTheme.titleMedium),
+              const SizedBox(height: 12),
+              _palette(c, l, selected: c.view.focusColor, onTap: (i) => Navigator.pop(ctx, i), remaining: c.remainingPerColor),
+              const SizedBox(height: 8),
+              OutlinedButton(onPressed: () => Navigator.pop(ctx, -1), child: Text(l.allColors)),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (pick != null) c.setFocusColor(pick < 0 ? null : pick);
   }
 
   Widget _tabBody(BuildContext context, ProjectController c, AppLocalizations l) {
@@ -686,10 +837,17 @@ class _ProjectScreenState extends State<ProjectScreen> {
     // "Önce" görünümü salt okunurdur: görünmeyen güncel desen yanlışlıkla boyanmaz.
     final locked = _editLocked(c) || c.showBase;
     final pointer = switch (_tab) {
-      ProjectTab.stitch => _markMode && !c.archiveLocked ? PointerMode.mark : PointerMode.move,
+      ProjectTab.stitch when c.archiveLocked => PointerMode.move,
+      ProjectTab.stitch => switch (_stitchMode) {
+        StitchMode.move => PointerMode.move,
+        StitchMode.mark => PointerMode.mark,
+        StitchMode.area => PointerMode.select,
+      },
       ProjectTab.edit => locked ? PointerMode.move : PointerMode.edit,
       _ => PointerMode.move,
     };
+    final mode = _mode(c);
+    final full = _full && _tab == ProjectTab.stitch;
     final data = PatternPaintData(
       grid: grid,
       colors: [for (final p in pal) p.thread.rgb],
@@ -704,7 +862,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
       // Önizleme bitmiş işi gerçek renkleriyle gösterir; işaretler yalnız İşle sekmesindedir.
       showProgress: _tab == ProjectTab.stitch,
       showProtect: _tab == ProjectTab.edit,
-      cursor: _cursor,
+      // Bitmiş görünümde (işlenmiş, kasnak) imleç çerçevesi desenin üstünde leke gibi durur.
+      cursor: mode == PatternViewMode.fabric || mode == PatternViewMode.hoop ? null : _cursor,
     );
     return Focus(
       focusNode: _focus,
@@ -716,7 +875,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
             child: PatternView(
               data: data,
               viewport: _viewport,
-              mode: _mode(c),
+              mode: mode,
+              showRulers: mode == PatternViewMode.symbols,
               pointerMode: pointer,
               darkFabric: _darkFabric,
               savedScale: c.view.scale,
@@ -732,10 +892,14 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 CustomSemanticsAction(label: l.a11yUp): () => _moveCursor(c, 0, -1),
               },
               onViewportSettled: () => _saveViewport(c),
+              onSelect: (a, b) {
+                setState(() => _cursor = b);
+                c.markRect(a, b);
+              },
               onTap: (i) {
                 _focus.requestFocus();
                 setState(() => _cursor = i);
-                if (_tab == ProjectTab.stitch && _markMode && !c.archiveLocked && grid.cells[i] != kEmptyCell) c.toggleCell(i);
+                if (_tab == ProjectTab.stitch && _stitchMode != StitchMode.move && !c.archiveLocked && grid.cells[i] != kEmptyCell) c.toggleCell(i);
                 if (_tab == ProjectTab.edit && !locked) c.editTap(i);
               },
               onStrokeStart: () {
@@ -756,27 +920,29 @@ class _ProjectScreenState extends State<ProjectScreen> {
               },
             ),
           ),
-          Positioned(
-            right: 8,
-            bottom: 8,
-            child: Card(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(tooltip: l.zoomOut, icon: const Icon(Icons.remove), onPressed: () => _zoomBy(c, 0.8)),
-                  IconButton(
-                    tooltip: l.fitView,
-                    icon: const Icon(Icons.fit_screen),
-                    onPressed: () {
-                      _viewport.fit();
-                      _saveViewport(c);
-                    },
-                  ),
-                  IconButton(tooltip: l.zoomIn, icon: const Icon(Icons.add), onPressed: () => _zoomBy(c, 1.25)),
-                ],
+          if (!full)
+            Positioned(
+              right: 8,
+              bottom: 8,
+              child: Card(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_tab == ProjectTab.stitch) IconButton(tooltip: l.fullScreen, icon: const Icon(Icons.fullscreen), onPressed: () => _setFull(true)),
+                    IconButton(tooltip: l.zoomOut, icon: const Icon(Icons.remove), onPressed: () => _zoomBy(c, 0.8)),
+                    IconButton(
+                      tooltip: l.fitView,
+                      icon: const Icon(Icons.fit_screen),
+                      onPressed: () {
+                        _viewport.fit();
+                        _saveViewport(c);
+                      },
+                    ),
+                    IconButton(tooltip: l.zoomIn, icon: const Icon(Icons.add), onPressed: () => _zoomBy(c, 1.25)),
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -788,7 +954,6 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final g = c.rev.grid;
     final p = c.progress;
     final stats = c.stats;
-    final app = c.app;
     final modes = [('photo', l.viewPhoto), ('symbol', l.viewSymbols), ('fabric', l.viewFabric), ('hoop', l.viewHoop)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -820,11 +985,11 @@ class _ProjectScreenState extends State<ProjectScreen> {
         const SizedBox(height: 12),
         if (_editLocked(c)) _lockNotice(c, l),
         InfoRow(l.patternSizeLabel, l.sizeLabel(g.width, g.height)),
-        Text(l.stitchesLabel(fmtNum(context, stats.stitches))),
-        Text(l.colorsLabel(c.rev.palette.length)),
+        InfoRow(l.pdfStitches, fmtNum(context, stats.stitches)),
+        InfoRow(l.pdfColors, '${c.rev.palette.length}'),
         InfoRow(l.fabricCount, l.countValue(c.rev.settings.count % 1 == 0 ? c.rev.settings.count.toInt() : c.rev.settings.count)),
         if (p.fraction != null) InfoRow(l.tabStitch, progressLabel(context, p.fraction!)),
-        if (app.stitchesPerHour != null) Text(l.timeEstimate(fmtNum(context, (p.total - p.done) / app.stitchesPerHour!, decimals: 1))),
+        if (_timeLeft(c) case final t?) Text(t),
         const SizedBox(height: 8),
         Text(
           c.project.lastBackupAt == null ? l.neverBackedUp : l.lastBackup(fmtDate(context, c.project.lastBackupAt!)),
@@ -839,10 +1004,26 @@ class _ProjectScreenState extends State<ProjectScreen> {
     );
   }
 
+  /// Kalan süre tahmini: elle yazılan ya da süre tutularak ölçülen hızla; ikisi de yoksa null.
+  String? _timeLeft(ProjectController c) {
+    final pace = c.app.effectivePace(c.project), left = c.progress.remaining;
+    return pace == null || left == 0 ? null : context.l.timeEstimate(fmtNum(context, left / pace, decimals: 1));
+  }
+
   // ------------------------------------------------------------- düzenleme
 
-  Widget _palette(ProjectController c, AppLocalizations l, {required int? selected, required void Function(int) onTap, void Function(int)? onLongPress}) {
+  /// [remaining] verilirse her rengin altında kalan ilmek sayısı, bitende onay işareti görünür.
+  Widget _palette(
+    ProjectController c,
+    AppLocalizations l, {
+    required int? selected,
+    required void Function(int) onTap,
+    void Function(int)? onLongPress,
+    List<int>? remaining,
+  }) {
     final counts = c.counts;
+    String status(int i) =>
+        remaining == null ? l.stitchesLabel(fmtNum(context, counts[i])) : (remaining[i] == 0 ? l.a11yDone : l.remainingLabel(fmtNum(context, remaining[i])));
     return Wrap(
       spacing: 6,
       runSpacing: 6,
@@ -854,11 +1035,11 @@ class _ProjectScreenState extends State<ProjectScreen> {
             selected: selected == i,
             label:
                 '${l.pdfSymbol} ${c.rev.palette[i].symbol}, ${demoLabel(c.rev.palette[i].thread)}, ${context.threadName(c.rev.palette[i].thread)}, '
-                '${l.stitchesLabel(fmtNum(context, counts[i]))}',
+                '${status(i)}',
             excludeSemantics: true,
             onTap: () => onTap(i),
             child: Tooltip(
-              message: '${demoLabel(c.rev.palette[i].thread)} · ${context.threadName(c.rev.palette[i].thread)} · ${counts[i]}',
+              message: '${demoLabel(c.rev.palette[i].thread)} · ${context.threadName(c.rev.palette[i].thread)} · ${status(i)}',
               excludeFromSemantics: true,
               child: InkWell(
                 onTap: () => onTap(i),
@@ -870,7 +1051,23 @@ class _ProjectScreenState extends State<ProjectScreen> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: selected == i ? Theme.of(context).colorScheme.primary : Colors.transparent, width: 2.5),
                   ),
-                  child: ColorBox(rgb: c.rev.palette[i].thread.rgb, size: 34, symbol: c.rev.palette[i].symbol),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ColorBox(rgb: c.rev.palette[i].thread.rgb, size: 34, symbol: c.rev.palette[i].symbol),
+                      if (remaining != null)
+                        SizedBox(
+                          width: 38,
+                          height: 16,
+                          child: remaining[i] == 0
+                              ? Icon(Icons.check_circle, size: 15, color: _doneColor(context))
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(fmtNum(context, remaining[i]), style: Theme.of(context).textTheme.labelSmall),
+                                ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -994,6 +1191,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
             ListTile(leading: const Icon(Icons.swap_horiz), title: Text(l.changeThread), onTap: () => Navigator.pop(ctx, 'change')),
             if (c.rev.palette.length > 1)
               ListTile(leading: const Icon(Icons.merge_type), title: Text(l.replaceColor), onTap: () => Navigator.pop(ctx, 'merge')),
+            if (c.rev.palette.length > 1)
+              ListTile(
+                leading: const Icon(Icons.layers_clear_outlined),
+                title: Text(l.clearColor),
+                subtitle: Text(l.clearColorHint(fmtNum(ctx, c.counts[idx]))),
+                onTap: () => Navigator.pop(ctx, 'clear'),
+              ),
           ],
         ),
       ),
@@ -1019,6 +1223,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
         ),
       );
       if (to != null && to != idx) await c.mergeColor(idx, to);
+    } else if (action == 'clear') {
+      await c.clearColor(idx);
     } else {
       final t = await pickThread(context, c.app, current: c.rev.palette[idx].thread);
       if (t != null) await c.changeThread(idx, t);
@@ -1039,13 +1245,24 @@ class _ProjectScreenState extends State<ProjectScreen> {
         if (c.archiveLocked)
           _lockNotice(c, l)
         else
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: false, icon: const Icon(Icons.pan_tool_outlined), label: Text(l.modeMove)),
-              ButtonSegment(value: true, icon: const Icon(Icons.check), label: Text(l.modeMark)),
-            ],
-            selected: {_markMode},
-            onSelectionChanged: (s) => setState(() => _markMode = s.first),
+          LayoutBuilder(
+            builder: (context, box) {
+              final modes = _stitchModes(l);
+              final scale = OneLineLabel.evenScale(context, box.maxWidth, [for (final (_, _, label) in modes) label]);
+              return SegmentedButton<StitchMode>(
+                showSelectedIcon: false,
+                segments: [
+                  for (final (mode, icon, label) in modes)
+                    ButtonSegment(
+                      value: mode,
+                      icon: Icon(icon),
+                      label: OneLineLabel(label, scale: scale),
+                    ),
+                ],
+                selected: {_stitchMode},
+                onSelectionChanged: (s) => setState(() => _stitchMode = s.first),
+              );
+            },
           ),
         const SizedBox(height: 10),
         Row(
@@ -1058,6 +1275,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 child: CircularProgressIndicator(
                   value: p.fraction ?? 0,
                   strokeWidth: 5,
+                  color: _doneColor(context),
                   backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                 ),
               ),
@@ -1068,7 +1286,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(p.fraction == null ? l.noStitchesToDo : progressLabel(context, p.fraction!), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(l.remainingLabel(fmtNum(context, p.total - p.done))),
+                  Text(l.remainingLabel(fmtNum(context, p.remaining))),
                   if (c.view.lastX != null && c.view.lastY != null)
                     Text(l.lastPosition(c.view.lastX! + 1, c.view.lastY! + 1), style: Theme.of(context).textTheme.bodySmall),
                 ],
@@ -1077,7 +1295,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
           ],
         ),
         const SizedBox(height: 10),
-        if (cy != null && cy < g.height)
+        FilledButton.tonalIcon(
+          onPressed: p.complete || !p.hasWork ? null : () => _nextCluster(c),
+          icon: const Icon(Icons.skip_next_outlined),
+          label: Text(l.nextCluster),
+        ),
+        if (cy != null && cy < g.height) ...[
+          const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: c.archiveLocked || rowIndices(g, cy, focusColor: focus).isEmpty ? null : () => c.markRow(cy),
             icon: const Icon(Icons.table_rows_outlined),
@@ -1087,16 +1311,93 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   : l.unmarkRowN(cy + 1),
             ),
           ),
+        ],
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: Text(l.focusColor, style: Theme.of(context).textTheme.titleSmall)),
+            Expanded(
+              child: Text(
+                focus == null ? l.focusColor : '${demoLabel(c.rev.palette[focus].thread)} · ${context.threadName(c.rev.palette[focus].thread)}',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
             if (focus != null) TextButton(onPressed: () => c.setFocusColor(null), child: Text(l.allColors)),
           ],
         ),
         const SizedBox(height: 6),
-        _palette(c, l, selected: focus, onTap: (i) => c.setFocusColor(focus == i ? null : i)),
+        _palette(c, l, selected: focus, onTap: (i) => c.setFocusColor(focus == i ? null : i), remaining: c.remainingPerColor),
+        const SizedBox(height: 10),
+        if (!c.archiveLocked) _WorkLogBox(controller: c, timeLeft: _timeLeft(c)),
         if (showKeyboardHint(context)) ...[const SizedBox(height: 10), Text(l.keyboardHint, style: Theme.of(context).textTheme.bodySmall)],
+      ],
+    );
+  }
+}
+
+/// Bugün ve son yedi günde işaretlenen ilmek, süre tutma ve kalan süre tahmini.
+class _WorkLogBox extends StatefulWidget {
+  const _WorkLogBox({required this.controller, required this.timeLeft});
+  final ProjectController controller;
+  final String? timeLeft;
+
+  @override
+  State<_WorkLogBox> createState() => _WorkLogBoxState();
+}
+
+class _WorkLogBoxState extends State<_WorkLogBox> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _WorkLogBox old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  /// Süre yalnız sayaç çalışırken yenilenir.
+  void _sync() {
+    if (widget.controller.workLog.running) {
+      _tick ??= Timer.periodic(const Duration(seconds: 20), (_) => setState(() {}));
+    } else {
+      _tick?.cancel();
+      _tick = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final c = widget.controller;
+    final now = DateTime.now();
+    final log = c.workLog;
+    final pace = c.app.measuredPace(c.project);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final e = log.elapsed(now);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.workedToday(fmtNum(context, log.stitchesOn(now)), fmtNum(context, log.stitchesInLast(7, now)))),
+        if (widget.timeLeft != null) Text(widget.timeLeft!),
+        if (pace != null) Text(l.measuredPace(fmtNum(context, pace.round())), style: small) else if (widget.timeLeft == null) Text(l.timerHint, style: small),
+        const SizedBox(height: 6),
+        log.running
+            ? FilledButton.tonalIcon(
+                onPressed: c.stopTimer,
+                icon: const Icon(Icons.stop_circle_outlined),
+                label: Text(l.timerStop('${e.inHours}:${(e.inMinutes % 60).toString().padLeft(2, '0')}')),
+              )
+            : OutlinedButton.icon(onPressed: c.startTimer, icon: const Icon(Icons.timer_outlined), label: Text(l.timerStart)),
       ],
     );
   }

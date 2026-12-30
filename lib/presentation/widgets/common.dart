@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
@@ -283,9 +284,39 @@ class LabeledSlider extends StatelessWidget {
 
 /// Dar bölmede kelimeyi ortasından bölmek yerine sığana kadar küçülten tek satırlık etiket.
 class OneLineLabel extends StatelessWidget {
-  const OneLineLabel(this.text, {super.key});
+  const OneLineLabel(this.text, {super.key, this.scale = 1});
   final String text;
 
+  /// Yazı oranı; aynı satırdaki etiketler için [evenScale] ile bulunur.
+  final double scale;
+
   @override
-  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      text,
+      maxLines: 1,
+      softWrap: false,
+      style: scale == 1 ? null : TextStyle(fontSize: (DefaultTextStyle.of(context).style.fontSize ?? 14) * scale),
+    ),
+  );
+
+  /// Simgeli, eşit genişlikte [labels] seçicisinde hepsine uyan ortak yazı oranı. Yalnız uzun olan
+  /// küçülürse aynı satırda farklı boyda yazılar oluşur.
+  static double evenScale(BuildContext context, double width, List<String> labels) {
+    final style = Theme.of(context).textTheme.labelLarge;
+    final scaler = MediaQuery.textScalerOf(context);
+    var widest = 1.0;
+    for (final s in labels) {
+      final t = TextPainter(
+        text: TextSpan(text: s, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout();
+      widest = math.max(widest, t.width);
+      t.dispose();
+    }
+    const around = 56.0; // simge, aralık, iç boşluk ve kenar çizgisi
+    return ((width / labels.length - around) / widest).clamp(0.3, 1.0);
+  }
 }

@@ -110,7 +110,10 @@ List<PatternRevision> revisionsForBackup(
   final total = revisions.length;
   revisions = revisionsForBackup(revisions, project.activeRevisionId, maxRawBytes: kMaxBackupRawBytes - 8 * 1024 * 1024 - (source?.length ?? 0));
   final files = <String, Uint8List>{};
-  final projectJson = project.toJson()..remove('lastBackupAt');
+  final projectJson = project.toJson()
+    ..remove('lastBackupAt')
+    ..remove('doneAtBackup')
+    ..remove('thumb');
   projectJson['revisionIds'] = [for (final r in revisions) r.id];
   files['project.json'] = _json(projectJson);
   files['view.json'] = _json(view.toJson());
@@ -336,7 +339,10 @@ BackupContents importBackup(Uint8List bytes) {
       'hasSource': entries.containsKey('photo/source.bin'),
       'keepFullSource': false, // yedekte yalnız kırpılmış kadraj bulunabilir
       'lastBackupAt': null,
+      'doneAtBackup': null,
+      'thumb': null,
     });
+    project.workLog = project.workLog.withoutTimer();
   } catch (e) {
     throw BackupException(BackupError.invalidData, 'project.json');
   }

@@ -4,7 +4,7 @@ Kanavella - fotoğraftan kanaviçeye
 
 Fotoğraftan veya isim/tarih metninden kanaviçe (çarpı işi) deseni üreten, cihazda çalışan Flutter uygulaması. Android, iOS ve web hedeflenir. Hesap, reklam ve uzak fotoğraf işleme yoktur; fotoğraf, desen ve notlar cihazdan yalnız kullanıcı paylaşırsa çıkar.
 
-Ürün şartnamesi (v0.1) bu depoda değildir · Karar günlüğü: [docs/DECISIONS.md](docs/DECISIONS.md) · Kabul testleri raporu: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) · Performans: [docs/PERFORMANCE.md](docs/PERFORMANCE.md) · Motor denemesi: [docs/ENGINE_EVAL.md](docs/ENGINE_EVAL.md) · **Yayın: [docs/RELEASE.md](docs/RELEASE.md)**
+Ürün şartnamesi (v0.2) bu depoda değildir · Karar günlüğü: [docs/DECISIONS.md](docs/DECISIONS.md) · Kabul testleri raporu: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) · Performans: [docs/PERFORMANCE.md](docs/PERFORMANCE.md) · Motor denemesi: [docs/ENGINE_EVAL.md](docs/ENGINE_EVAL.md) · **Yayın: [docs/RELEASE.md](docs/RELEASE.md)**
 
 ## Kurulum
 
@@ -23,7 +23,7 @@ Android için Android SDK + JDK 21, iOS için macOS + Xcode gerekir.
 ```bash
 flutter run -d chrome            # web
 flutter run -d <android-cihaz>   # Android
-flutter test                     # birim ve bileşen testleri (K01–K17 kapsamı için docs/ACCEPTANCE.md)
+flutter test                     # birim ve bileşen testleri (K01–K27 kapsamı için docs/ACCEPTANCE.md)
 flutter analyze
 dart run tool/release_check.dart    # yayın öncesi denetim ve kalan dış işler
 ```
@@ -46,14 +46,14 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 
 **Gradle sorun giderme.** Disk dolduğu için yarıda kalan bir derlemeden sonra `IllegalArgumentException: ...transformed\output\jdkImage` hatası alınırsa çalışan Gradle daemon'ını durdurun (`android/gradlew --stop`) ve yeniden derleyin.
 
-### Derleme durumu (2026-12-20, Windows 11, sürüm 1.0.0+1)
+### Derleme durumu (2026-12-20, Windows 11, sürüm 1.0.0+1; web ve Android debug 2026-12-30'da yinelendi)
 
 | Hedef | Sonuç |
 | --- | --- |
 | Web `flutter build web --release` | **Başarılı.** `tool/web_offline_check.dart`: sunucu kapatıldıktan sonra uygulama önbellekten açıldı, başka siteye istek 0. |
 | Android `flutter build apk --release` | **Başarılı** (AOT + R8). Öykünücüde (API 35) denendi; bkz. ACCEPTANCE. Anahtar yoksa debug anahtarıyla imzalanır. |
 | Android `flutter build appbundle --release` | **Başarılı.** İmza hattı geçici bir anahtarla denendi (`jarsigner -verify` geçti); gerçek yükleme anahtarı henüz yok. targetSdk 36, 16 KB sayfa hizası uygun. |
-| iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (2026-12-20, `ios-build.yml`). iPhone simülatöründe uçtan uca akış geçti (2026-12-23, `ios-simulator.yml`): ana ekran, örnek proje, sekmeler, PDF önizleme, gizlilik, isim/tarih deseni. Gerçek iPhone'da, fotoğraf seçiciyle ve mağaza ödemesiyle denenmedi; imza için Apple hesabı gerekir. |
+| iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (2026-12-20, `ios-build.yml`). iPhone simülatöründe uçtan uca akış geçti (2026-12-23, `ios-simulator.yml`): ana ekran, örnek proje, sekmeler, PDF önizleme, gizlilik, isim/tarih deseni. Gerçek iPhone'da, fotoğraf seçiciyle ve mağaza ödemesiyle denenmedi; imza için Apple hesabı gerekir. 2026-12-30'da eklenen ekranı açık tutma kodu (Swift) henüz derlenmedi. |
 
 ### Araçlar
 
@@ -87,13 +87,13 @@ Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 
 | Katman | Klasör | İçerik |
 | --- | --- | --- |
-| Alan modeli | `lib/domain/` | Grid, iplik, proje/revizyon, ilerleme, kumaş hesapları, envanter, iplik tahmini, erişim sınırları, yetki olayları, CSV |
+| Alan modeli | `lib/domain/` | Grid, iplik, proje/revizyon, ilerleme, işleme günlüğü, kumaş hesapları, envanter, iplik tahmini, erişim sınırları, yetki olayları, CSV |
 | Desen motoru | `lib/pattern_engine/` | sRGB→Lab, CIEDE2000, alan ortalamalı örnekleme, k-means++, iplik eşleme, palet modları, dağınık ilmek temizliği, piksel yazı tipi, metin deseni, görüntü girişi |
 | Katalog | `lib/catalog/` | Özgün demo kataloğu (gerçek iplik kodu değildir) |
 | Depolama | `lib/storage/` | sembast veritabanı, ilerleme olay günlüğü, kontrol noktaları, `.kanavella` yedek biçimi |
-| Bağdaştırıcılar | `lib/adapters/` | PDF, dosya seç/kaydet/paylaş, satın alma (mağaza/test/yok), motor çalıştırıcı (Isolate / web aşamalı) |
+| Bağdaştırıcılar | `lib/adapters/` | PDF, dosya seç/kaydet/paylaş, satın alma (mağaza/test/yok), ekranı açık tutma, motor çalıştırıcı (Isolate / web aşamalı) |
 | Uygulama | `lib/app/` | AppController, ProjectController (işaretleme, düzenleme, geri alma, revizyonlar), tema, yerelleştirme |
-| Görünüm | `lib/renderer/`, `lib/presentation/` | Desen çizici (atlas tabanlı sembol çizimi), ekranlar ve bileşenler |
+| Görünüm | `lib/renderer/`, `lib/presentation/` | Desen çizici (atlas tabanlı sembol çizimi, cetvel, görsel dışa aktarma), ekranlar ve bileşenler |
 
 ## Bağımlılıklar ve lisanslar
 
@@ -126,13 +126,13 @@ Tam lisans metinleri uygulamada Ayarlar → Açık kaynak lisansları ekranında
 | Kanavella Demo | demo-2 (2026-12-20) | Bu proje için üretilmiş özgün renkler (`lib/catalog/demo_catalog.dart`) | Özgün içerik, Kanavella ile dağıtılır | 367 | Her yerde "DEMO" olarak işaretlenir; satın alınabilir kod gibi listelenmez |
 | DMC / Anchor vb. | — | — | Dağıtım hakkı belirsiz | — | **Eklenmedi.** Lisanslı katalog gelene kadar yalnız demo katalog ve kullanıcının kendi CSV listesi kullanılır |
 
-Kullanıcılar kendi iplik listesini CSV ile içe aktarıp (`brand, code, name, hex, lengthM, strands, unitPrice, currency`) desenleri bu renklerle üretebilir (D47); bu veriler yalnız cihazda kalır.
+Kullanıcılar kendi iplik listesini CSV ile içe aktarıp (`brand, code, name, hex, lengthM, strands, unitPrice, currency`; isteğe bağlı `owned, stockM, separable`) desenleri bu renklerle üretebilir (D47) ve listeyi miktarlarıyla birlikte dışa aktarabilir (D77); bu veriler yalnız cihazda kalır.
 
 ## Engellenen / dış girdi bekleyen işler
 
 - **Gerçek iplik kataloğu:** Dağıtım hakkı olan bir DMC/Anchor tablosu sağlanmadı. Demo katalog yerinde; lisanslı veri `ThreadCatalog` olarak eklenip `AppController.catalog` üzerinden bağlanabilir.
 - **Mağaza ürünleri:** `kanavella_pro_lifetime` ürün kimliği Google Play Console ve App Store Connect'te tanımlanmadı. Sürüm derlemesi ürün bulamazsa "mağaza ürünü henüz tanımlı değil" durumunu gösterir ve satın alma yapmaz.
 - **İmzalama:** Android yükleme anahtarı (`android/key.properties`) ve iOS sertifikası yok. Hat hazır ve denendi; anahtarı yayınlayan kişi üretir (RELEASE.md §2).
-- **iOS derlemesi:** Windows'ta yapılamaz ve hiç denenmedi. Proje dosyaları (izin metinleri, gizlilik bildirimi, açılış ekranı) hazırdır; Mac'te ekip seçilip `flutter build ipa` çalıştırılmalıdır (RELEASE.md §3).
+- **iOS imzası ve gerçek cihaz:** İmzasız derleme ve simülatör akışı GitHub macOS sunucusunda geçti; imzalı sürüm için Apple geliştirici hesabı gerekir, gerçek iPhone'da denenmedi (RELEASE.md §3).
 - **Saha doğrulaması:** Ad/marka araması, gerçek telefon, TalkBack/VoiceOver, siyah beyaz baskı ve işlenmiş numune yapılmadı (RELEASE.md §1, §6).
 - **Web satın alma:** Web'de mağaza yok; Pro özellikleri önizlenebilir, satın alma yapılamaz (D11).

@@ -1259,7 +1259,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyboardHint.
   ///
   /// In en, this message translates to:
-  /// **'Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo'**
+  /// **'Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen'**
   String get keyboardHint;
 
   /// No description provided for @materialsTitle.
@@ -2443,6 +2443,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Parrot'**
   String get sampleProjectName;
+
+  /// No description provided for @modeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get modeArea;
+
+  /// No description provided for @nextCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Next cluster'**
+  String get nextCluster;
+
+  /// No description provided for @fullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get fullScreen;
+
+  /// No description provided for @exitFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get exitFullScreen;
+
+  /// No description provided for @workedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {today} · Last 7 days: {week}'**
+  String workedToday(Object today, Object week);
+
+  /// No description provided for @timerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get timerStart;
+
+  /// No description provided for @timerStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop · {time}'**
+  String timerStop(Object time);
+
+  /// No description provided for @timerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the timer and the remaining time is worked out from your own pace.'**
+  String get timerHint;
+
+  /// No description provided for @measuredPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your measured pace: {count} stitches per hour'**
+  String measuredPace(Object count);
+
+  /// No description provided for @keepScreenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the screen on while stitching'**
+  String get keepScreenOn;
+
+  /// No description provided for @keepScreenOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on the Stitch tab. After 15 minutes without a touch the screen behaves as usual.'**
+  String get keepScreenOnHint;
+
+  /// No description provided for @clearColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this color unstitched'**
+  String get clearColor;
+
+  /// No description provided for @clearColorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stitches are left out and the fabric shows there. You can undo this.'**
+  String clearColorHint(Object count);
+
+  /// No description provided for @photoAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo adjustments'**
+  String get photoAdjust;
+
+  /// No description provided for @adjustBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get adjustBrightness;
+
+  /// No description provided for @adjustContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get adjustContrast;
+
+  /// No description provided for @adjustSaturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get adjustSaturation;
+
+  /// No description provided for @adjustHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only affects the pattern colors; your photo stays unchanged.'**
+  String get adjustHint;
+
+  /// No description provided for @resetAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetAdjust;
+
+  /// No description provided for @imageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get imageTitle;
+
+  /// No description provided for @imageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows only the pattern; your photo and the project name are not in the image.'**
+  String get imageHint;
+
+  /// No description provided for @imageProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get imageProgress;
+
+  /// No description provided for @imageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved.'**
+  String get imageSaved;
+
+  /// No description provided for @backupSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'You have marked {count} stitches in “{name}” since the last backup.'**
+  String backupSuggest(Object count, Object name);
+
+  /// No description provided for @backupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up'**
+  String get backupNow;
+
+  /// No description provided for @backupLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get backupLater;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCsv;
+
+  /// No description provided for @listSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'List saved.'**
+  String get listSaved;
+
+  /// No description provided for @csvOwnedInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Which threads you have and how much is taken from the file.'**
+  String get csvOwnedInFile;
 }
 
 class _AppLocalizationsDelegate

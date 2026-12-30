@@ -13,8 +13,11 @@ EDITA
 • Deshaz cuando quieras; se conservan las versiones anteriores
 
 BORDA
-• Marca las puntadas una a una, arrastrando o por filas
-• Enfoca un solo color y mira cuántas puntadas faltan
+• Marca las puntadas una a una, arrastrando, por filas o por áreas
+• Filas y columnas numeradas y trabajo a pantalla completa
+• No busques las puntadas olvidadas: salta al siguiente grupo con un toque
+• Enfoca un solo color y mira cuántas puntadas faltan en cada uno
+• Si quieres, cronometra y mira el tiempo restante a tu ritmo
 • Cierra la app y sigue donde lo dejaste
 
 IMPRIME

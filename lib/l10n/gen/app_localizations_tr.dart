@@ -669,7 +669,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Tuşlar: oklar imleci taşır, + ve − yakınlaştırır, Boşluk işaretler, Ctrl+Z geri alır';
+      'Tuşlar: oklar imleci taşır, + ve − yakınlaştırır, Boşluk işaretler, Ctrl+Z geri alır, N sonraki öbek, F tam ekran';
 
   @override
   String get materialsTitle => 'Bu desenin iplikleri';
@@ -1366,4 +1366,105 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sampleProjectName => 'Papağan';
+
+  @override
+  String get modeArea => 'Alan';
+
+  @override
+  String get nextCluster => 'Sonraki öbek';
+
+  @override
+  String get fullScreen => 'Tam ekran';
+
+  @override
+  String get exitFullScreen => 'Tam ekrandan çık';
+
+  @override
+  String workedToday(Object today, Object week) {
+    return 'Bugün: $today · Son 7 gün: $week';
+  }
+
+  @override
+  String get timerStart => 'Süre tut';
+
+  @override
+  String timerStop(Object time) {
+    return 'Durdur · $time';
+  }
+
+  @override
+  String get timerHint => 'Süre tutarsan kalan süre kendi hızınla hesaplanır.';
+
+  @override
+  String measuredPace(Object count) {
+    return 'Ölçülen hızın: saatte $count ilmek';
+  }
+
+  @override
+  String get keepScreenOn => 'İşlerken ekranı açık tut';
+
+  @override
+  String get keepScreenOnHint =>
+      'Yalnız İşle sekmesinde; 15 dakika dokunulmazsa ekran normale döner.';
+
+  @override
+  String get clearColor => 'Bu rengi boş bırak';
+
+  @override
+  String clearColorHint(Object count) {
+    return '$count ilmek işlenmez, orada kumaş görünür. Geri alabilirsin.';
+  }
+
+  @override
+  String get photoAdjust => 'Fotoğraf ayarı';
+
+  @override
+  String get adjustBrightness => 'Parlaklık';
+
+  @override
+  String get adjustContrast => 'Karşıtlık';
+
+  @override
+  String get adjustSaturation => 'Doygunluk';
+
+  @override
+  String get adjustHint =>
+      'Yalnız desenin renklerini etkiler; fotoğrafın değişmez.';
+
+  @override
+  String get resetAdjust => 'Sıfırla';
+
+  @override
+  String get imageTitle => 'Görsel olarak paylaş';
+
+  @override
+  String get imageHint =>
+      'Yalnız deseni gösterir; fotoğrafın ve proje adın görselde yer almaz.';
+
+  @override
+  String get imageProgress => 'İlerleme';
+
+  @override
+  String get imageSaved => 'Görsel kaydedildi.';
+
+  @override
+  String backupSuggest(Object count, Object name) {
+    return '“$name” projesinde son yedekten bu yana $count ilmek işaretledin.';
+  }
+
+  @override
+  String get backupNow => 'Yedekle';
+
+  @override
+  String get backupLater => 'Sonra';
+
+  @override
+  String get exportCsv => 'CSV olarak dışa aktar';
+
+  @override
+  String get listSaved => 'Liste kaydedildi.';
+
+  @override
+  String get csvOwnedInFile =>
+      'Hangi ipliklerin elinde olduğu ve miktarları dosyadan alınır.';
 }

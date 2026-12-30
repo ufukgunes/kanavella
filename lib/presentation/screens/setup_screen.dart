@@ -93,8 +93,9 @@ class _SetupScreenState extends State<SetupScreen> {
   Timer? _debounce;
   bool _saving = false;
   FocusRegion? _focus;
+  late PhotoAdjust _adjust;
 
-  Object get _inputs => (_width, _height, _colors, _cleanup, _newLimit, _focus, AppScope.read(context).ownColors);
+  Object get _inputs => (_width, _height, _colors, _cleanup, _newLimit, _focus, _adjust, AppScope.read(context).ownColors);
   bool get _stale => _results == null || _resultsFor != _inputs;
 
   int get _maxWidth {
@@ -122,6 +123,7 @@ class _SetupScreenState extends State<SetupScreen> {
     _cleanup = i?.cleanup ?? CleanupLevel.balanced;
     _newLimit = i?.economicNewLimit ?? 5;
     _selected = i?.mode ?? PaletteMode.detailed;
+    _adjust = i?.adjust ?? PhotoAdjust.none;
     // Kadraj değiştiyse eski odak bölgesi yeni kadraja taşınmaz; kırpma ekranındaki seçim geçerlidir.
     _focus = widget.recropped ? widget.focus : (widget.focus ?? i?.focus);
     _name = TextEditingController(text: widget.suggestedName);
@@ -153,6 +155,7 @@ class _SetupScreenState extends State<SetupScreen> {
     backgroundRgb: widget.backgroundRgb,
     crop: widget.crop,
     focus: _focus,
+    adjust: _adjust,
     catalogVersion: AppScope.read(context).ownColors ? 'user-list' : kDemoCatalogInfo.version,
   );
 
@@ -184,6 +187,7 @@ class _SetupScreenState extends State<SetupScreen> {
         transparentMode: widget.transparentMode,
         backgroundRgb: widget.backgroundRgb,
         focus: _focus,
+        adjust: _adjust,
       ),
     );
     _job = job;
@@ -512,6 +516,7 @@ class _SetupScreenState extends State<SetupScreen> {
             }
           }),
         ),
+        _adjustTile(l),
         const SizedBox(height: 4),
         Text(l.cleanup, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 6),
@@ -536,6 +541,47 @@ class _SetupScreenState extends State<SetupScreen> {
           divisions: 15,
           onChanged: (v) => setState(() => _newLimit = v.round()),
           onChangeEnd: (_) => _schedule(),
+        ),
+      ],
+    );
+  }
+
+  /// Parlaklık, karşıtlık, doygunluk: soluk ya da karanlık fotoğrafta renkler ayrışsın diye.
+  Widget _adjustTile(AppLocalizations l) {
+    Widget slider(String label, int value, PhotoAdjust Function(int) set) => LabeledSlider(
+      label: label,
+      value: value.toDouble(),
+      min: -PhotoAdjust.limit.toDouble(),
+      max: PhotoAdjust.limit.toDouble(),
+      divisions: 2 * PhotoAdjust.limit,
+      display: value > 0 ? '+$value' : '$value',
+      onChanged: (v) => setState(() => _adjust = set(v.round())),
+      onChangeEnd: (_) => _schedule(),
+    );
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      initiallyExpanded: !_adjust.isNeutral,
+      title: Text(l.photoAdjust),
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(l.adjustHint, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        const SizedBox(height: 8),
+        slider(l.adjustBrightness, _adjust.brightness, (v) => _adjust.copyWith(brightness: v)),
+        slider(l.adjustContrast, _adjust.contrast, (v) => _adjust.copyWith(contrast: v)),
+        slider(l.adjustSaturation, _adjust.saturation, (v) => _adjust.copyWith(saturation: v)),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: _adjust.isNeutral
+                ? null
+                : () {
+                    setState(() => _adjust = PhotoAdjust.none);
+                    _schedule();
+                  },
+            child: Text(l.resetAdjust),
+          ),
         ),
       ],
     );
@@ -623,8 +669,9 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
         );
       }
-      if (sel != null && sel.ok && app.stitchesPerHour != null) {
-        final h = sel.stats.stitches / app.stitchesPerHour!;
+      final pace = app.effectivePace();
+      if (sel != null && sel.ok && pace != null) {
+        final h = sel.stats.stitches / pace;
         children.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.timeEstimate(fmtNum(context, h, decimals: 1)))));
       }
       children.add(

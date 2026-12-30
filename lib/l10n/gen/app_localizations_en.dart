@@ -666,7 +666,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo';
+      'Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen';
 
   @override
   String get materialsTitle => 'Threads for this pattern';
@@ -1373,4 +1373,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sampleProjectName => 'Parrot';
+
+  @override
+  String get modeArea => 'Area';
+
+  @override
+  String get nextCluster => 'Next cluster';
+
+  @override
+  String get fullScreen => 'Full screen';
+
+  @override
+  String get exitFullScreen => 'Exit full screen';
+
+  @override
+  String workedToday(Object today, Object week) {
+    return 'Today: $today · Last 7 days: $week';
+  }
+
+  @override
+  String get timerStart => 'Start timer';
+
+  @override
+  String timerStop(Object time) {
+    return 'Stop · $time';
+  }
+
+  @override
+  String get timerHint =>
+      'Use the timer and the remaining time is worked out from your own pace.';
+
+  @override
+  String measuredPace(Object count) {
+    return 'Your measured pace: $count stitches per hour';
+  }
+
+  @override
+  String get keepScreenOn => 'Keep the screen on while stitching';
+
+  @override
+  String get keepScreenOnHint =>
+      'Only on the Stitch tab. After 15 minutes without a touch the screen behaves as usual.';
+
+  @override
+  String get clearColor => 'Leave this color unstitched';
+
+  @override
+  String clearColorHint(Object count) {
+    return '$count stitches are left out and the fabric shows there. You can undo this.';
+  }
+
+  @override
+  String get photoAdjust => 'Photo adjustments';
+
+  @override
+  String get adjustBrightness => 'Brightness';
+
+  @override
+  String get adjustContrast => 'Contrast';
+
+  @override
+  String get adjustSaturation => 'Saturation';
+
+  @override
+  String get adjustHint =>
+      'Only affects the pattern colors; your photo stays unchanged.';
+
+  @override
+  String get resetAdjust => 'Reset';
+
+  @override
+  String get imageTitle => 'Share as image';
+
+  @override
+  String get imageHint =>
+      'Shows only the pattern; your photo and the project name are not in the image.';
+
+  @override
+  String get imageProgress => 'Progress';
+
+  @override
+  String get imageSaved => 'Image saved.';
+
+  @override
+  String backupSuggest(Object count, Object name) {
+    return 'You have marked $count stitches in “$name” since the last backup.';
+  }
+
+  @override
+  String get backupNow => 'Back up';
+
+  @override
+  String get backupLater => 'Later';
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get listSaved => 'List saved.';
+
+  @override
+  String get csvOwnedInFile =>
+      'Which threads you have and how much is taken from the file.';
 }

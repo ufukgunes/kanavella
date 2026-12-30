@@ -670,7 +670,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Tasten: Pfeile bewegen, + und − zoomen, Leertaste markiert, Strg+Z macht rückgängig';
+      'Tasten: Pfeile bewegen, + und − zoomen, Leertaste markiert, Strg+Z macht rückgängig, N nächste Gruppe, F Vollbild';
 
   @override
   String get materialsTitle => 'Garne für dieses Muster';
@@ -1379,4 +1379,106 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sampleProjectName => 'Papagei';
+
+  @override
+  String get modeArea => 'Bereich';
+
+  @override
+  String get nextCluster => 'Nächste Gruppe';
+
+  @override
+  String get fullScreen => 'Vollbild';
+
+  @override
+  String get exitFullScreen => 'Vollbild beenden';
+
+  @override
+  String workedToday(Object today, Object week) {
+    return 'Heute: $today · Letzte 7 Tage: $week';
+  }
+
+  @override
+  String get timerStart => 'Zeit messen';
+
+  @override
+  String timerStop(Object time) {
+    return 'Stopp · $time';
+  }
+
+  @override
+  String get timerHint =>
+      'Miss die Zeit, dann wird die Restzeit aus deinem eigenen Tempo berechnet.';
+
+  @override
+  String measuredPace(Object count) {
+    return 'Dein gemessenes Tempo: $count Stiche pro Stunde';
+  }
+
+  @override
+  String get keepScreenOn => 'Bildschirm beim Sticken anlassen';
+
+  @override
+  String get keepScreenOnHint =>
+      'Nur im Tab „Sticken“. Nach 15 Minuten ohne Berührung gilt wieder die normale Einstellung.';
+
+  @override
+  String get clearColor => 'Diese Farbe nicht sticken';
+
+  @override
+  String clearColorHint(Object count) {
+    return '$count Stiche entfallen, dort ist der Stoff zu sehen. Du kannst das rückgängig machen.';
+  }
+
+  @override
+  String get photoAdjust => 'Foto anpassen';
+
+  @override
+  String get adjustBrightness => 'Helligkeit';
+
+  @override
+  String get adjustContrast => 'Kontrast';
+
+  @override
+  String get adjustSaturation => 'Sättigung';
+
+  @override
+  String get adjustHint =>
+      'Wirkt nur auf die Musterfarben; dein Foto bleibt unverändert.';
+
+  @override
+  String get resetAdjust => 'Zurücksetzen';
+
+  @override
+  String get imageTitle => 'Als Bild teilen';
+
+  @override
+  String get imageHint =>
+      'Zeigt nur das Muster; dein Foto und der Projektname sind nicht im Bild.';
+
+  @override
+  String get imageProgress => 'Fortschritt';
+
+  @override
+  String get imageSaved => 'Bild gespeichert.';
+
+  @override
+  String backupSuggest(Object count, Object name) {
+    return 'In „$name“ hast du seit der letzten Sicherung $count Stiche markiert.';
+  }
+
+  @override
+  String get backupNow => 'Sichern';
+
+  @override
+  String get backupLater => 'Später';
+
+  @override
+  String get exportCsv => 'CSV exportieren';
+
+  @override
+  String get listSaved => 'Liste gespeichert.';
+
+  @override
+  String get csvOwnedInFile =>
+      'Welche Garne du hast und wie viel davon, wird aus der Datei übernommen.';
 }

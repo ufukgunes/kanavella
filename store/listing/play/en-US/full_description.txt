@@ -13,8 +13,11 @@ EDIT
 • Undo at any time; older versions are kept
 
 STITCH
-• Mark stitches one by one, by dragging or by the row
-• Focus on one color and see how many stitches remain
+• Mark stitches one by one, by dragging, by the row or by area
+• Numbered rows and columns and a full-screen workspace
+• No more hunting for missed stitches: jump to the next cluster with one tap
+• Focus on one color and see how many stitches remain in each
+• Use the timer if you like and see the time left at your own pace
 • Close the app and continue where you left off
 
 PRINT

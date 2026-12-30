@@ -180,7 +180,7 @@ class MaterialsTab extends StatelessWidget {
           s.currency ?? '',
         ],
     ];
-    final bytes = Uint8List.fromList(utf8.encode('\uFEFF${shoppingCsv(rows)}\n'));
+    final bytes = Uint8List.fromList(utf8.encode('\uFEFF${toCsv(rows)}\n'));
     await app.files.share(bytes, '${safeFileName(controller.project.name)}-shopping.csv', 'text/csv');
   }
 }

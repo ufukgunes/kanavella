@@ -13,8 +13,11 @@ EDITAR
 • Desfaça quando quiser; as versões anteriores são mantidas
 
 BORDAR
-• Marque os pontos um a um, arrastando ou por fila
-• Foque uma só cor e veja quantos pontos faltam
+• Marque os pontos um a um, arrastando, por fila ou por área
+• Filas e colunas numeradas e trabalho em ecrã inteiro
+• Não procure os pontos esquecidos: salte para o grupo seguinte com um toque
+• Foque uma só cor e veja quantos pontos faltam em cada uma
+• Se quiser, cronometre e veja o tempo restante ao seu ritmo
 • Feche a app e continue onde parou
 
 IMPRIMIR

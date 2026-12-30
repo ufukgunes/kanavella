@@ -8,6 +8,7 @@ import '../../domain/project.dart';
 import '../../storage/open_database.dart';
 import '../widgets/common.dart';
 import '../widgets/logo.dart';
+import '../widgets/project_thumb.dart';
 import 'crop_screen.dart';
 import 'inventory_screen.dart';
 import 'project_screen.dart';
@@ -24,8 +25,12 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _busy = false;
   bool _showArchive = false;
 
-  Future<void> _open(Project p) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProjectScreen(projectId: p.id)));
+  Future<void> _open(Project p, {ProjectTab tab = ProjectTab.preview}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProjectScreen(projectId: p.id, initialTab: tab),
+      ),
+    );
     if (mounted) await AppScope.read(context).refreshProjects();
   }
 
@@ -96,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final l = context.l;
     final app = AppScope.of(context);
     final last = app.lastProject;
+    final due = app.backupSuggestion();
     final wide = isWide(context);
     final actions = _ActionsPanel(
       busy: _busy,
@@ -163,7 +169,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 4),
               ],
               if (kIsBrowserStorage || kIsWeb) ...[NoticeBox(text: l.webStorageWarning, icon: Icons.warning_amber_outlined), const SizedBox(height: 12)],
-              if (last != null) ...[_ContinueCard(project: last, onOpen: () => _open(last)), const SizedBox(height: 16)],
+              if (due != null) ...[
+                _BackupNotice(
+                  project: due,
+                  onBackup: () => _open(due, tab: ProjectTab.share),
+                  onLater: app.snoozeBackupSuggestion,
+                ),
+                const SizedBox(height: 12),
+              ],
+              // İşlemeye başlanmış proje doğrudan İşle sekmesinde, kaldığı yerde açılır.
+              if (last != null) ...[
+                _ContinueCard(
+                  project: last,
+                  onOpen: () => _open(last, tab: last.doneStitches > 0 ? ProjectTab.stitch : ProjectTab.preview),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (wide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,6 +255,34 @@ class _ActionsPanel extends StatelessWidget {
   }
 }
 
+/// Bir haftadır yedeklenmemiş ve en az 300 yeni ilmek birikmiş proje (şartname §8). Engellemez, ertelenebilir.
+class _BackupNotice extends StatelessWidget {
+  const _BackupNotice({required this.project, required this.onBackup, required this.onLater});
+  final Project project;
+  final VoidCallback onBackup;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NoticeBox(text: l.backupSuggest(fmtNum(context, project.doneStitches - (project.doneAtBackup ?? 0)), project.name), icon: Icons.backup_outlined),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          children: [
+            TextButton(onPressed: onLater, child: Text(l.backupLater)),
+            FilledButton.tonal(onPressed: onBackup, child: Text(l.backupNow)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _ContinueCard extends StatelessWidget {
   const _ContinueCard({required this.project, required this.onOpen});
   final Project project;
@@ -252,7 +301,7 @@ class _ContinueCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              _ProgressRing(fraction: f, size: 64),
+              ProjectThumb(project: project, size: 72),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -262,6 +311,9 @@ class _ContinueCard extends StatelessWidget {
                     Text(project.name, style: Theme.of(context).textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
                     const SizedBox(height: 4),
                     Text(f == null ? l.noStitchesToDo : progressLabel(context, f)),
+                    const SizedBox(height: 4),
+                    _ProgressBar(fraction: f),
+                    const SizedBox(height: 4),
                     Text(
                       project.lastBackupAt == null ? l.neverBackedUp : l.lastBackup(fmtDate(context, project.lastBackupAt!)),
                       style: Theme.of(context).textTheme.bodySmall,
@@ -278,36 +330,21 @@ class _ContinueCard extends StatelessWidget {
   }
 }
 
-class _ProgressRing extends StatelessWidget {
-  const _ProgressRing({required this.fraction, this.size = 40});
+/// Yüzde yanındaki metinde okunur; çubuk ekran okuyucuda tekrar edilmez.
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.fraction});
   final double? fraction;
-  final double size;
+
   @override
   Widget build(BuildContext context) {
-    final done = fraction != null && fraction! >= 1;
-    // Kart metni yüzdeyi zaten okuyor; halka ekran okuyucuda tekrar edilmez.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return ExcludeSemantics(
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            CircularProgressIndicator(
-              value: fraction ?? 0,
-              strokeWidth: size / 9,
-              color: KColors.sageDark,
-              backgroundColor: KColors.sage.withValues(alpha: 0.35),
-            ),
-            if (done)
-              Icon(Icons.check, color: KColors.sageDark, size: size * 0.45)
-            else
-              Text(
-                fraction == null ? '–' : context.l.percentValue((fraction! * 100).floor()),
-                style: TextStyle(fontSize: size * 0.22, fontWeight: FontWeight.w700),
-              ),
-          ],
-        ),
+      child: LinearProgressIndicator(
+        value: fraction ?? 0,
+        minHeight: 6,
+        borderRadius: BorderRadius.circular(3),
+        color: dark ? KColors.sage : KColors.sageDark,
+        backgroundColor: KColors.sage.withValues(alpha: 0.3),
       ),
     );
   }
@@ -363,9 +400,16 @@ class _ProjectTile extends StatelessWidget {
     return Card(
       child: ListTile(
         onTap: onTap,
-        leading: _ProgressRing(fraction: f),
+        leading: ProjectThumb(project: project, size: 52),
         title: Text(project.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text([f == null ? l.noStitchesToDo : progressLabel(context, f), l.colorsLabel(project.colorCount), ...badges].join(' · ')),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text([f == null ? l.noStitchesToDo : progressLabel(context, f), l.colorsLabel(project.colorCount), ...badges].join(' · ')),
+            const SizedBox(height: 4),
+            _ProgressBar(fraction: f),
+          ],
+        ),
         trailing: const Icon(Icons.chevron_right),
       ),
     );

@@ -13,8 +13,11 @@ BEARBEITEN
 • Jederzeit rückgängig machen; ältere Versionen bleiben erhalten
 
 STICKEN
-• Stiche einzeln, durch Ziehen oder reihenweise markieren
-• Eine Farbe hervorheben und sehen, wie viele Stiche übrig sind
+• Stiche einzeln, durch Ziehen, reihenweise oder als Bereich markieren
+• Nummerierte Reihen und Spalten, Arbeitsfläche im Vollbild
+• Vergessene Stiche nicht mehr suchen: mit einem Tippen zur nächsten Gruppe
+• Eine Farbe hervorheben und sehen, wie viele Stiche je Farbe übrig sind
+• Wenn du magst, Zeit messen und die Restzeit bei deinem Tempo sehen
 • App schließen und später genau dort weitermachen
 
 DRUCKEN

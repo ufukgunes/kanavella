@@ -223,7 +223,7 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "fitView": "Fit",
-  "keyboardHint": "Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo",
+  "keyboardHint": "Keys: arrows move, + and − zoom, Space marks, Ctrl+Z undo, N next cluster, F full screen",
   "materialsTitle": "Threads for this pattern",
   "needLabel": "Need {m} m",
   "statusEnough": "Enough",
@@ -474,5 +474,46 @@
   "policyContactStore": "For questions, use the developer contact shown on the app's store page. If this policy changes, the new version appears here with a new date.",
   "policyContactMail": "Questions: {contact}. If this policy changes, the new version appears here with a new date.",
   "noneOwnedHint": "None of the threads in your list is marked as owned. Mark the ones you have.",
-  "sampleProjectName": "Parrot"
+  "sampleProjectName": "Parrot",
+  "modeArea": "Area",
+  "nextCluster": "Next cluster",
+  "fullScreen": "Full screen",
+  "exitFullScreen": "Exit full screen",
+  "workedToday": "Today: {today} · Last 7 days: {week}",
+  "@workedToday": {
+    "placeholders": {
+      "today": {},
+      "week": {}
+    }
+  },
+  "timerStart": "Start timer",
+  "timerStop": "Stop · {time}",
+  "timerHint": "Use the timer and the remaining time is worked out from your own pace.",
+  "measuredPace": "Your measured pace: {count} stitches per hour",
+  "keepScreenOn": "Keep the screen on while stitching",
+  "keepScreenOnHint": "Only on the Stitch tab. After 15 minutes without a touch the screen behaves as usual.",
+  "clearColor": "Leave this color unstitched",
+  "clearColorHint": "{count} stitches are left out and the fabric shows there. You can undo this.",
+  "photoAdjust": "Photo adjustments",
+  "adjustBrightness": "Brightness",
+  "adjustContrast": "Contrast",
+  "adjustSaturation": "Saturation",
+  "adjustHint": "Only affects the pattern colors; your photo stays unchanged.",
+  "resetAdjust": "Reset",
+  "imageTitle": "Share as image",
+  "imageHint": "Shows only the pattern; your photo and the project name are not in the image.",
+  "imageProgress": "Progress",
+  "imageSaved": "Image saved.",
+  "backupSuggest": "You have marked {count} stitches in “{name}” since the last backup.",
+  "@backupSuggest": {
+    "placeholders": {
+      "count": {},
+      "name": {}
+    }
+  },
+  "backupNow": "Back up",
+  "backupLater": "Later",
+  "exportCsv": "Export CSV",
+  "listSaved": "List saved.",
+  "csvOwnedInFile": "Which threads you have and how much is taken from the file."
 }

@@ -8,10 +8,12 @@ import '../domain/ids.dart';
 import '../domain/progress.dart';
 import '../domain/project.dart';
 import '../domain/thread.dart';
+import '../domain/work_log.dart';
 import '../pattern_engine/cleanup.dart';
 import '../pattern_engine/color_science.dart';
 import '../pattern_engine/engine.dart';
 import '../pattern_engine/stats.dart';
+import '../pattern_engine/thumb.dart';
 import 'app_controller.dart';
 
 enum EditTool { paint, erase, pick, protect, unprotect }
@@ -150,6 +152,17 @@ class ProjectController extends ChangeNotifier {
   ProgressSummary get progress => summarizeProgress(rev.grid, rev.progress);
   ProgressSummary progressFor(int color) => summarizeProgress(rev.grid, rev.progress, colorIndex: color);
   List<int> get counts => rev.grid.countsPerColor(rev.palette.length);
+
+  /// Renk başına işlenmemiş ilmek.
+  List<int> get remainingPerColor {
+    final out = List<int>.filled(rev.palette.length, 0);
+    for (var i = 0; i < rev.grid.length; i++) {
+      final v = rev.grid.cells[i];
+      if (v != kEmptyCell && !rev.progress[i]) out[v]++;
+    }
+    return out;
+  }
+
   int get changedFromBase {
     if (!rev.grid.sameShape(rev.baseGrid)) return 0;
     var n = 0;
@@ -290,12 +303,16 @@ class ProjectController extends ChangeNotifier {
   }
 
   /// Satırı tek hareketle işaretler; satır zaten tamamsa işaretleri kaldırır.
-  Future<void> markRow(int y) async {
-    final row = rowIndices(rev.grid, y, focusColor: view.focusColor);
-    if (row.isEmpty) return;
-    final value = row.any((i) => !rev.progress[i]);
+  Future<void> markRow(int y) => _markAll(rowIndices(rev.grid, y, focusColor: view.focusColor));
+
+  /// İki köşe arasındaki alanı satırla aynı kuralla işaretler: tek hareket, tek geri alma.
+  Future<void> markRect(int a, int b) => _markAll(rectIndices(rev.grid, a, b, focusColor: view.focusColor), cursor: b);
+
+  Future<void> _markAll(List<int> cells, {int? cursor}) async {
+    if (cells.isEmpty) return;
+    final value = cells.any((i) => !rev.progress[i]);
     final changed = [
-      for (final i in row)
+      for (final i in cells)
         if (rev.progress[i] != value) i,
     ];
     for (final i in changed) {
@@ -304,9 +321,33 @@ class ProjectController extends ChangeNotifier {
     await _recordMarks(changed, value);
     _undo.add(_MarkAction(changed, value));
     _redo.clear();
-    _setLastPosition(changed.last);
+    _setLastPosition(cursor ?? changed.last);
     _changed(marks: true);
     _afterMarks();
+  }
+
+  /// İmleci taşır (sonraki öbeğe geçiş); işaret değişmez.
+  void moveCursor(int index) {
+    _setLastPosition(index);
+    _changed();
+  }
+
+  /// [from] hücresinden sonraki işlenmemiş öbek (renk odağına uyarak).
+  RemainingCluster? nextCluster(int? from) => nextRemaining(rev.grid, rev.progress, from: from, focusColor: view.focusColor);
+
+  // ------------------------------------------------------------ süre tutma
+
+  WorkLog get workLog => project.workLog;
+
+  void startTimer([DateTime? now]) => _setLog(project.workLog.start(now ?? DateTime.now()));
+
+  void stopTimer([DateTime? now]) => _setLog(project.workLog.stop(now ?? DateTime.now()));
+
+  void _setLog(WorkLog next) {
+    if (identical(next, project.workLog)) return;
+    project.workLog = next;
+    _saveProjectSummary();
+    _changed();
   }
 
   Future<void> toggleCell(int index) async {
@@ -317,6 +358,7 @@ class ProjectController extends ChangeNotifier {
 
   Future<void> _recordMarks(List<int> idx, bool value) async {
     if (idx.isEmpty) return;
+    project.workLog = project.workLog.mark(value ? idx.length : -idx.length, DateTime.now());
     final e = ProgressEvent(id: newId(), revisionId: rev.id, value: value, indices: idx, at: DateTime.now().toUtc());
     await _write(() async => _lastSeq = await app.repo.appendProgress(project.id, e));
     if (!_checkpointed) {
@@ -657,6 +699,21 @@ class ProjectController extends ChangeNotifier {
     });
   }
 
+  /// [idx] renginin bütün ilmeklerini boşaltır ve rengi paletten çıkarır (ör. zemin işlenmeyecekse).
+  Future<void> clearColor(int idx) async {
+    if (idx < 0 || idx >= rev.palette.length || rev.palette.length < 2) return;
+    await _snapshotEdit(() async {
+      final g = rev.grid;
+      for (var i = 0; i < g.length; i++) {
+        if (g.cells[i] != idx) continue;
+        g.cells[i] = kEmptyCell;
+        rev.edited[i] = true;
+        rev.progress[i] = false;
+      }
+      _removePaletteEntry(idx);
+    });
+  }
+
   void _removePaletteEntry(int idx) {
     final g = rev.grid;
     for (var i = 0; i < g.length; i++) {
@@ -831,8 +888,24 @@ class ProjectController extends ChangeNotifier {
     _summaryTimer = Timer(const Duration(seconds: 2), _saveProjectSummary);
   }
 
+  int? _thumbKey;
+
+  /// Küçük resim yalnız desen veya palet değişince yeniden üretilir. Karşılaştırma içerikledir:
+  /// toplu düzenleme ve geri alma, sürüm numarası artmadan önce kaydedilir.
+  void _refreshThumb() {
+    var key = rev.grid.width;
+    for (final v in rev.grid.cells) {
+      key = (key * 31 + v) & 0x1FFFFFFF;
+    }
+    key = Object.hash(key, Object.hashAll([for (final p in rev.palette) p.thread.rgb]));
+    if (project.thumb != null && _thumbKey == key) return;
+    _thumbKey = key;
+    project.thumb = patternThumb(rev.grid, [for (final p in rev.palette) p.thread.rgb]);
+  }
+
   Project _summarized() {
     final p = progress;
+    _refreshThumb();
     project.totalStitches = p.total;
     project.doneStitches = p.done;
     project.colorCount = rev.palette.length;
@@ -858,6 +931,7 @@ class ProjectController extends ChangeNotifier {
 
   Future<void> markBackedUp() async {
     project.lastBackupAt = DateTime.now().toUtc();
+    project.doneAtBackup = progress.done;
     await app.repo.saveProject(project);
     await app.refreshProjects();
   }

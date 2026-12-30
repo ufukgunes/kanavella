@@ -12,6 +12,7 @@ import '../../domain/access.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 import '../widgets/common.dart';
+import '../widgets/image_share.dart';
 import '../widgets/paywall.dart';
 
 PdfStrings pdfStringsFor(AppLocalizations l, String unit) => PdfStrings(
@@ -255,6 +256,8 @@ class _ShareTabState extends State<ShareTab> {
               TextButton(onPressed: _cancelPdf, child: Text(l.cancel)),
             ],
           ),
+        const Divider(height: 40),
+        ImageShareSection(controller: c),
         const Divider(height: 40),
         Text(l.backupTitle, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),

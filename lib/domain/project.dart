@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../pattern_engine/adjust.dart';
 import '../pattern_engine/cleanup.dart';
 import '../pattern_engine/image_input.dart';
 import '../pattern_engine/palette_builder.dart';
@@ -10,6 +11,7 @@ import 'focus_region.dart';
 import 'grid.dart';
 import 'ids.dart';
 import 'thread.dart';
+import 'work_log.dart';
 
 enum ProjectKind { photo, text, sample }
 
@@ -34,6 +36,7 @@ class GenerationSettings {
     this.engineVersion = 1,
     this.crop,
     this.focus,
+    this.adjust = PhotoAdjust.none,
   });
 
   final int cols;
@@ -55,6 +58,9 @@ class GenerationSettings {
   /// Temizlemeden korunan odak bölgesi (kadraja göre); yeniden üretimde aynı yere düşer.
   final FocusRegion? focus;
 
+  /// Fotoğraf ayarı (parlaklık, karşıtlık, doygunluk); yeniden üretimde aynen uygulanır.
+  final PhotoAdjust adjust;
+
   FabricCalc fabric() => FabricCalc(columns: cols, rows: rows, count: count, marginCm: marginCm);
 
   GenerationSettings copyWith({
@@ -74,6 +80,7 @@ class GenerationSettings {
     int? engineVersion,
     CropSpec? crop,
     FocusRegion? focus,
+    PhotoAdjust? adjust,
   }) => GenerationSettings(
     cols: cols ?? this.cols,
     rows: rows ?? this.rows,
@@ -91,6 +98,7 @@ class GenerationSettings {
     engineVersion: engineVersion ?? this.engineVersion,
     crop: crop ?? this.crop,
     focus: focus ?? this.focus,
+    adjust: adjust ?? this.adjust,
   );
 
   Map<String, Object?> toJson() => {
@@ -110,6 +118,7 @@ class GenerationSettings {
     'engineVersion': engineVersion,
     if (crop != null) 'crop': crop!.toJson(),
     if (focus != null) 'focus': focus!.toJson(),
+    if (!adjust.isNeutral) 'adjust': adjust.toJson(),
   };
 
   static GenerationSettings fromJson(Map<String, Object?> j) => GenerationSettings(
@@ -129,6 +138,7 @@ class GenerationSettings {
     engineVersion: (j['engineVersion'] as num?)?.toInt() ?? 1,
     crop: j['crop'] == null ? null : CropSpec.fromJson((j['crop'] as Map).cast<String, Object?>()),
     focus: FocusRegion.fromJson(j['focus']),
+    adjust: PhotoAdjust.fromJson(j['adjust']),
   );
 }
 
@@ -349,6 +359,9 @@ class Project {
     this.totalStitches = 0,
     this.doneStitches = 0,
     this.colorCount = 0,
+    this.workLog = const WorkLog(),
+    this.doneAtBackup,
+    this.thumb,
   });
 
   final String id;
@@ -369,6 +382,26 @@ class Project {
   int totalStitches;
   int doneStitches;
   int colorCount;
+
+  /// Desenin küçük resmi (base64 PNG); yedeğe girmez, içe aktarırken yeniden üretilir.
+  String? thumb;
+
+  /// Günlük ilmek sayıları ve süre tutma; projeyle ve yedekle taşınır.
+  WorkLog workLog;
+
+  /// Son yedek alındığında işlenmiş ilmek sayısı.
+  int? doneAtBackup;
+
+  /// Bu kadar yeni ilmek birikince ve son yedek bir haftadan eskiyse yedek önerilir (şartname §8).
+  static const int kBackupAfterStitches = 300;
+  static const Duration kBackupAfter = Duration(days: 7);
+
+  bool needsBackup(DateTime now) {
+    if (isSample || status != ProjectStatus.active) return false;
+    if (doneStitches - (doneAtBackup ?? 0) < kBackupAfterStitches) return false;
+    final last = lastBackupAt;
+    return last == null || now.difference(last) > kBackupAfter;
+  }
 
   /// Ücretsiz aktif proje hakkını tüketir mi?
   bool get countsAsActive => !isSample && status == ProjectStatus.active;
@@ -392,6 +425,9 @@ class Project {
     'totalStitches': totalStitches,
     'doneStitches': doneStitches,
     'colorCount': colorCount,
+    if (!workLog.isEmpty) 'workLog': workLog.toJson(),
+    if (doneAtBackup != null) 'doneAtBackup': doneAtBackup,
+    if (thumb != null) 'thumb': thumb,
   };
 
   static Project fromJson(Map<String, Object?> j) => Project(
@@ -411,6 +447,9 @@ class Project {
     totalStitches: (j['totalStitches'] as num?)?.toInt() ?? 0,
     doneStitches: (j['doneStitches'] as num?)?.toInt() ?? 0,
     colorCount: (j['colorCount'] as num?)?.toInt() ?? 0,
+    workLog: WorkLog.fromJson(j['workLog']),
+    doneAtBackup: (j['doneAtBackup'] as num?)?.toInt(),
+    thumb: j['thumb'] is String ? j['thumb'] as String : null,
   );
 }
 

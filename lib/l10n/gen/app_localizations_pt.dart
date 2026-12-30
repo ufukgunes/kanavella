@@ -673,7 +673,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get keyboardHint =>
-      'Teclas: setas movem, + e − aproximam, Espaço marca, Ctrl+Z desfaz';
+      'Teclas: setas movem, + e − aproximam, Espaço marca, Ctrl+Z desfaz, N grupo seguinte, F ecrã inteiro';
 
   @override
   String get materialsTitle => 'Linhas deste desenho';
@@ -1383,4 +1383,105 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sampleProjectName => 'Papagaio';
+
+  @override
+  String get modeArea => 'Área';
+
+  @override
+  String get nextCluster => 'Grupo seguinte';
+
+  @override
+  String get fullScreen => 'Ecrã inteiro';
+
+  @override
+  String get exitFullScreen => 'Sair do ecrã inteiro';
+
+  @override
+  String workedToday(Object today, Object week) {
+    return 'Hoje: $today · Últimos 7 dias: $week';
+  }
+
+  @override
+  String get timerStart => 'Cronometrar';
+
+  @override
+  String timerStop(Object time) {
+    return 'Parar · $time';
+  }
+
+  @override
+  String get timerHint =>
+      'Se cronometrar, o tempo restante é calculado com o seu próprio ritmo.';
+
+  @override
+  String measuredPace(Object count) {
+    return 'O seu ritmo medido: $count pontos por hora';
+  }
+
+  @override
+  String get keepScreenOn => 'Manter o ecrã ligado ao bordar';
+
+  @override
+  String get keepScreenOnHint =>
+      'Só no separador Bordar. Após 15 minutos sem toque, o ecrã volta ao normal.';
+
+  @override
+  String get clearColor => 'Deixar esta cor por bordar';
+
+  @override
+  String clearColorHint(Object count) {
+    return '$count pontos não são bordados e aí vê-se o tecido. Pode desfazer.';
+  }
+
+  @override
+  String get photoAdjust => 'Ajustes da foto';
+
+  @override
+  String get adjustBrightness => 'Brilho';
+
+  @override
+  String get adjustContrast => 'Contraste';
+
+  @override
+  String get adjustSaturation => 'Saturação';
+
+  @override
+  String get adjustHint => 'Só afeta as cores do desenho; a sua foto não muda.';
+
+  @override
+  String get resetAdjust => 'Repor';
+
+  @override
+  String get imageTitle => 'Partilhar como imagem';
+
+  @override
+  String get imageHint =>
+      'Mostra só o desenho; a sua foto e o nome do projeto não aparecem na imagem.';
+
+  @override
+  String get imageProgress => 'Progresso';
+
+  @override
+  String get imageSaved => 'Imagem guardada.';
+
+  @override
+  String backupSuggest(Object count, Object name) {
+    return 'Marcou $count pontos em «$name» desde a última cópia.';
+  }
+
+  @override
+  String get backupNow => 'Fazer cópia';
+
+  @override
+  String get backupLater => 'Mais tarde';
+
+  @override
+  String get exportCsv => 'Exportar CSV';
+
+  @override
+  String get listSaved => 'Lista guardada.';
+
+  @override
+  String get csvOwnedInFile =>
+      'As linhas que tem e as quantidades são lidas do ficheiro.';
 }

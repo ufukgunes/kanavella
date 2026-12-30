@@ -12,5 +12,18 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    // İşlerken ekran kararmasın (izin istemez, yalnız uygulama öndeyken etkilidir).
+    let screen = FlutterMethodChannel(
+      name: "kanavella/screen",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    screen.setMethodCallHandler { call, result in
+      guard call.method == "keepOn" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      UIApplication.shared.isIdleTimerDisabled = (call.arguments as? Bool) ?? false
+      result(nil)
+    }
   }
 }

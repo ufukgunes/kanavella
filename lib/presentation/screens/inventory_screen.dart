@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,7 +90,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             Expanded(child: Text('${e.brand} ${e.code} ${e.name}')),
                           ],
                         ),
-                      if (preview.entries.isNotEmpty)
+                      if (preview.ownedInFile)
+                        Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.csvOwnedInFile))
+                      else if (preview.entries.isNotEmpty)
                         StatefulBuilder(
                           builder: (_, set) => SwitchListTile(
                             contentPadding: EdgeInsets.zero,
@@ -129,6 +133,18 @@ class _InventoryScreenState extends State<InventoryScreen> {
           action: SnackBarAction(label: l.undoImport, onPressed: app.undoCsvImport),
         ),
       );
+  }
+
+  Future<void> _exportCsv() async {
+    final app = AppScope.read(context);
+    final l = context.l;
+    try {
+      final bytes = Uint8List.fromList(utf8.encode('\uFEFF${app.exportInventoryCsv()}\n'));
+      final saved = await app.files.save(bytes, 'kanavella-${safeFileName(l.inventoryTitle)}.csv', 'text/csv');
+      if (saved && mounted) showSnack(context, l.listSaved);
+    } catch (e) {
+      if (mounted) showSnack(context, l.errorGeneric('$e'));
+    }
   }
 
   String _csvError(AppLocalizations l, CsvRowIssue i) => switch (i.error) {
@@ -236,6 +252,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           actions: [
             if (app.canUndoImport) IconButton(tooltip: l.undoImport, onPressed: app.undoCsvImport, icon: const Icon(Icons.undo)),
             IconButton(tooltip: l.importCsv, onPressed: _importCsv, icon: const Icon(Icons.upload_file)),
+            IconButton(tooltip: l.exportCsv, onPressed: app.inventory.isEmpty ? null : _exportCsv, icon: const Icon(Icons.download_outlined)),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(onPressed: _addFromCatalog, icon: const Icon(Icons.add), label: Text(l.addFromCatalog)),
@@ -383,7 +400,17 @@ class _CalibrationCardState extends State<_CalibrationCard> {
         TextField(
           controller: _pace,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(labelText: l.stitchesPerHour, hintText: l.calNotSet, border: const OutlineInputBorder()),
+          decoration: InputDecoration(
+            labelText: l.stitchesPerHour,
+            hintText: l.calNotSet,
+            // Boş bırakılırsa tahminlerde ölçülen hız kullanılır.
+            helperText: switch (app.measuredPace()) {
+              final pace? => l.measuredPace(fmtNum(context, pace.round())),
+              null => null,
+            },
+            helperMaxLines: 3,
+            border: const OutlineInputBorder(),
+          ),
           onChanged: (v) {
             final x = double.tryParse(v);
             app.setStitchesPerHour(x == null || x <= 0 ? null : x);

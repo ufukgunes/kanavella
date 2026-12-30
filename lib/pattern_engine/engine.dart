@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../domain/focus_region.dart';
 import '../domain/grid.dart';
 import '../domain/thread.dart';
+import 'adjust.dart';
 import 'cleanup.dart';
 import 'color_science.dart';
 import 'palette_builder.dart';
@@ -11,6 +12,7 @@ import 'sampler.dart';
 import 'stats.dart';
 import 'thread_match.dart';
 
+export 'adjust.dart' show PhotoAdjust;
 export 'cleanup.dart' show CleanupLevel;
 export 'palette_builder.dart' show PaletteMode, PaletteError;
 export 'sampler.dart' show RgbaImage, TransparentMode;
@@ -44,6 +46,7 @@ class PatternRequest {
     this.backgroundRgb = 0xFFFFFF,
     this.seed = 20261217,
     this.focus,
+    this.adjust = PhotoAdjust.none,
   });
 
   final RgbaImage image;
@@ -62,6 +65,9 @@ class PatternRequest {
 
   /// Temizlemenin değiştirmeyeceği odak bölgesi (kadraja göre 0–1).
   final FocusRegion? focus;
+
+  /// Parlaklık, karşıtlık ve doygunluk; hücre örneklerine renk seçiminden önce uygulanır.
+  final PhotoAdjust adjust;
 }
 
 class PatternResult {
@@ -136,6 +142,7 @@ Map<PaletteMode, PatternResult> generatePatterns(PatternRequest req, {ProgressFn
   onProgress?.call(EngineStage.sampling, 0);
   final sampled = sampleCells(req.image, req.cols, req.rows, checkCancel: check);
   final resolved = resolveTransparency(sampled, req.transparentMode, req.backgroundRgb);
+  req.adjust.applyTo(resolved.rgb8);
   onProgress?.call(EngineStage.quantizing, 0.3);
   final labCache = LabCache();
   final points = buildHistogram(resolved.rgb8, resolved.empty, labCache, checkCancel: check);
@@ -191,6 +198,7 @@ Future<Map<PaletteMode, PatternResult>> generatePatternsStaged(
   await yieldFn();
   final sampled = sampleCells(req.image, req.cols, req.rows, checkCancel: check);
   final resolved = resolveTransparency(sampled, req.transparentMode, req.backgroundRgb);
+  req.adjust.applyTo(resolved.rgb8);
   onProgress?.call(EngineStage.quantizing, 0.3);
   await yieldFn();
   check();

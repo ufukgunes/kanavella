@@ -13,8 +13,11 @@ DÜZENLE
 • İstediğin an geri al; eski sürümler saklanır
 
 İŞLE
-• İlmekleri tek tek, sürükleyerek veya satır satır işaretle
-• Tek renge odaklan, kaç ilmek kaldığını gör
+• İlmekleri tek tek, sürükleyerek, satır satır veya alan seçerek işaretle
+• Numaralı satır ve sütunlar, tam ekran çalışma alanı
+• Dağınık kalan ilmekleri aratma: sonraki öbeğe tek dokunuşla geç
+• Tek renge odaklan, her renkte kaç ilmek kaldığını gör
+• İstersen süre tut, kalan süreyi kendi hızınla öğren
 • Uygulamayı kapat, sonra kaldığın yerden devam et
 
 YAZDIR

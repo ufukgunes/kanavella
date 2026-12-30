@@ -1,6 +1,6 @@
-# Kabul testleri raporu (K01–K17)
+# Kabul testleri raporu (K01–K27)
 
-Tarih: 2026-12-29 (ilk rapor 2026-12-20) · Flutter 3.50.1 · Windows 11 geliştirme makinesi; Android öykünücüsü (Pixel 7 profili, API 35) ve başsız Chrome.
+Tarih: 2026-12-30 (ilk rapor 2026-12-20) · Flutter 3.50.1 · Windows 11 geliştirme makinesi; Android öykünücüsü (Pixel 7 profili, API 35) ve başsız Chrome.
 Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçti**, **Kısmen** (otomatik kısım geçti, bir bölümü elle/cihazda doğrulanmadı), **Çalıştırılamadı**.
 
 | No | Kriter (özet) | Durum | Kanıt | Not |
@@ -22,6 +22,16 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | K15 | Ödeme iptali, geri yükleme, çift bildirim | Kısmen | `storage_app_test.dart` K15 | Test sağlayıcısıyla başarı, iptal, bekleme, tekrar, iade; test yetkisi canlı derlemede reddedilir. Uygulama dinlemeden önce gelen bekleyen işlem ve mağaza istisnası `audit2_regression_test.dart` içinde sahte mağaza platformuyla test edildi (D42). Gerçek mağaza ürünü tanımlı olmadığından canlı akış çalıştırılamadı; sürüm derlemesi "ürün kurulmadı" gösterir. |
 | K16 | Beş dil, Türkçe karakter, küçük ekran, büyük yazı | Kısmen | `l10n_theme_test.dart`, `widget_smoke_test.dart`, `screens_small_test.dart` (ana ekran, gizlilik ve beş proje sekmesi dahil), `acceptance_extra_test.dart` K16 | Beş dilde anahtar ve yer tutucu eşleşmesi, tema kontrastı ≥ 4,5, piksel yazı tipinde TR/DE/ES/PT harfleri, PDF yazı tipinde tüm semboller. 320 × 568 ekranda 2× yazıyla ana ekran, proje ekranının beş sekmesi, kurulum, envanter, metin ve ayarlar ekranları taşmadan açılır (bu testler üç taşma hatası buldu, düzeltildi). Kırpma ekranı 320 × 568/2× yazı/Almanca ile test edildi ("İleri" düğmesi ekranda kalır, D27). Öykünücüde çok yer tutuculu metinlerde parametre sırası hatası bulundu ("40 × 60" yerine "60 × 40"); ARB meta verisiyle düzeltildi ve tüm çok yer tutuculu anahtarlar için regresyon testi eklendi. TalkBack öykünücüde açıldı, dokunarak keşifte öğeleri odaklıyor; tam sesli tur yapılmadı. Erişilebilirlik ağacı denetimiyle renk kutularına iplik etiketi, iplik menülerine ipucu eklendi, yinelenen logo ve ilerleme halkası etiketleri kaldırıldı, telefonda klavye ipucu gizlendi; desen görünümüne imleç eylemleri ve hücre okuması eklendi (D41, `audit2_regression_test.dart`; gerçek TalkBack ile denenmedi); anlam etiketleri widget testlerinde ve uiautomator dökümünde kontrol edildi. |
 | K17 | 500 × 500, 120 renk, iptal, yeniden üret | Kısmen | `performance_test.dart`, `integration_test/k17_device_test.dart`, `acceptance_extra_test.dart` K17 | Masaüstü VM: üç mod 3,1 sn. Android öykünücüsü (profil, ayrı Isolate): 5,9 sn, bellek tepe 219 MB (RSS), iptalden sonra yeni 200 × 200 iş 0,9 sn; iptal edilen eski iş yeni işi ezmez. 500 × 500 desende yakınlaştırma build p50 2,3 ms. Gerçek telefonda ve gerçek GPU ile ölçülmedi (öykünücü raster süresi yazılımsal GPU nedeniyle temsil edici değil). Ayrıntı: [PERFORMANCE.md](PERFORMANCE.md). |
+| K18 | Alan sürükle, renk odağı açık/kapalı, tek geri alma | Geçti | `comfort_test.dart`, `comfort_widget_test.dart` K18 | Yalnız alandaki uygun hücreler işaretlenir, boş hücre işaretlenmez. İkinci parmak seçimi iptal eder; desen dışına taşan sürükleme kenarda kalır. |
+| K19 | Üç öbek varken "sonraki öbek" | Geçti | `comfort_test.dart` K19 | Sırayla gezer, başa döner, kalan yoksa düğme kapalı. 500 × 500 desende de denendi. |
+| K20 | Süre tutma, hız, açık unutulan sayaç | Geçti | `comfort_test.dart` K20 | 100 ilmek / 30 dakika → 200 ilmek/saat; son işaretten 60 dakika sonrası sayılmaz. Bozuk günlük alanı projeyi açılmaz hale getirmez. |
+| K21 | Rengi boş bırak, geri al, yedekle, geri yükle | Geçti | `comfort_test.dart` K21 | İşaretli desende yeni revizyon açılır; boşalan hücre tamamlanmış sayılmaz. |
+| K22 | Fotoğraf ayarı 0/0/0 ve farklı değerler | Geçti | `comfort_test.dart` K22 | 0/0/0 çıktısı ayarsız çıktıyla birebir aynı; K03 bozulmadı. Isolate ve web yolu aynı sonucu verir. |
+| K23 | Görsel: işlenmiş, kasnak, ilerleme | Geçti | `comfort_widget_test.dart` K23 | PNG açılıp piksel piksel denetlendi: oran, kenar payı, kesilmeyen halka. Çizim işlevi fotoğrafı ve proje adını hiç almaz. Telefonda paylaşım sayfasıyla denenmedi. |
+| K24 | Cetvel, yakın ve uzak | Geçti | `comfort_widget_test.dart` K24 | Cetvelden başlayan dokunuş işaretlemez, kaydırır; sığdırma cetvelin altında hücre bırakmaz. |
+| K25 | İplik listesi CSV olarak çıkar ve geri gelir | Geçti | `comfort_test.dart` K25 | Kod, renk, "elimde var", miktar, çile ve fiyat aynen döner; eski dosyalar aynen okunur. |
+| K26 | 300 yedeksiz ilmek, "sonra", yedek | Geçti | `comfort_test.dart`, `comfort_widget_test.dart` K26 | 320 × 568, 2× yazı ve Almanca ile de denendi. |
+| K27 | İşle ekranında ekran açık kalır, 15 dakikada bırakır | Kısmen | `comfort_widget_test.dart` K27 | Ne zaman istenip bırakıldığı sahte kanalla test edildi. Android, iOS ve tarayıcı tarafındaki gerçek ekran davranışı cihazda denenmedi. |
 
 ## Uçtan uca akış
 
@@ -64,6 +74,14 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 
 Bilerek açık bırakılanlar: oran değişince yalnız kırpma sunulur, boşluk ekleme yok (§4); "Bu genişliği aşma" yalnız genişliği sınırlar; üretim sırasındaki temizliğin değiştirdiği ilmekler kurulum ekranında sayı olarak gösterilir, üst katman olarak değil; yedek dışa/içe aktarmada ilerleme çubuğu yok; sürüm derlemesinde iade algılanmaz (D65).
 
+**İşleme rahatlığı paketi (şartname v0.2, 2026-12-30).** E1–E14 eklendi (D68–D77). Testler `comfort_test.dart` ve `comfort_widget_test.dart` içinde. Bu turda bulunan ve düzeltilenler:
+
+- Kasnak görünümünde sığdırma halkayı kesiyordu; ekran boyutu değişince desen yeniden sığmıyordu (D70).
+- Toplu düzenleme veya geri almadan sonra küçük resim eski deseni gösteriyordu; karşılaştırma artık içerikle yapılır.
+- Tam ekran araç çubuğu 320 piksel genişlikte 24 piksel taşıyordu.
+- İşle ekranındaki kip seçicide yazılar farklı boyda kalabiliyordu (uzun olan tek başına küçülüyordu).
+- Krem ve beyaz ilmekler işlenmiş görünümde gri tarama gibi duruyordu; alt ipin gölgesi azaltıldı.
+
 **Cihazda denenenler (2026-12-20, Android öykünücüsü API 35, sürüm APK):** uyarlamalı simge ve açılış ekranı, sistem dosya seçicisinden CSV içe aktarma, geri alma ve bildirimin kendiliğinden kapanması, 15 renklik kendi listesinden desen üretimi, gizlilik ekranı, fotoğraf seçici → kırpma → üç seçenek, örnek proje, PDF önizleme (renk değeri sütunu dahil).
 
 ## Platform farkları
@@ -78,17 +96,18 @@ Bilerek açık bırakılanlar: oran değişince yalnız kırpma sunulur, boşluk
 | Ağsız açılış | Paket içinde, ağ gerekmez | İlk açılış ağ ister; sonra `kanavella_sw.js` önbelleğinden açılır |
 | Yazı tipi yedeği | Sistem yazı tipleri | Yalnız paketteki Noto Sans; emoji/CJK gibi paket dışı karakterler için yedek yazı tipi indirilmez (kutucuk görünebilir) |
 | Kenar hareketi | Android geri hareketi payı desen sığdırmasında boş bırakılır | Yok |
+| Ekranı açık tutma | Android pencere bayrağı, iOS `isIdleTimerDisabled` | Screen Wake Lock; desteklemeyen tarayıcıda etkisiz |
 
 ## Derleme durumu
 
 | Hedef | Durum |
 | --- | --- |
-| Web (`flutter build web --release`) | Başarılı; wasm ön kontrolü de geçti; başsız Chrome çevrimdışı kontrolü geçti (üçüncü taraf istek 0) |
-| Android (`flutter build apk --debug`) | Başarılı; API 35 öykünücüsünde K09, K14 ve temel akış denendi |
+| Web (`flutter build web --release`) | Başarılı (son: 2026-12-30); wasm ön kontrolü de geçti; başsız Chrome çevrimdışı kontrolü geçti (üçüncü taraf istek 0) |
+| Android (`flutter build apk --debug`) | Başarılı (son: 2026-12-30); API 35 öykünücüsünde K09, K14 ve temel akış 2026-12-20'de denendi, v0.2 paketi cihazda denenmedi |
 | Android sürüm APK (`flutter build apk --release`) | Başarılı (AOT + R8, 68 MB, üç işlemci mimarisi; mağaza telefona yalnız birini indirir); anahtar yoksa debug anahtarıyla imzalı. Öykünücüde tam akış denendi |
 | Android mağaza sürümü (AAB) | Başarılı; imza hattı geçici anahtarla denendi ve doğrulandı. Gerçek yükleme anahtarı yok |
 | Temiz ortam (GitHub Actions, 2026-12-23) | Linux: biçim, analiz, tüm testler, yayın denetimi ve web derlemesi her gönderimde geçiyor; sürüm APK'sı ve AAB derlendi (`android-apk.yml`). macOS: imzasız iOS derlemesi, iPhone ve iPad simülatöründe duman testi geçti |
-| iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (2026-12-20). iPhone simülatöründe gerçek eklentilerle uçtan uca akış geçti (2026-12-23, `integration_test/app_smoke_test.dart`): örnek proje üretimi, sekmeler, PDF önizleme (`Printing.raster`), gizlilik ekranı, isim/tarih deseni, veritabanı. Fotoğraf seçici, paylaşım sayfası ve mağaza ödemesi sistem arayüzü olduğu için denenmedi; gerçek iPhone ve Apple hesabı gerekir |
+| iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (2026-12-20). iPhone simülatöründe gerçek eklentilerle uçtan uca akış geçti (2026-12-23, `integration_test/app_smoke_test.dart`): örnek proje üretimi, sekmeler, PDF önizleme (`Printing.raster`), gizlilik ekranı, isim/tarih deseni, veritabanı. Fotoğraf seçici, paylaşım sayfası ve mağaza ödemesi sistem arayüzü olduğu için denenmedi; gerçek iPhone ve Apple hesabı gerekir. 2026-12-30'da eklenen ekranı açık tutma kodu (Swift) Mac olmadan derlenemedi; ilk iOS iş akışında denetlenecek. |
 
 ## Şartname §12 tamamlanma listesi
 
@@ -96,7 +115,7 @@ Bilerek açık bırakılanlar: oran değişince yalnız kırpma sunulur, boşluk
 | --- | --- |
 | Çalışan kaynak, örnek proje, özgün demo kataloğu, kaynak/izin tablosu | Tamam (`samples/`, README) |
 | README, kurulum ve derleme komutları, bağımlılıklar ve lisanslar | Tamam |
-| K01–K17 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
+| K01–K27 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
 | Android, iOS, web gerçek derleme durumu | Tamam; iOS imzasız derlendi ve simülatörde denendi; gerçek iPhone'da denenmedi |
 | Üretim kataloğunda doğrulanmamış gerçek renk kodu veya demo satın alma yok | Tamam: yalnız "DEMO" etiketli özgün renkler; sürüm derlemesinde test satın alması kabul edilmez |
 | Harici yedek, uygulama kapanması, çevrimdışı kullanım, ücretsiz tam akış | Tamam (öykünücüde) |
