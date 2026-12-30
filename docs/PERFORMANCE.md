@@ -36,6 +36,17 @@ Raster süresi yazılımsal GPU'dan kaynaklanır ve gerçek cihaz yerine geçmez
 
 `test/acceptance_extra_test.dart` → "K17 iptal ve yeniden üretme": 400 × 400 iş başlatılır, hemen ardından 120 × 120 iş başlatılır ve ilki iptal edilir. İptal edilen iş hata ile biter, arayüz yalnız en son nesli (`latestGeneration`) kabul eder; eski sonuç yeni işi ezmez. Mobil/masaüstünde iş ayrı Isolate'te çalışır ve iptalde öldürülür; web'de aşamalar arasında kontrolü bırakan kooperatif iptal kullanılır (D22).
 
+## İlerleme videosu (2026-12-30)
+
+`tool/web_video_check.dart`, Chrome, Windows 11 geliştirme makinesi, 48 × 36 desen, 6 saniye (180 kare):
+
+| Boyut | Hazırlama | Dosya |
+| --- | --- | --- |
+| 720 × 720 | 1,0 sn | 288 KB |
+| 1080 × 1920 | 2,0 sn | 510 KB |
+
+Gerçek telefonda ölçülmedi; `integration_test/film_device_test.dart` süreleri ve boyutları `build/integration_response_data.json` dosyasına yazar.
+
 ## Bellek
 
 500 × 500 için kalıcı veri: grid ve temel grid 2 × 500 KB (Uint16), ilerleme/koruma/düzenleme maskeleri 3 × 31 KB (bit), hücre kaynak örneği 750 KB (RGB8). Çalışma görüntüsü en çok 2048 px kenar (≈ 16 MB RGBA, yalnız üretim sırasında). Çizimde renk görüntüsü 500 × 500 RGBA (1 MB) ve sembol atlası tek doku olarak tutulur; ilmekler `drawRawAtlas` ile tek çağrıda çizilir.

@@ -12,6 +12,7 @@ class AccessLimits {
     required this.protectMask,
     required this.largePrintPdf,
     required this.shoppingCsv,
+    required this.fullVideo,
   });
 
   /// null = sabit kota yok.
@@ -25,6 +26,9 @@ class AccessLimits {
   final bool largePrintPdf;
   final bool shoppingCsv;
 
+  /// İlerleme videosu her uzunlukta ve yüksek çözünürlükte dosyaya çevrilir; ücretsizde kısa örnek.
+  final bool fullVideo;
+
   static const free = AccessLimits(
     maxActiveProjects: 1,
     maxAxis: 60,
@@ -35,6 +39,7 @@ class AccessLimits {
     protectMask: false,
     largePrintPdf: false,
     shoppingCsv: false,
+    fullVideo: false,
   );
 
   static const pro = AccessLimits(
@@ -47,13 +52,14 @@ class AccessLimits {
     protectMask: true,
     largePrintPdf: true,
     shoppingCsv: true,
+    fullVideo: true,
   );
 
   static AccessLimits forPro(bool isPro) => isPro ? pro : free;
 }
 
 /// Pro gerektiren nedenler.
-enum ProReason { size, colors, activeProjects, inventory, alternativePalette, advancedCleanup, protectMask, pdfExtras, shoppingCsv }
+enum ProReason { size, colors, activeProjects, inventory, alternativePalette, advancedCleanup, protectMask, pdfExtras, shoppingCsv, video }
 
 /// Bir desen ayarının ücretsiz sınırlara uyup uymadığını kontrol eder.
 List<ProReason> proReasonsFor({

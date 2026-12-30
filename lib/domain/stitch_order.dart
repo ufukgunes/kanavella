@@ -66,6 +66,16 @@ class StitchOrder {
     }
   }
 
+  /// İşlenmiş hücrelerden en az birinin sırası biliniyor mu?
+  bool knows(BitMask done) {
+    final rank = _rank;
+    if (rank == null) return false;
+    for (var i = 0; i < length; i++) {
+      if (rank[i] != 0 && done[i]) return true;
+    }
+    return false;
+  }
+
   /// İşlenmiş ([done]) hücreler, işlenme sırasıyla. Sırası bilinmeyenler (eski kayıt) burada yoktur.
   List<StitchDay> timeline(BitMask done) => _collect(done);
 

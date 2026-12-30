@@ -1325,7 +1325,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get policySharingBody =>
-      'Görseller, PDF\'ler ve yedek dosyaları yalnız sen kaydettiğinde veya paylaştığında uygulamadan çıkar ve yalnız gönderdiğin yere gider. PDF\'de fotoğraf, konum veya not yoktur. Android\'de uygulama verileri Google bulut yedeğine alınmaz. iPhone ve iPad\'de Apple ayarlarına göre kendi cihaz yedeğinin parçası olabilir.';
+      'Görseller, videolar, PDF\'ler ve yedek dosyaları yalnız sen kaydettiğinde veya paylaştığında uygulamadan çıkar ve yalnız gönderdiğin yere gider. PDF\'de fotoğraf, konum veya not yoktur. İlerleme videosunda yalnız desen ve, kapatmadıysan, tarih ile yüzde görünür. Android\'de uygulama verileri Google bulut yedeğine alınmaz. iPhone ve iPad\'de Apple ayarlarına göre kendi cihaz yedeğinin parçası olabilir.';
 
   @override
   String get policyPurchaseTitle => 'Satın almalar';
@@ -1683,4 +1683,85 @@ class AppLocalizationsTr extends AppLocalizations {
   String sizeRange(Object min, Object max, Object unit) {
     return '$min–$max $unit arasında bir değer yaz.';
   }
+
+  @override
+  String get filmTitle => 'İlerleme videosu';
+
+  @override
+  String get filmHint =>
+      'İlmekler işlediğin sırayla belirir. Videoda yalnız desen görünür; fotoğrafın ve proje adın yer almaz.';
+
+  @override
+  String get filmEmpty =>
+      'İlmekleri işaretledikçe sıraları kaydedilir ve video burada oluşur.';
+
+  @override
+  String get filmWatch => 'Videoyu izle';
+
+  @override
+  String get filmPlay => 'Oynat';
+
+  @override
+  String get filmPause => 'Duraklat';
+
+  @override
+  String get filmReplay => 'Baştan oynat';
+
+  @override
+  String get filmPosition => 'Videodaki yer';
+
+  @override
+  String get filmSquare => 'Kare';
+
+  @override
+  String get filmTall => 'Dikey';
+
+  @override
+  String filmSeconds(Object count) {
+    return '$count sn';
+  }
+
+  @override
+  String filmSample(Object count) {
+    return 'Örnek · $count sn';
+  }
+
+  @override
+  String get filmCaption => 'Tarihi ve yüzdeyi göster';
+
+  @override
+  String filmPercent(Object percent) {
+    return '%$percent';
+  }
+
+  @override
+  String filmEarlier(Object count) {
+    return 'Sırası bilinmeyen ilmekler videonun başında hazır görünür: $count.';
+  }
+
+  @override
+  String filmFreeNote(Object count) {
+    return 'Her uzunluğu burada izleyebilirsin. Ücretsiz sürüm $count saniyelik örneği kaydeder; daha uzun ve yüksek çözünürlüklü video Pro gerektirir.';
+  }
+
+  @override
+  String get filmPreparing => 'Video hazırlanıyor… Uygulamayı açık tut.';
+
+  @override
+  String get filmSaved => 'Video kaydedildi.';
+
+  @override
+  String get filmFailed =>
+      'Video hazırlanamadı. Uygulamayı açık tutup yeniden dene.';
+
+  @override
+  String get filmUnsupported =>
+      'Bu tarayıcı video dosyası hazırlayamıyor. Videoyu burada izleyebilirsin.';
+
+  @override
+  String get paywallReasonVideo =>
+      'Uzun ve yüksek çözünürlüklü ilerleme videosu Pro gerektirir.';
+
+  @override
+  String get benefitVideo => '60 saniyeye kadar ilerleme videosu';
 }

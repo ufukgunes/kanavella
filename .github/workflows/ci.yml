@@ -34,3 +34,5 @@ jobs:
       - run: flutter test
       - run: dart run tool/release_check.dart
       - run: flutter build web --release
+      # İlerleme videosu: tarayıcının kodlayıcısı ve uygulamanın MP4 paketi, Chrome'da kare kare denetlenir.
+      - run: dart run tool/web_video_check.dart

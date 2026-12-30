@@ -23,7 +23,7 @@ Android için Android SDK + JDK 21, iOS için macOS + Xcode gerekir.
 ```bash
 flutter run -d chrome            # web
 flutter run -d <android-cihaz>   # Android
-flutter test                     # birim ve bileşen testleri (K01–K33 kapsamı için docs/ACCEPTANCE.md)
+flutter test                     # birim ve bileşen testleri (K01–K34 kapsamı için docs/ACCEPTANCE.md)
 flutter analyze
 dart run tool/release_check.dart    # yayın öncesi denetim ve kalan dış işler
 ```
@@ -33,8 +33,12 @@ dart run tool/release_check.dart    # yayın öncesi denetim ve kalan dış işl
 ```bash
 flutter build web --release                 # çıktı: build/web
 dart run tool/web_offline_check.dart        # web: çevrimdışı açılış + üçüncü taraf isteği denetimi (Chrome gerekir)
+dart run tool/web_video_check.dart          # web: ilerleme videosunu Chrome'da üretir, oynatır, kare kare denetler
 flutter drive --profile --driver=test_driver/integration_test.dart \
   --target=integration_test/k17_device_test.dart -d <cihaz>   # K17: cihazda süre, bellek, kare süreleri
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/film_device_test.dart -d <cihaz>  # K34: videoyu telefonun kodlayıcısıyla üretir (build/film/)
+dart run tool/web_video_check.dart --dir=build/film           # telefonda üretilen videoyu Chrome'da denetler
 flutter build apk --debug                   # çıktı: build/app/outputs/flutter-apk/app-debug.apk
 flutter build appbundle --release           # mağaza sürümü; anahtar için docs/RELEASE.md
 flutter build ipa                           # yalnız macOS + Xcode + Apple geliştirici hesabı
@@ -60,6 +64,8 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 | Komut | İş |
 | --- | --- |
 | `dart run tool/release_check.dart` | Sürüm, kimlik, gizlilik, çeviri, mağaza metni ve görsel denetimi |
+| `dart run tool/web_offline_check.dart` | Web derlemesinin çevrimdışı açılışı ve dışarıya istek denetimi |
+| `dart run tool/web_video_check.dart` | İlerleme videosu: tarayıcının ürettiği ya da telefondan gelen (`--dir=`) dosyanın görüntü denetimi |
 | `flutter test tool/store_screenshots.dart` | Beş dilde mağaza ekran görüntüleri ve öne çıkan görsel (`store/screenshots/`) |
 | `dart run tool/make_privacy.dart` | `web/privacy.html` (uygulamadaki gizlilik metninden) |
 | `dart run tool/engine_eval.dart` | 31 örnekli motor denemesi |
@@ -70,9 +76,10 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 
 | İş akışı | Ne zaman | İş |
 | --- | --- | --- |
-| Denetim (`ci.yml`) | Her gönderim ve çekme isteği | Biçim, analiz, testler, yayın denetimi, web derlemesi (Linux) |
+| Denetim (`ci.yml`) | Her gönderim ve çekme isteği | Biçim, analiz, testler, yayın denetimi, web derlemesi, web videosu denetimi (Linux) |
 | iOS derleme denetimi (`ios-build.yml`) | Elle | İmzasız iOS sürüm derlemesi |
-| iOS simülatör denemesi (`ios-simulator.yml`) | Elle | iPhone simülatöründe uçtan uca akış ve ekran görüntüleri |
+| iOS simülatör denemesi (`ios-simulator.yml`) | Elle | iPhone simülatöründe uçtan uca akış, ekran görüntüleri ve ilerleme videosu (iOS'un kodlayıcısı) |
+| Android öykünücü denemesi (`android-emulator.yml`) | Elle; Android kodunu değiştiren çekme isteklerinde kendiliğinden | Öykünücüde ilerleme videosu (Android'in kodlayıcısı) ve uçtan uca akış |
 | iOS TestFlight (`ios-testflight.yml`) | Elle | İmzalı derleme ve TestFlight'a yükleme; Apple hesabı ister, henüz denenmedi |
 | Web yayını (`web-pages.yml`) | Elle | Web sürümü ve gizlilik sayfası GitHub Pages'e; henüz çalıştırılmadı |
 | Android APK (`android-apk.yml`) | Elle | Sürüm APK'sı ve AAB; APK telefona elle kurulmak üzere ek olarak indirilir (debug anahtarıyla imzalı, mağaza ödemesi çalışmaz) |
@@ -87,13 +94,13 @@ Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 
 | Katman | Klasör | İçerik |
 | --- | --- | --- |
-| Alan modeli | `lib/domain/` | Grid, iplik, proje/revizyon, ilerleme, işleme günlüğü, kumaş hesapları, envanter, iplik tahmini, erişim sınırları, yetki olayları, CSV |
+| Alan modeli | `lib/domain/` | Grid, iplik, proje/revizyon, ilerleme, işleme günlüğü ve sırası, ilerleme videosunun akışı, kumaş hesapları, envanter, iplik tahmini, erişim sınırları, yetki olayları, CSV |
 | Desen motoru | `lib/pattern_engine/` | sRGB→Lab, CIEDE2000, alan ortalamalı örnekleme, k-means++, iplik eşleme, palet modları, dağınık ilmek temizliği, piksel yazı tipi, metin deseni, görüntü girişi |
 | Katalog | `lib/catalog/` | Özgün demo kataloğu (gerçek iplik kodu değildir) |
 | Depolama | `lib/storage/` | sembast veritabanı, ilerleme olay günlüğü, kontrol noktaları, `.kanavella` yedek biçimi (tek proje ve toplu) |
-| Bağdaştırıcılar | `lib/adapters/` | PDF, dosya seç/kaydet/paylaş, satın alma (mağaza/test/yok), ekranı açık tutma, motor çalıştırıcı (Isolate / web aşamalı) |
+| Bağdaştırıcılar | `lib/adapters/` | PDF, dosya seç/kaydet/paylaş, satın alma (mağaza/test/yok), ekranı açık tutma, video kodlayıcı, motor çalıştırıcı (Isolate / web aşamalı) |
 | Uygulama | `lib/app/` | AppController, ProjectController (işaretleme, düzenleme, geri alma, revizyonlar), tema, yerelleştirme |
-| Görünüm | `lib/renderer/`, `lib/presentation/` | Desen çizici (atlas tabanlı sembol çizimi, cetvel, görsel dışa aktarma), ekranlar ve bileşenler |
+| Görünüm | `lib/renderer/`, `lib/presentation/` | Desen çizici (atlas tabanlı sembol çizimi, cetvel, görsel dışa aktarma), video kareleri, ekranlar ve bileşenler |
 
 ## Bağımlılıklar ve lisanslar
 
@@ -112,6 +119,7 @@ Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 | path_provider | — | BSD-3-Clause | Uygulama veri klasörü |
 | in_app_purchase | — | BSD-3-Clause | Mağaza satın alması |
 | intl | — | BSD-3-Clause | Sayı/tarih biçimleri |
+| web | 1.1.2 | BSD-3-Clause | Yalnız web: ekranı açık tutma ve video kodlayıcı arayüzleri |
 | Noto Sans (Regular, Bold) | — | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | Arayüz ve PDF yazı tipi; web motoru indirme yapmasın diye `Roboto` adıyla da tanıtılır (D25) |
 | flutter_test, integration_test (yalnız geliştirme) | 3.50.1 | BSD-3-Clause | Testler ve cihazda K17 ölçümü; uygulama paketine girmez |
 | Piksel yazı tipi | — | Özgün (Kanavella) | İsim/tarih desenleri |

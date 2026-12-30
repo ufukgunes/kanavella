@@ -18,6 +18,7 @@ String proReasonText(AppLocalizations l, ProReason r) => switch (r) {
   ProReason.alternativePalette => l.paywallReasonPalette,
   ProReason.advancedCleanup || ProReason.protectMask => l.paywallReasonCleanup,
   ProReason.pdfExtras || ProReason.shoppingCsv => l.paywallReasonPdf,
+  ProReason.video => l.paywallReasonVideo,
 };
 
 /// Ödeme teklifi. Kullanıcı kendi sonucunu gördükten ve Pro eylemi seçtikten sonra açılır.
@@ -106,7 +107,7 @@ class _PaywallSheetState extends State<_PaywallSheet> {
                 ),
               ),
             const Divider(height: 24),
-            for (final b in [l.benefitSize, l.benefitColors, l.benefitUnlimited, l.benefitPalettes, l.benefitCleanup, l.benefitPdf])
+            for (final b in [l.benefitSize, l.benefitColors, l.benefitUnlimited, l.benefitPalettes, l.benefitCleanup, l.benefitPdf, l.benefitVideo])
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(

@@ -14,6 +14,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../widgets/common.dart';
 import '../widgets/image_share.dart';
 import '../widgets/paywall.dart';
+import 'film_screen.dart';
 
 PdfStrings pdfStringsFor(AppLocalizations l, String unit) => PdfStrings(
   patternSize: l.patternSizeLabel,
@@ -258,6 +259,15 @@ class _ShareTabState extends State<ShareTab> {
           ),
         const Divider(height: 40),
         ImageShareSection(controller: c),
+        const Divider(height: 40),
+        Text(l.filmTitle, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 4),
+        if (c.rev.order.knows(c.rev.progress)) ...[
+          Text(l.filmHint, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(onPressed: () => FilmScreen.open(context, c), icon: const Icon(Icons.play_circle_outline), label: Text(l.filmWatch)),
+        ] else
+          Text(l.filmEmpty, style: Theme.of(context).textTheme.bodySmall),
         const Divider(height: 40),
         Text(l.backupTitle, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),

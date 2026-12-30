@@ -1338,7 +1338,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get policySharingBody =>
-      'Bilder, PDFs und Sicherungsdateien verlassen die App nur, wenn du sie speicherst oder teilst, und gehen nur dorthin, wohin du sie sendest. Ein PDF enthält weder Foto noch Standort oder Notizen. Unter Android sind die App-Daten von der Google-Cloud-Sicherung ausgenommen. Auf iPhone und iPad können sie je nach Apple-Einstellungen Teil deiner eigenen Gerätesicherung sein.';
+      'Bilder, Videos, PDFs und Sicherungsdateien verlassen die App nur, wenn du sie speicherst oder teilst, und gehen nur dorthin, wohin du sie sendest. Ein PDF enthält weder Foto noch Standort oder Notizen. Ein Fortschrittsvideo zeigt nur das Muster und, wenn du sie nicht ausschaltest, Datum und Prozentwert. Unter Android sind die App-Daten von der Google-Cloud-Sicherung ausgenommen. Auf iPhone und iPad können sie je nach Apple-Einstellungen Teil deiner eigenen Gerätesicherung sein.';
 
   @override
   String get policyPurchaseTitle => 'Käufe';
@@ -1720,4 +1720,85 @@ class AppLocalizationsDe extends AppLocalizations {
   String sizeRange(Object min, Object max, Object unit) {
     return 'Gib einen Wert von $min bis $max $unit ein.';
   }
+
+  @override
+  String get filmTitle => 'Fortschrittsvideo';
+
+  @override
+  String get filmHint =>
+      'Deine Stiche erscheinen in der Reihenfolge, in der du sie gestickt hast. Zu sehen ist nur das Muster; dein Foto und der Projektname sind nicht im Video.';
+
+  @override
+  String get filmEmpty =>
+      'Wenn du Stiche markierst, wird ihre Reihenfolge gespeichert und hier entsteht das Video.';
+
+  @override
+  String get filmWatch => 'Video ansehen';
+
+  @override
+  String get filmPlay => 'Abspielen';
+
+  @override
+  String get filmPause => 'Anhalten';
+
+  @override
+  String get filmReplay => 'Noch einmal abspielen';
+
+  @override
+  String get filmPosition => 'Stelle im Video';
+
+  @override
+  String get filmSquare => 'Quadrat';
+
+  @override
+  String get filmTall => 'Hochformat';
+
+  @override
+  String filmSeconds(Object count) {
+    return '$count Sek.';
+  }
+
+  @override
+  String filmSample(Object count) {
+    return 'Beispiel · $count Sek.';
+  }
+
+  @override
+  String get filmCaption => 'Datum und Prozentwert anzeigen';
+
+  @override
+  String filmPercent(Object percent) {
+    return '$percent %';
+  }
+
+  @override
+  String filmEarlier(Object count) {
+    return 'Stiche, deren Reihenfolge nicht bekannt ist, sind von Anfang an zu sehen: $count.';
+  }
+
+  @override
+  String filmFreeNote(Object count) {
+    return 'Hier kannst du jede Länge ansehen. Die kostenlose Version speichert das Beispiel mit $count Sekunden; längere Videos in hoher Auflösung brauchen Pro.';
+  }
+
+  @override
+  String get filmPreparing => 'Video wird erstellt… Lass die App geöffnet.';
+
+  @override
+  String get filmSaved => 'Video gespeichert.';
+
+  @override
+  String get filmFailed =>
+      'Das Video konnte nicht erstellt werden. Lass die App geöffnet und versuche es noch einmal.';
+
+  @override
+  String get filmUnsupported =>
+      'Dieser Browser kann keine Videodatei erstellen. Du kannst das Video hier ansehen.';
+
+  @override
+  String get paywallReasonVideo =>
+      'Längere Fortschrittsvideos in hoher Auflösung brauchen Pro.';
+
+  @override
+  String get benefitVideo => 'Fortschrittsvideo bis 60 Sekunden';
 }

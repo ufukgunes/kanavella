@@ -1,4 +1,4 @@
-# Kabul testleri raporu (K01–K33)
+# Kabul testleri raporu (K01–K34)
 
 Tarih: 2026-12-30 (ilk rapor 2026-12-20) · Flutter 3.50.1 · Windows 11 geliştirme makinesi; Android öykünücüsü (Pixel 7 profili, API 35) ve başsız Chrome.
 Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçti**, **Kısmen** (otomatik kısım geçti, bir bölümü elle/cihazda doğrulanmadı), **Çalıştırılamadı**.
@@ -38,6 +38,7 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | K31 | Kırpmak yerine boşluk ekle; "bu ölçüyü aşma" iki eksende | Geçti | `padding_test.dart` K31 | Fotoğrafın her pikseli kalır ve esnemez; boş bırakılan kenar işlenmez, dolgu tek renktir, yerleşim yeniden açılınca geri gelir. 13 × 18 cm çerçevede 2:3 fotoğraf 66 × 99 ilmek olur (14 count). 320 × 568, 2× yazı ve Almanca ile de denendi. İki parmakla küçültme gerçek telefonda denenmedi. |
 | K32 | Çerçeve ölçüsünü yaz ya da listeden seç; desen ona sığar | Geçti | `frame_size_test.dart` K32 | 18 × 13 cm çerçeve: 11 count kumaşta 77 × 56, 14 count kumaşta 99 × 71 ilmek; 5 × 7 inç: 70 × 98. Ölçü projede saklanır, kırpma aynı ölçü ve kadrajla açılır, elle değiştirilen boyut korunur. Yanlış değer söylenir. 320 × 568, 2× yazı, Almanca ve ekran klavyesi açıkken de denendi. Gerçek telefonda denenmedi. |
 | K33 | İşleme sırası ve günü saklanır (ilerleme videosunun verisi) | Geçti | `stitch_order_test.dart` K33 | Zorla kapatma, kaydetme, yeniden açma, düzenleme, aynı boyutta yeniden üretme, kontrol noktası ve yedek sırayı değiştirmez. Geri alınan ilmek eski yerine döner, yeniden işlenen sona geçer. 60 rastgele senaryoda sade bir günlükle aynı sonuç; 4000 bozuk kayıtta hata yok. |
+| K34 | İlerleme videosu: izleme, sarma, kaydetme; ücretsiz ve Pro; vazgeçme; kodlayıcı yok | Kısmen | `film_test.dart`, `film_screen_test.dart` K34, `tool/web_video_check.dart` | İlmekler işlenme sırasıyla belirir, sırası bilinmeyen baştan durur, işlenmemiş görünmez. Ekranlar 320 × 568 ve 2× yazıyla beş dilde denendi. Chrome'da iki biçim de üretildi ve oynatıldı: 6 sn, 720 × 720 288 KB ve 1080 × 1920 510 KB; dört andaki kare çizilmesi gerekenle karşılaştırıldı (ortalama fark 255'te en çok 3). Derlenmiş web uygulamasında kullanıcı yolu da denendi: örnek proje, satır işaretleme, izleme, iki biçimi kaydetme, uzun videoda Pro teklifi. Android ve iOS kodlayıcıları yazıldı, cihazda henüz denenmedi (`integration_test/film_device_test.dart`). |
 
 ## Uçtan uca akış
 
@@ -88,6 +89,15 @@ Bilerek açık bırakılanlar: üretim sırasındaki temizliğin değiştirdiği
 - İşle ekranındaki kip seçicide yazılar farklı boyda kalabiliyordu (uzun olan tek başına küçülüyordu).
 - Krem ve beyaz ilmekler işlenmiş görünümde gri tarama gibi duruyordu; alt ipin gölgesi azaltıldı.
 
+**İlerleme videosu (E21, 2026-12-30).** Bu turda bulunan ve düzeltilenler:
+
+- İlerleme çubuğunun zemini koyu yeşildi; biten kısım üstünde seçilmiyordu (toplu yedek ekranında da). Zemin artık nötr renktedir.
+- Büyük yazıda "Desen bitti", "Projeyi sil" ve "Kaynak fotoğraf yok" pencerelerinin metni kesiliyordu; artık kaydırılır.
+- Android'de H.264 kodlayıcısı, istenen boyutu desteklediğini bildirenler arasından seçilir; ilk kodlayıcı dikey 1080 × 1920'yi kabul etmeyebilir.
+- Dosya hazır olduktan sonra, paylaşma penceresi açıkken de "Video hazırlanıyor" yazıyordu.
+- Tarayıcı, kodlayıcısı olup olmadığını ilk soruda birkaç saniyede yanıtlıyor; bu sürede "Cihaza kaydet" nedensiz soluk duruyordu. Artık açıktır, kodlayıcı yoksa basınca nedeni yazar.
+- iPhone'un paylaşma penceresindeki "Görüntüyü Kaydet" ve "Videoyu Kaydet", fotoğraf arşivine ekleme izninin metnini ister; metin yoksa sistem uygulamayı kapatır. Eksikti, beş dilde eklendi (görsel paylaşmayı da etkiliyordu). iPhone'da henüz denenmedi.
+
 **Cihazda denenenler (2026-12-20, Android öykünücüsü API 35, sürüm APK):** uyarlamalı simge ve açılış ekranı, sistem dosya seçicisinden CSV içe aktarma, geri alma ve bildirimin kendiliğinden kapanması, 15 renklik kendi listesinden desen üretimi, gizlilik ekranı, fotoğraf seçici → kırpma → üç seçenek, örnek proje, PDF önizleme (renk değeri sütunu dahil).
 
 ## Platform farkları
@@ -103,6 +113,7 @@ Bilerek açık bırakılanlar: üretim sırasındaki temizliğin değiştirdiği
 | Yazı tipi yedeği | Sistem yazı tipleri | Yalnız paketteki Noto Sans; emoji/CJK gibi paket dışı karakterler için yedek yazı tipi indirilmez (kutucuk görünebilir) |
 | Kenar hareketi | Android geri hareketi payı desen sığdırmasında boş bırakılır | Yok |
 | Ekranı açık tutma | Android pencere bayrağı, iOS `isIdleTimerDisabled` | Screen Wake Lock; desteklemeyen tarayıcıda etkisiz |
+| İlerleme videosu | Android MediaCodec ve MediaMuxer, iOS AVAssetWriter; kare işleme arka plan kuyruğunda | WebCodecs ve uygulamanın MP4 paketi; H.264 kodlayamayan tarayıcıda video yalnız izlenir ve nedeni yazar |
 
 ## Derleme durumu
 
@@ -121,7 +132,7 @@ Bilerek açık bırakılanlar: üretim sırasındaki temizliğin değiştirdiği
 | --- | --- |
 | Çalışan kaynak, örnek proje, özgün demo kataloğu, kaynak/izin tablosu | Tamam (`samples/`, README) |
 | README, kurulum ve derleme komutları, bağımlılıklar ve lisanslar | Tamam |
-| K01–K33 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
+| K01–K34 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27, K34 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
 | Android, iOS, web gerçek derleme durumu | Tamam; iOS imzasız derlendi ve simülatörde denendi; gerçek iPhone'da denenmedi |
 | Üretim kataloğunda doğrulanmamış gerçek renk kodu veya demo satın alma yok | Tamam: yalnız "DEMO" etiketli özgün renkler; sürüm derlemesinde test satın alması kabul edilmez |
 | Harici yedek, uygulama kapanması, çevrimdışı kullanım, ücretsiz tam akış | Tamam (öykünücüde) |

@@ -18,19 +18,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'src/headless_chrome.dart';
+
 const _cacheName = 'kanavella-offline-v1';
 
 Future<void> main(List<String> args) async {
-  String opt(String name, String fallback) {
-    final prefix = '--$name=';
-    for (final a in args) {
-      if (a.startsWith(prefix)) return a.substring(prefix.length);
-    }
-    return fallback;
-  }
+  String opt(String name, String fallback) => option(args, name, fallback);
 
   final webDir = Directory(opt('web', 'build/web'));
-  final chrome = opt('chrome', r'C:\Program Files\Google\Chrome\Application\chrome.exe');
   final outDir = Directory(opt('out', Directory.systemTemp.path));
   if (!File('${webDir.path}/index.html').existsSync()) {
     stderr.writeln('build/web/index.html yok. Önce: flutter build web --release');
@@ -38,32 +33,14 @@ Future<void> main(List<String> args) async {
   }
   outDir.createSync(recursive: true);
 
-  final server = await _serve(webDir);
+  final server = await serve(webDir);
   final origin = 'http://127.0.0.1:${server.port}';
   stdout.writeln('Sunucu: $origin');
 
-  final profile = Directory.systemTemp.createTempSync('kanavella_chrome_');
-  final browser = await Process.start(chrome, [
-    '--headless=new',
-    '--remote-debugging-port=0',
-    '--user-data-dir=${profile.path}',
-    '--no-first-run',
-    '--no-default-browser-check',
-    // Yeni profil her koşuda onlarca MB tarayıcı bileşeni indirmesin; denetlenen sayfanın isteklerini etkilemez.
-    '--disable-component-update',
-    '--disable-background-networking',
-    // Yazılımsal çizim: ekran kartı sürücüsü takılırsa Flutter'ın açılıştaki WebGL yoklaması sayfayı dakikalarca
-    // bekletebiliyor. Burada çizim hızı değil, çevrimdışı açılış denetlenir.
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--window-size=412,915',
-    'about:blank',
-  ]);
+  final chrome = await HeadlessChrome.start(args);
   final failures = <String>[];
-  _Cdp? page;
   try {
-    final wsUrl = await _devToolsPage(profile);
-    final cdp = page = await _Cdp.connect(wsUrl);
+    final cdp = chrome.page;
     final requests = <String>[];
     final console = <String>[];
     cdp.events.listen((e) {
@@ -108,7 +85,7 @@ Future<void> main(List<String> args) async {
     ]) {
       if (!cached.any((u) => u.contains(must))) failures.add('önbellekte yok: $must');
     }
-    await _screenshot(cdp, File('${outDir.path}/kanavella_web_online.png'));
+    await screenshot(cdp, File('${outDir.path}/kanavella_web_online.png'));
 
     // ---- 2. sunucu kapalı: gerçek çevrimdışı
     await server.close(force: true);
@@ -120,7 +97,7 @@ Future<void> main(List<String> args) async {
     stdout.writeln('Çevrimdışı ilk kare: ${offline ? '${DateTime.now().difference(t1).inMilliseconds} ms' : 'GELMEDİ'}');
     if (!offline) failures.add('çevrimdışı açılışta ilk kare gelmedi');
     await Future<void>.delayed(const Duration(seconds: 2));
-    await _screenshot(cdp, File('${outDir.path}/kanavella_web_offline.png'));
+    await screenshot(cdp, File('${outDir.path}/kanavella_web_offline.png'));
 
     // ---- 2b. PDF önizlemesinin kullandığı pdf.js paketten ve çevrimdışı yüklenir (dış adresten değil)
     Object? pdfJs;
@@ -182,171 +159,15 @@ Future<void> main(List<String> args) async {
       }
     }
   } finally {
-    await _closeBrowser(browser, page);
-    if (!await _deleteProfile(profile)) stdout.writeln('Geçici Chrome profili silinemedi, elle silinebilir: ${profile.path}');
+    await chrome.close();
   }
   stdout.writeln('Ekran görüntüleri: ${outDir.path}');
-  if (failures.isEmpty) {
-    stdout.writeln('SONUÇ: GEÇTİ');
-  } else {
-    stdout.writeln('SONUÇ: BAŞARISIZ');
-    for (final f in failures) {
-      stdout.writeln('  - $f');
-    }
-    exitCode = 1;
-  }
-  // Chrome alt süreçleri bağlı akışları açık tutabilir; araç beklemeden çıkar.
-  exit(exitCode);
-}
-
-// ------------------------------------------------------------------ sunucu
-
-const _types = {
-  'html': 'text/html; charset=utf-8',
-  'js': 'text/javascript; charset=utf-8',
-  'mjs': 'text/javascript; charset=utf-8',
-  'json': 'application/json',
-  'wasm': 'application/wasm',
-  'png': 'image/png',
-  'ico': 'image/x-icon',
-  'ttf': 'font/ttf',
-  'otf': 'font/otf',
-  'woff2': 'font/woff2',
-  'txt': 'text/plain; charset=utf-8',
-};
-
-Future<HttpServer> _serve(Directory root) async {
-  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-  final base = root.absolute.uri;
-  server.listen((req) async {
-    var path = Uri.decodeComponent(req.uri.path);
-    if (path.endsWith('/')) path += 'index.html';
-    final target = base.resolve(path.substring(1));
-    final file = File.fromUri(target);
-    final res = req.response;
-    if (!target.toString().startsWith(base.toString()) || !file.existsSync()) {
-      res.statusCode = HttpStatus.notFound;
-      await res.close();
-      return;
-    }
-    final ext = path.contains('.') ? path.substring(path.lastIndexOf('.') + 1) : '';
-    res.headers.set(HttpHeaders.contentTypeHeader, _types[ext] ?? 'application/octet-stream');
-    res.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
-    await res.addStream(file.openRead());
-    await res.close();
-  });
-  return server;
-}
-
-// ------------------------------------------------------------------ DevTools
-
-Future<String> _devToolsPage(Directory profile) async {
-  final portFile = File('${profile.path}/DevToolsActivePort');
-  final deadline = DateTime.now().add(const Duration(seconds: 30));
-  while (DateTime.now().isBefore(deadline)) {
-    if (portFile.existsSync()) {
-      final client = HttpClient();
-      try {
-        // Chrome dosyayı o an yazıyorsa okuma hata verir ya da boş döner; sonraki turda yeniden denenir.
-        final port = portFile.readAsLinesSync().first.trim();
-        final req = await client.getUrl(Uri.parse('http://127.0.0.1:$port/json/list'));
-        final res = await req.close();
-        final list = jsonDecode(await res.transform(utf8.decoder).join()) as List;
-        for (final t in list.cast<Map>()) {
-          if (t['type'] == 'page') return t['webSocketDebuggerUrl'] as String;
-        }
-      } catch (_) {
-        // DevTools henüz hazır değil.
-      } finally {
-        client.close();
-      }
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-  }
-  throw StateError('Chrome DevTools açılamadı');
-}
-
-/// Önce düzgün kapanması istenir; olmazsa zorla sonlandırılır. Windows'ta yalnız ana süreci sonlandırmak alt süreçleri
-/// açık bırakabildiği için bütün ağaç kapatılır.
-Future<void> _closeBrowser(Process browser, _Cdp? page) async {
-  try {
-    await page?.send('Browser.close').timeout(const Duration(seconds: 5));
-  } catch (_) {
-    // Bağlantı yanıt gelmeden kapanabilir.
-  }
-  await browser.exitCode.timeout(
-    const Duration(seconds: 10),
-    onTimeout: () async {
-      if (Platform.isWindows) {
-        await Process.run('taskkill', ['/PID', '${browser.pid}', '/T', '/F']);
-      } else {
-        browser.kill();
-      }
-      return browser.exitCode.timeout(const Duration(seconds: 10), onTimeout: () => -1);
-    },
-  );
-}
-
-/// Chrome kapandıktan sonra dosyalarını hemen bırakmayabilir; bir süre yeniden denenir. Profil silinmezse her koşuda
-/// geçici klasörde onlarca MB birikir.
-Future<bool> _deleteProfile(Directory profile) async {
-  final deadline = DateTime.now().add(const Duration(seconds: 20));
-  while (true) {
-    try {
-      if (profile.existsSync()) profile.deleteSync(recursive: true);
-      return true;
-    } on FileSystemException {
-      if (DateTime.now().isAfter(deadline)) return false;
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-  }
-}
-
-class _Cdp {
-  _Cdp(this._ws) {
-    _ws.listen((raw) {
-      final msg = jsonDecode(raw as String) as Map<String, dynamic>;
-      final id = msg['id'];
-      if (id is int) {
-        final c = _pending.remove(id);
-        if (c == null) return;
-        if (msg['error'] != null) {
-          c.completeError(StateError('${msg['error']}'));
-        } else {
-          c.complete((msg['result'] as Map?)?.cast<String, dynamic>() ?? const {});
-        }
-      } else {
-        _events.add(msg);
-      }
-    });
-  }
-
-  static Future<_Cdp> connect(String url) async => _Cdp(await WebSocket.connect(url));
-
-  final WebSocket _ws;
-  final _pending = <int, Completer<Map<String, dynamic>>>{};
-  final _events = StreamController<Map<String, dynamic>>.broadcast();
-  int _next = 1;
-
-  Stream<Map<String, dynamic>> get events => _events.stream;
-
-  Future<Map<String, dynamic>> send(String method, [Map<String, dynamic>? params]) {
-    final id = _next++;
-    final c = Completer<Map<String, dynamic>>();
-    _pending[id] = c;
-    _ws.add(jsonEncode({'id': id, 'method': method, 'params': params ?? const {}}));
-    return c.future.timeout(const Duration(seconds: 60));
-  }
-
-  Future<Object?> eval(String expression, {Duration timeout = const Duration(seconds: 60)}) async {
-    final r = await send('Runtime.evaluate', {'expression': expression, 'awaitPromise': true, 'returnByValue': true}).timeout(timeout);
-    return (r['result'] as Map?)?['value'];
-  }
+  report(failures);
 }
 
 /// Sayfa yenilenirken gönderilen soru uzun süre yanıtsız kalabilir. Her soru kısa süre beklenip yeniden sorulur; yoksa
 /// yanıtsız tek soru bütün süreyi yer ve açılmış sayfa "açılmadı" sayılabilir.
-Future<bool> _waitFirstFrame(_Cdp cdp, Duration timeout) async {
+Future<bool> _waitFirstFrame(Cdp cdp, Duration timeout) async {
   final deadline = DateTime.now().add(timeout);
   while (DateTime.now().isBefore(deadline)) {
     try {
@@ -359,7 +180,7 @@ Future<bool> _waitFirstFrame(_Cdp cdp, Duration timeout) async {
   return false;
 }
 
-Future<List<String>> _waitCacheStable(_Cdp cdp) async {
+Future<List<String>> _waitCacheStable(Cdp cdp) async {
   var last = <String>[];
   var stableRounds = 0;
   final deadline = DateTime.now().add(const Duration(seconds: 60));
@@ -371,9 +192,4 @@ Future<List<String>> _waitCacheStable(_Cdp cdp) async {
     last = now;
   }
   return last;
-}
-
-Future<void> _screenshot(_Cdp cdp, File file) async {
-  final r = await cdp.send('Page.captureScreenshot', {'format': 'png'});
-  file.writeAsBytesSync(base64Decode(r['data'] as String));
 }

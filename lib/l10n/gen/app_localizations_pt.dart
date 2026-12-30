@@ -1342,7 +1342,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get policySharingBody =>
-      'Imagens, PDF e cópias de segurança só saem da app quando os guarda ou partilha, e só vão para onde os enviar. Um PDF não contém foto, localização nem notas. No Android, os dados da app ficam fora da cópia na nuvem da Google. No iPhone e no iPad podem fazer parte da cópia do seu próprio dispositivo, conforme as definições da Apple.';
+      'Imagens, vídeos, PDF e cópias de segurança só saem da app quando os guarda ou partilha, e só vão para onde os enviar. Um PDF não contém foto, localização nem notas. O vídeo do progresso mostra só o desenho e, se não os desativar, a data e a percentagem. No Android, os dados da app ficam fora da cópia na nuvem da Google. No iPhone e no iPad podem fazer parte da cópia do seu próprio dispositivo, conforme as definições da Apple.';
 
   @override
   String get policyPurchaseTitle => 'Compras';
@@ -1720,4 +1720,85 @@ class AppLocalizationsPt extends AppLocalizations {
   String sizeRange(Object min, Object max, Object unit) {
     return 'Escreva um valor entre $min e $max $unit.';
   }
+
+  @override
+  String get filmTitle => 'Vídeo do progresso';
+
+  @override
+  String get filmHint =>
+      'Os seus pontos aparecem pela ordem em que os bordou. Só se vê o desenho; a sua foto e o nome do projeto não aparecem no vídeo.';
+
+  @override
+  String get filmEmpty =>
+      'À medida que marca pontos, a sua ordem fica guardada e o vídeo vai-se formando aqui.';
+
+  @override
+  String get filmWatch => 'Ver o vídeo';
+
+  @override
+  String get filmPlay => 'Reproduzir';
+
+  @override
+  String get filmPause => 'Pausar';
+
+  @override
+  String get filmReplay => 'Reproduzir de novo';
+
+  @override
+  String get filmPosition => 'Posição no vídeo';
+
+  @override
+  String get filmSquare => 'Quadrado';
+
+  @override
+  String get filmTall => 'Vertical';
+
+  @override
+  String filmSeconds(Object count) {
+    return '$count s';
+  }
+
+  @override
+  String filmSample(Object count) {
+    return 'Amostra · $count s';
+  }
+
+  @override
+  String get filmCaption => 'Mostrar a data e a percentagem';
+
+  @override
+  String filmPercent(Object percent) {
+    return '$percent%';
+  }
+
+  @override
+  String filmEarlier(Object count) {
+    return 'Os pontos cuja ordem não se conhece veem-se desde o início do vídeo: $count.';
+  }
+
+  @override
+  String filmFreeNote(Object count) {
+    return 'Aqui pode ver todas as durações. A versão gratuita guarda a amostra de $count segundos; os vídeos mais longos em alta resolução precisam do Pro.';
+  }
+
+  @override
+  String get filmPreparing => 'A preparar o vídeo… Mantenha a app aberta.';
+
+  @override
+  String get filmSaved => 'Vídeo guardado.';
+
+  @override
+  String get filmFailed =>
+      'Não foi possível preparar o vídeo. Mantenha a app aberta e tente de novo.';
+
+  @override
+  String get filmUnsupported =>
+      'Este navegador não consegue criar um ficheiro de vídeo. Pode ver o vídeo aqui.';
+
+  @override
+  String get paywallReasonVideo =>
+      'Os vídeos do progresso mais longos em alta resolução precisam do Pro.';
+
+  @override
+  String get benefitVideo => 'Vídeo do progresso até 60 segundos';
 }

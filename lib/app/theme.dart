@@ -82,6 +82,8 @@ ThemeData buildTheme(Brightness b) {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48))),
     chipTheme: const ChipThemeData(showCheckmark: true),
+    // Varsayılan zemin ikincil renktir (koyu yeşil); biten kısım üstünde seçilmez.
+    progressIndicatorTheme: ProgressIndicatorThemeData(linearTrackColor: scheme.surfaceContainerHighest),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }

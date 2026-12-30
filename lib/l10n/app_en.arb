@@ -463,7 +463,7 @@
   "policyStorageTitle": "What is stored on the device",
   "policyStorageBody": "Projects, stitch marks (with their day and order), your thread list, settings and the status of a Pro purchase. Deleting a project deletes its data. Removing the app, or clearing the site data in the web version, deletes everything.",
   "policySharingTitle": "Sharing and backups",
-  "policySharingBody": "Images, PDFs and backup files leave the app only when you save or share them, and go only where you send them. A PDF contains no photo, location or notes. On Android the app data is excluded from Google cloud backup. On iPhone and iPad it can be part of your own device backup, depending on your Apple settings.",
+  "policySharingBody": "Images, videos, PDFs and backup files leave the app only when you save or share them, and go only where you send them. A PDF contains no photo, location or notes. A progress video shows only the pattern and, unless you turn them off, the date and percentage. On Android the app data is excluded from Google cloud backup. On iPhone and iPad it can be part of your own device backup, depending on your Apple settings.",
   "policyPurchaseTitle": "Purchases",
   "policyPurchaseBody": "Pro is bought through Google Play or the App Store. The store processes the payment under its own privacy policy. The app receives only the product, the transaction number and the status, and keeps them on the device. It never sees your card details. This is the only reason the mobile app uses a network connection.",
   "policyWebTitle": "Web version",
@@ -601,5 +601,27 @@
       "max": {},
       "unit": {}
     }
-  }
+  },
+  "filmTitle": "Progress video",
+  "filmHint": "Your stitches appear in the order you made them. Only the pattern is shown; your photo and the project name are not in the video.",
+  "filmEmpty": "As you mark stitches, their order is recorded and the video takes shape here.",
+  "filmWatch": "Watch the video",
+  "filmPlay": "Play",
+  "filmPause": "Pause",
+  "filmReplay": "Play again",
+  "filmPosition": "Position in the video",
+  "filmSquare": "Square",
+  "filmTall": "Vertical",
+  "filmSeconds": "{count} sec",
+  "filmSample": "Sample · {count} sec",
+  "filmCaption": "Show date and percentage",
+  "filmPercent": "{percent}%",
+  "filmEarlier": "Stitches whose order is not known are there from the start of the video: {count}.",
+  "filmFreeNote": "You can watch every length here. The free version saves the {count}-second sample; longer videos in high resolution need Pro.",
+  "filmPreparing": "Preparing the video… Keep the app open.",
+  "filmSaved": "Video saved.",
+  "filmFailed": "The video could not be prepared. Keep the app open and try again.",
+  "filmUnsupported": "This browser cannot create a video file. You can watch the video here.",
+  "paywallReasonVideo": "Longer progress videos in high resolution need Pro.",
+  "benefitVideo": "Progress video up to 60 seconds"
 }

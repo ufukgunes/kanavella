@@ -70,7 +70,7 @@ Depo herkese açık olduğu sürece macOS sunucu süresi ücretsizdir. Üç iş 
 | İş akışı | İş | Gerekenler |
 | --- | --- | --- |
 | iOS derleme denetimi (`ios-build.yml`) | Analiz, testler, imzasız sürüm derlemesi | Yok |
-| iOS simülatör denemesi (`ios-simulator.yml`) | Uygulamayı iPhone simülatöründe açar, `integration_test/app_smoke_test.dart` akışını çalıştırır; ekran görüntüleri "ios-screenshots" eki olarak indirilir | Yok |
+| iOS simülatör denemesi (`ios-simulator.yml`) | Uygulamayı iPhone simülatöründe açar, `integration_test/app_smoke_test.dart` akışını çalıştırır, ilerleme videosunu iOS'un kodlayıcısıyla üretip denetler; ekran görüntüleri ve videolar "ios-screenshots" eki olarak indirilir | Yok |
 | iOS TestFlight (`ios-testflight.yml`) | İmzalı derleme ve App Store Connect'e yükleme | Apple geliştirici hesabı, App Store Connect API anahtarı ve dört gizli değer (dosyanın başında). **Henüz denenmedi.** |
 
 arm64 macOS sunucusu 15 dakika içinde bulunamazsa iş "not acquired" hatasıyla iptal olur; "runner" seçeneğinde `macos-15-intel` seçilerek yeniden başlatılabilir.
@@ -93,6 +93,7 @@ Gerçek mağaza ürünü olmadığından bu adımlar hiç denenmedi.
 ```bash
 flutter build web --release            # alt klasörde: --base-href /klasor/
 dart run tool/web_offline_check.dart
+dart run tool/web_video_check.dart     # ilerleme videosu: Chrome'un kodlayıcısı
 ```
 
 `build/web` klasörünü herhangi bir statik barındırmaya koyun (HTTPS şart; service worker ister). `index.html`, `flutter_bootstrap.js` ve `kanavella_sw.js` için `Cache-Control: no-cache` verin. Gizlilik sayfası `/privacy.html` adresinde olur.
@@ -108,6 +109,8 @@ Otomatik testler bunların yerine geçmez.
 - [ ] 18 ct (veya 11 ct) kumaşta ikinci örnek.
 - [ ] Kullanılan iplik ölçülüp Ayarlar → İplik kullanımı kalibrasyonuyla karşılaştırıldı.
 - [ ] Gerçek Android telefonda ve iPhone'da tam akış: fotoğraf → desen → işaretleme → zorla kapatma → PDF → yedek → geri yükleme.
+- [ ] Aynı telefonlarda 60 saniyelik dikey ilerleme videosu kaydedildi; galeride ve bir mesajlaşma uygulamasında açılıyor, renkleri ekrandakiyle aynı. Hazırlama süresi not edildi.
+- [ ] iPhone'da paylaşma penceresinden "Görüntüyü Kaydet" ve "Videoyu Kaydet" seçildi; izin metni uygulamanın dilinde ve dosya Fotoğraflar'da.
 - [ ] TalkBack ve VoiceOver ile aynı akış.
 
 ## 7. Pilot

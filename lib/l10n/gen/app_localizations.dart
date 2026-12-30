@@ -2375,7 +2375,7 @@ abstract class AppLocalizations {
   /// No description provided for @policySharingBody.
   ///
   /// In en, this message translates to:
-  /// **'Images, PDFs and backup files leave the app only when you save or share them, and go only where you send them. A PDF contains no photo, location or notes. On Android the app data is excluded from Google cloud backup. On iPhone and iPad it can be part of your own device backup, depending on your Apple settings.'**
+  /// **'Images, videos, PDFs and backup files leave the app only when you save or share them, and go only where you send them. A PDF contains no photo, location or notes. A progress video shows only the pattern and, unless you turn them off, the date and percentage. On Android the app data is excluded from Google cloud backup. On iPhone and iPad it can be part of your own device backup, depending on your Apple settings.'**
   String get policySharingBody;
 
   /// No description provided for @policyPurchaseTitle.
@@ -2947,6 +2947,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a value from {min} to {max} {unit}.'**
   String sizeRange(Object min, Object max, Object unit);
+
+  /// No description provided for @filmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress video'**
+  String get filmTitle;
+
+  /// No description provided for @filmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stitches appear in the order you made them. Only the pattern is shown; your photo and the project name are not in the video.'**
+  String get filmHint;
+
+  /// No description provided for @filmEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'As you mark stitches, their order is recorded and the video takes shape here.'**
+  String get filmEmpty;
+
+  /// No description provided for @filmWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the video'**
+  String get filmWatch;
+
+  /// No description provided for @filmPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get filmPlay;
+
+  /// No description provided for @filmPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get filmPause;
+
+  /// No description provided for @filmReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get filmReplay;
+
+  /// No description provided for @filmPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in the video'**
+  String get filmPosition;
+
+  /// No description provided for @filmSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get filmSquare;
+
+  /// No description provided for @filmTall.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get filmTall;
+
+  /// No description provided for @filmSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sec'**
+  String filmSeconds(Object count);
+
+  /// No description provided for @filmSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample · {count} sec'**
+  String filmSample(Object count);
+
+  /// No description provided for @filmCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Show date and percentage'**
+  String get filmCaption;
+
+  /// No description provided for @filmPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String filmPercent(Object percent);
+
+  /// No description provided for @filmEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Stitches whose order is not known are there from the start of the video: {count}.'**
+  String filmEarlier(Object count);
+
+  /// No description provided for @filmFreeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can watch every length here. The free version saves the {count}-second sample; longer videos in high resolution need Pro.'**
+  String filmFreeNote(Object count);
+
+  /// No description provided for @filmPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the video… Keep the app open.'**
+  String get filmPreparing;
+
+  /// No description provided for @filmSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Video saved.'**
+  String get filmSaved;
+
+  /// No description provided for @filmFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The video could not be prepared. Keep the app open and try again.'**
+  String get filmFailed;
+
+  /// No description provided for @filmUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser cannot create a video file. You can watch the video here.'**
+  String get filmUnsupported;
+
+  /// No description provided for @paywallReasonVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer progress videos in high resolution need Pro.'**
+  String get paywallReasonVideo;
+
+  /// No description provided for @benefitVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress video up to 60 seconds'**
+  String get benefitVideo;
 }
 
 class _AppLocalizationsDelegate

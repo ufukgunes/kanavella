@@ -9,6 +9,7 @@ import '../adapters/file_adapter.dart';
 import '../adapters/purchase/fake_gateway.dart';
 import '../adapters/purchase/gateway_factory.dart';
 import '../adapters/purchase/purchase_gateway.dart';
+import '../adapters/video/video_adapter.dart';
 import '../catalog/demo_catalog.dart';
 import '../domain/access.dart';
 import '../domain/csv_import.dart';
@@ -36,12 +37,13 @@ const int kOwnListDefaultMin = 20;
 
 /// Uygulama durumu: ayarlar, yetki, projeler, envanter. Ağ ve hesap gerektirmez.
 class AppController extends ChangeNotifier {
-  AppController({required this.repo, required this.engine, this.files = const FileAdapter(), PurchaseGateway? purchases})
+  AppController({required this.repo, required this.engine, this.files = const FileAdapter(), this.video = const VideoAdapter(), PurchaseGateway? purchases})
     : purchases = purchases ?? createPurchaseGateway();
 
   final Repository repo;
   final EngineRunnerBase engine;
   final FileAdapter files;
+  final VideoAdapter video;
   final PurchaseGateway purchases;
 
   Locale? locale;

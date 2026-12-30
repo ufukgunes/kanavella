@@ -1332,7 +1332,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get policySharingBody =>
-      'Images, PDFs and backup files leave the app only when you save or share them, and go only where you send them. A PDF contains no photo, location or notes. On Android the app data is excluded from Google cloud backup. On iPhone and iPad it can be part of your own device backup, depending on your Apple settings.';
+      'Images, videos, PDFs and backup files leave the app only when you save or share them, and go only where you send them. A PDF contains no photo, location or notes. A progress video shows only the pattern and, unless you turn them off, the date and percentage. On Android the app data is excluded from Google cloud backup. On iPhone and iPad it can be part of your own device backup, depending on your Apple settings.';
 
   @override
   String get policyPurchaseTitle => 'Purchases';
@@ -1713,4 +1713,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String sizeRange(Object min, Object max, Object unit) {
     return 'Enter a value from $min to $max $unit.';
   }
+
+  @override
+  String get filmTitle => 'Progress video';
+
+  @override
+  String get filmHint =>
+      'Your stitches appear in the order you made them. Only the pattern is shown; your photo and the project name are not in the video.';
+
+  @override
+  String get filmEmpty =>
+      'As you mark stitches, their order is recorded and the video takes shape here.';
+
+  @override
+  String get filmWatch => 'Watch the video';
+
+  @override
+  String get filmPlay => 'Play';
+
+  @override
+  String get filmPause => 'Pause';
+
+  @override
+  String get filmReplay => 'Play again';
+
+  @override
+  String get filmPosition => 'Position in the video';
+
+  @override
+  String get filmSquare => 'Square';
+
+  @override
+  String get filmTall => 'Vertical';
+
+  @override
+  String filmSeconds(Object count) {
+    return '$count sec';
+  }
+
+  @override
+  String filmSample(Object count) {
+    return 'Sample · $count sec';
+  }
+
+  @override
+  String get filmCaption => 'Show date and percentage';
+
+  @override
+  String filmPercent(Object percent) {
+    return '$percent%';
+  }
+
+  @override
+  String filmEarlier(Object count) {
+    return 'Stitches whose order is not known are there from the start of the video: $count.';
+  }
+
+  @override
+  String filmFreeNote(Object count) {
+    return 'You can watch every length here. The free version saves the $count-second sample; longer videos in high resolution need Pro.';
+  }
+
+  @override
+  String get filmPreparing => 'Preparing the video… Keep the app open.';
+
+  @override
+  String get filmSaved => 'Video saved.';
+
+  @override
+  String get filmFailed =>
+      'The video could not be prepared. Keep the app open and try again.';
+
+  @override
+  String get filmUnsupported =>
+      'This browser cannot create a video file. You can watch the video here.';
+
+  @override
+  String get paywallReasonVideo =>
+      'Longer progress videos in high resolution need Pro.';
+
+  @override
+  String get benefitVideo => 'Progress video up to 60 seconds';
 }

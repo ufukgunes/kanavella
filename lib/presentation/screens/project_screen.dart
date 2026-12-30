@@ -22,6 +22,7 @@ import '../widgets/common.dart';
 import '../widgets/paywall.dart';
 import '../widgets/screen_awake.dart';
 import 'crop_screen.dart';
+import 'film_screen.dart';
 import 'materials_tab.dart';
 import 'setup_screen.dart';
 import 'share_tab.dart';
@@ -97,10 +98,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
         showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
+            scrollable: true,
             title: Text(l.projectComplete),
             content: Text(l.completeHint),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
+              // Pencere arkada kalır: videodan dönünce sorusu yine yanıtlanabilir.
+              TextButton(onPressed: () => FilmScreen.open(ctx, c), child: Text(l.filmWatch)),
               FilledButton(
                 onPressed: () async {
                   Navigator.pop(ctx);
@@ -186,6 +190,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(l.deleteProject),
         content: Text(l.deleteConfirm(c.project.name)),
         actions: [
@@ -276,6 +281,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         content: Text(l.noSourcePhoto),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),

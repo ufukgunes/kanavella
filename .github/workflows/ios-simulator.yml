@@ -1,6 +1,7 @@
 # Yalnız elle başlatılır (Actions → iOS simülatör denemesi → Run workflow).
 # Uygulamayı iPhone simülatöründe açar, integration_test/app_smoke_test.dart akışını
-# gerçek eklentilerle çalıştırır ve ekran görüntülerini "ios-screenshots" eki olarak saklar.
+# gerçek eklentilerle çalıştırır ve ekran görüntülerini "ios-screenshots" eki olarak saklar. Ardından ilerleme videosunu
+# iOS'un kodlayıcısıyla üretir ve sonucu Chrome'da kare kare denetler.
 # İmza, Apple hesabı veya mağaza gerektirmez; hiçbir yere bir şey göndermez.
 name: iOS simülatör denemesi
 
@@ -59,6 +60,11 @@ jobs:
         # Derleme 5-8 dk, test 1 dk sürer; uygulama simülatörde hiç açılmazsa bir saati beklemeden kes.
         timeout-minutes: 25
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_smoke_test.dart -d "$UDID"
+      - name: İlerleme videosu (cihazın kodlayıcısı)
+        timeout-minutes: 15
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/film_device_test.dart -d "$UDID"
+      - name: Videoyu Chrome'da denetle
+        run: dart run tool/web_video_check.dart --dir=build/film --out=build/film_seen --chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
       - name: Hata durumunda simülatör görüntüsü
         if: failure() || cancelled()
         run: |
@@ -68,5 +74,9 @@ jobs:
         if: always()
         with:
           name: ios-screenshots-${{ inputs.device || 'iPhone' }}
-          path: build/screenshots/
+          path: |
+            build/screenshots/
+            build/film/
+            build/film_seen/
+            build/integration_response_data.json
           if-no-files-found: warn

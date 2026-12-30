@@ -1,0 +1,83 @@
+# Elle (Actions → Android öykünücü denemesi → Run workflow) ve Android tarafını değiştiren çekme isteklerinde.
+# İlerleme videosunu Android'in kendi kodlayıcısıyla üretir, sonucu Chrome'da kare kare denetler; ardından
+# integration_test/app_smoke_test.dart akışını çalıştırır. İmza veya mağaza gerektirmez; hiçbir yere bir şey göndermez.
+name: Android öykünücü denemesi
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: Android sürümü (API)
+        type: choice
+        default: '35'
+        options:
+          - '35'
+          - '30'
+          - '24'
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'lib/adapters/video/**'
+      - 'integration_test/film_device_test.dart'
+      - '.github/workflows/android-emulator.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      API: ${{ inputs.api || '35' }}
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - name: Öykünücüyü aç
+        timeout-minutes: 15
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
+          IMAGE="system-images;android-$API;google_apis;x86_64"
+          yes | "$TOOLS/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$TOOLS/avdmanager" create avd --name deneme --package "$IMAGE" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd deneme -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: İlerleme videosu (cihazın kodlayıcısı)
+        timeout-minutes: 25
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/film_device_test.dart -d emulator-5554
+      - name: Videoyu Chrome'da denetle
+        run: dart run tool/web_video_check.dart --dir=build/film --out=build/film_seen
+      - name: Duman testi
+        timeout-minutes: 15
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_smoke_test.dart -d emulator-5554
+      - name: Hata durumunda ekran ve günlük
+        if: failure() || cancelled()
+        run: |
+          mkdir -p build/screenshots
+          "$ANDROID_HOME/platform-tools/adb" exec-out screencap -p > build/screenshots/zz-failure.png || true
+          "$ANDROID_HOME/platform-tools/adb" logcat -d -t 3000 > build/screenshots/logcat.txt || true
+          cp emulator.log build/screenshots/ || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-${{ inputs.api || '35' }}
+          path: |
+            build/film/
+            build/film_seen/
+            build/screenshots/
+            build/integration_response_data.json
+          if-no-files-found: warn
