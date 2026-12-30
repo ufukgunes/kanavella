@@ -238,7 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noExceed => 'Do not exceed this width';
+  String get noExceed => 'Do not exceed this size';
 
   @override
   String actualSize(Object w, Object h, Object unit) {
@@ -1669,5 +1669,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String showAllCount(Object count) {
     return 'Show all ($count)';
+  }
+
+  @override
+  String get padAdd => 'Add space';
+
+  @override
+  String get padHint =>
+      'The whole photo stays; the rest of the frame becomes empty space. Drag and pinch to place it.';
+
+  @override
+  String get paddedAreas => 'Added space';
+
+  @override
+  String maxHeight(Object unit) {
+    return 'Maximum height ($unit)';
+  }
+
+  @override
+  String get maxHeightHint => 'Leave empty to limit only the width.';
+
+  @override
+  String limitTooSmall(Object count) {
+    return 'The pattern does not fit this size: it needs a width of at least $count stitches.';
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanavella/domain/grid.dart';
@@ -52,21 +53,26 @@ void main() {
       img.dispose();
       return out;
     }))!;
-    Future<void> work() => tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+
+    /// Görseller gerçek zamanda hazırlanır; yoğun makinede sabit bir süre yetmeyebilir. Yeni veri verilmeden
+    /// beklenir, bu yüzden kaybolan son değişiklik burada yine görünmez kalır ve test başarısız olur.
+    Future<void> expectMarked(bool value, {String? reason}) async {
+      final want = List.filled(8, value);
+      for (var i = 0; i < 100; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump();
+        if (listEquals(await marked(), want)) return;
+      }
+      expect(await marked(), want, reason: reason);
+    }
 
     await frame(0);
-    await work();
-    await tester.pump();
-    expect(await marked(), List.filled(8, false));
+    await expectMarked(false);
     // Her karede yeni dokunuş; görsel bir sonraki kareden sonra hazır olur.
     for (var i = 0; i < 8; i++) {
       marks[i] = true;
       await frame(i + 1);
     }
-    await work();
-    await tester.pump();
-    await work();
-    await tester.pump();
-    expect(await marked(), List.filled(8, true), reason: 'son dokunuş da görünmeli');
+    await expectMarked(true, reason: 'son dokunuş da görünmeli');
   });
 }

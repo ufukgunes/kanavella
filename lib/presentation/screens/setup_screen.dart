@@ -71,6 +71,12 @@ class _SetupScreenState extends State<SetupScreen> {
   late int _width;
   double _physical = 15;
   bool _noExceed = false;
+
+  /// "Bu ölçüyü aşma" açıkken isteğe bağlı yükseklik sınırı (seçili birimde).
+  double? _maxHeight;
+
+  /// En küçük desen bile sınıra sığmıyor: sessizce aşmak yerine söylenir.
+  bool _limitTooSmall = false;
   late double _marginCm;
   late int _colors;
   bool _advancedColors = false;
@@ -80,6 +86,7 @@ class _SetupScreenState extends State<SetupScreen> {
   late final TextEditingController _name;
   late final TextEditingController _countCtl;
   final _physCtl = TextEditingController();
+  final _maxHeightCtl = TextEditingController();
 
   EngineJob<OptionsResult>? _job;
   OptionsResult? _results;
@@ -139,6 +146,7 @@ class _SetupScreenState extends State<SetupScreen> {
     _name.dispose();
     _countCtl.dispose();
     _physCtl.dispose();
+    _maxHeightCtl.dispose();
     super.dispose();
   }
 
@@ -408,6 +416,12 @@ class _SetupScreenState extends State<SetupScreen> {
             _sizeMode = s.first;
             _physical = FabricCalc.toUnit(FabricCalc.finishedCm(_width, _count), unit);
             _physCtl.text = _physical.toStringAsFixed(1);
+            // İlmek kipinde büyütülen desen, ekranda duran sınıra yeniden uydurulur.
+            if (_sizeMode == SizeMode.physical && _noExceed) {
+              final before = _width;
+              _applyPhysical(unit);
+              if (_width != before) _schedule();
+            }
           }),
         ),
         const SizedBox(height: 8),
@@ -451,6 +465,27 @@ class _SetupScreenState extends State<SetupScreen> {
               _schedule();
             },
           ),
+          if (_noExceed)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 8),
+              child: TextField(
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l.maxHeight(ul), helperText: l.maxHeightHint, helperMaxLines: 6, border: const OutlineInputBorder()),
+                controller: _maxHeightCtl,
+                onChanged: (v) {
+                  final x = double.tryParse(v.replaceAll(',', '.'));
+                  setState(() {
+                    _maxHeight = x != null && x > 0 ? x : null;
+                    _applyPhysical(unit);
+                  });
+                  _schedule();
+                },
+              ),
+            ),
+          if (_noExceed && _limitTooSmall) ...[
+            NoticeBox(text: l.limitTooSmall(_minWidth), warning: true, icon: Icons.warning_amber_outlined),
+            const SizedBox(height: 8),
+          ],
           Text(l.actualSize(fmtLen(context, fabric.patternWidthCm, unit), fmtLen(context, fabric.patternHeightCm, unit), ul)),
           Text(l.sizeLabel(_width, _height), style: Theme.of(context).textTheme.bodySmall),
         ],
@@ -588,7 +623,12 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   void _applyPhysical(LengthUnit unit) {
-    _width = FabricCalc.stitchesForLength(_physical, unit, _count, noExceed: _noExceed).clamp(_minWidth, _maxWidth);
+    int stitches(double length) => FabricCalc.stitchesForLength(length, unit, _count, noExceed: _noExceed);
+    var w = stitches(_physical);
+    final h = _noExceed ? _maxHeight : null;
+    if (h != null) w = FabricCalc.widthWithin(maxCols: w, maxRows: stitches(h), aspect: _aspect);
+    _width = w.clamp(_minWidth, _maxWidth);
+    _limitTooSmall = w < _width;
   }
 
   void _onCountChanged() {

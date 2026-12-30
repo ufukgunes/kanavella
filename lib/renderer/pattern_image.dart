@@ -28,7 +28,7 @@ Future<Uint8List> renderPatternImage(PatternPaintData data, PatternImageKind kin
 
   final colors = await _PatternViewState._buildImage(_PatternViewState._colorPixels(data), g.width, g.height);
   final atlas = await _PatternViewState._buildAtlas(const []);
-  final fabric = darkFabric ? _PatternPainter._fabricDark : _PatternPainter._fabricLight;
+  final fabric = darkFabric ? _PatternPainter._fabricDark : kFabricLight;
   final rec = ui.PictureRecorder();
   _PatternPainter(
     data: PatternPaintData(grid: g, colors: data.colors, symbols: const [], gridVersion: 0),

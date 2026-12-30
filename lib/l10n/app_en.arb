@@ -73,7 +73,7 @@
   "sizeByPhysical": "Finished width",
   "widthStitches": "Width (stitches)",
   "physicalWidth": "Width ({unit})",
-  "noExceed": "Do not exceed this width",
+  "noExceed": "Do not exceed this size",
   "actualSize": "Actual: {w} × {h} {unit}",
   "@actualSize": {
     "placeholders": {
@@ -583,5 +583,11 @@
   "parkedHint": "The marker disappears when you mark the stitch.",
   "parkRemove": "Remove marker",
   "a11yParked": "thread parked here",
-  "showAllCount": "Show all ({count})"
+  "showAllCount": "Show all ({count})",
+  "padAdd": "Add space",
+  "padHint": "The whole photo stays; the rest of the frame becomes empty space. Drag and pinch to place it.",
+  "paddedAreas": "Added space",
+  "maxHeight": "Maximum height ({unit})",
+  "maxHeightHint": "Leave empty to limit only the width.",
+  "limitTooSmall": "The pattern does not fit this size: it needs a width of at least {count} stitches."
 }

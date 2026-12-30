@@ -509,7 +509,7 @@ abstract class AppLocalizations {
   /// No description provided for @noExceed.
   ///
   /// In en, this message translates to:
-  /// **'Do not exceed this width'**
+  /// **'Do not exceed this size'**
   String get noExceed;
 
   /// No description provided for @actualSize.
@@ -2881,6 +2881,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all ({count})'**
   String showAllCount(Object count);
+
+  /// No description provided for @padAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add space'**
+  String get padAdd;
+
+  /// No description provided for @padHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole photo stays; the rest of the frame becomes empty space. Drag and pinch to place it.'**
+  String get padHint;
+
+  /// No description provided for @paddedAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Added space'**
+  String get paddedAreas;
+
+  /// No description provided for @maxHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum height ({unit})'**
+  String maxHeight(Object unit);
+
+  /// No description provided for @maxHeightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to limit only the width.'**
+  String get maxHeightHint;
+
+  /// No description provided for @limitTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The pattern does not fit this size: it needs a width of at least {count} stitches.'**
+  String limitTooSmall(Object count);
 }
 
 class _AppLocalizationsDelegate

@@ -47,6 +47,15 @@ class FabricCalc {
     return math.max(1, v);
   }
 
+  /// "Bu ölçüyü aşma" iki eksende: oran korunurken [maxCols] ve [maxRows] sınırlarının ikisine de sığan en geniş desen.
+  static int widthWithin({required int maxCols, required int maxRows, required double aspect}) {
+    var w = math.max(1, math.min(maxCols, ((maxRows + 1) * aspect).floor()));
+    while (w > 1 && otherAxis(w, aspect) > maxRows) {
+      w--;
+    }
+    return w;
+  }
+
   static double toUnit(double cm, LengthUnit unit) => unit == LengthUnit.cm ? cm : cm / kCmPerInch;
 }
 

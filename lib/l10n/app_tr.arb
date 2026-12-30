@@ -70,7 +70,7 @@
   "sizeByPhysical": "Bitmiş genişlik",
   "widthStitches": "Genişlik (ilmek)",
   "physicalWidth": "Genişlik ({unit})",
-  "noExceed": "Bu genişliği aşma",
+  "noExceed": "Bu ölçüyü aşma",
   "actualSize": "Gerçekleşen: {w} × {h} {unit}",
   "margin": "Kenar payı, her kenar ({unit})",
   "patternSizeLabel": "Desen ölçüsü",
@@ -473,5 +473,11 @@
   "parkedHint": "İlmeği işaretleyince kendiliğinden kalkar.",
   "parkRemove": "İşareti kaldır",
   "a11yParked": "iplik burada bırakıldı",
-  "showAllCount": "Tümünü göster ({count})"
+  "showAllCount": "Tümünü göster ({count})",
+  "padAdd": "Boşluk ekle",
+  "padHint": "Fotoğrafın tamamı kalır, çerçevede artan yer boşluk olur. Sürükleyip küçülterek yerleştir.",
+  "paddedAreas": "Eklenen boşluk",
+  "maxHeight": "En fazla yükseklik ({unit})",
+  "maxHeightHint": "Boş bırakırsan yalnız genişlik sınırlanır.",
+  "limitTooSmall": "Desen bu ölçüye sığmıyor: en az {count} ilmek genişlik gerekir."
 }

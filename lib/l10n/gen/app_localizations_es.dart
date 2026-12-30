@@ -239,7 +239,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get noExceed => 'No superar este ancho';
+  String get noExceed => 'No superar este tamaño';
 
   @override
   String actualSize(Object w, Object h, Object unit) {
@@ -1674,5 +1674,28 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String showAllCount(Object count) {
     return 'Mostrar todo ($count)';
+  }
+
+  @override
+  String get padAdd => 'Añadir espacio';
+
+  @override
+  String get padHint =>
+      'La foto queda entera y el resto del marco es espacio vacío. Arrastra y pellizca para colocarla.';
+
+  @override
+  String get paddedAreas => 'Zonas añadidas';
+
+  @override
+  String maxHeight(Object unit) {
+    return 'Altura máxima ($unit)';
+  }
+
+  @override
+  String get maxHeightHint => 'Déjala vacía para limitar solo el ancho.';
+
+  @override
+  String limitTooSmall(Object count) {
+    return 'El diseño no cabe en este tamaño: necesita al menos $count puntadas de ancho.';
   }
 }

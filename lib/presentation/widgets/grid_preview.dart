@@ -6,10 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/focus_region.dart';
 import '../../domain/grid.dart';
+import '../../renderer/pattern_view.dart' show kFabricLight;
 
 /// Grid'in renkli küçük önizlemesi (1 piksel = 1 hücre, keskin büyütme).
 class GridPreview extends StatefulWidget {
-  const GridPreview({super.key, required this.grid, required this.colors, this.source, this.background = const Color(0xFFFFFFFF), this.focus});
+  const GridPreview({super.key, required this.grid, required this.colors, this.source, this.background = kFabricLight, this.focus});
   final PatternGrid grid;
   final List<int> colors;
 
@@ -18,6 +19,8 @@ class GridPreview extends StatefulWidget {
 
   /// Verilirse hücre örnekleri (fotoğraf görünümü) çizilir.
   final Uint8List? source;
+
+  /// Boş hücrelerin rengi. Kumaş tonu, boş kenarlı desenin sınırını beyaz kartta da gösterir.
   final Color background;
 
   @override

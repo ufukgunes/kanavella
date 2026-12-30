@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
@@ -116,7 +117,8 @@ RgbaImage _toRgba(img.Image i) {
   return RgbaImage(conv.width, conv.height, Uint8List.fromList(bytes));
 }
 
-/// Kullanıcının kırpma ve döndürme seçimi. [left]..[height] döndürülmüş görüntüye göre 0–1.
+/// Kullanıcının kırpma ve döndürme seçimi. [left]..[height] döndürülmüş görüntüye göre oranlardır:
+/// kırpmada 0–1 arasında kalır, boşluk eklenince çerçeve görüntünün dışına taşar ([padded]).
 class CropSpec {
   const CropSpec({this.quarterTurns = 0, this.left = 0, this.top = 0, this.width = 1, this.height = 1});
   final int quarterTurns;
@@ -124,6 +126,10 @@ class CropSpec {
   final double top;
   final double width;
   final double height;
+
+  /// Çerçeve fotoğrafın dışına taşıyor: taşan yer saydam boşluk olur. Kayan nokta payı bir pikselin çok altındadır.
+  bool get padded => left < -_tolerance || top < -_tolerance || left + width > 1 + _tolerance || top + height > 1 + _tolerance;
+  static const _tolerance = 1e-4;
 
   Map<String, Object?> toJson() => {'q': quarterTurns, 'l': left, 't': top, 'w': width, 'h': height};
   static CropSpec fromJson(Map<String, Object?> j) => CropSpec(
@@ -180,6 +186,7 @@ RgbaImage cropRgba(RgbaImage src, int x, int y, int w, int h) {
 /// Döndürme + kırpma uygular ve normalize kadrajı üretir (en fazla [maxEdge]).
 RgbaImage applyCrop(RgbaImage working, CropSpec crop, {int maxEdge = kNormalizedMaxEdge}) {
   final rotated = rotateQuarter(working, crop.quarterTurns);
+  if (crop.padded) return _padCrop(rotated, crop, maxEdge);
   var x = (crop.left * rotated.width).round().clamp(0, rotated.width - 1);
   var y = (crop.top * rotated.height).round().clamp(0, rotated.height - 1);
   var w = (crop.width * rotated.width).round().clamp(1, rotated.width - x);
@@ -191,6 +198,27 @@ RgbaImage applyCrop(RgbaImage working, CropSpec crop, {int maxEdge = kNormalized
     out = downscaleArea(out.pixels, w, h, 4, (w * s).round().clamp(1, maxEdge), (h * s).round().clamp(1, maxEdge));
   }
   return out;
+}
+
+/// Fotoğrafın dışına taşan çerçeve: taşan yer saydam kalır. Fotoğraf önce küçültülür, sonra yerleştirilir;
+/// böylece ara bellek çerçevenin büyüklüğüne bağlı değildir ve kenar pikselleri saydamla karışmaz.
+RgbaImage _padCrop(RgbaImage src, CropSpec crop, int maxEdge) {
+  final fw = math.max(1.0, crop.width * src.width), fh = math.max(1.0, crop.height * src.height);
+  final fx = crop.left * src.width, fy = crop.top * src.height;
+  final s = math.min(1.0, maxEdge / math.max(fw, fh));
+  final ow = (fw * s).round().clamp(1, maxEdge), oh = (fh * s).round().clamp(1, maxEdge);
+  final out = Uint8List(ow * oh * 4);
+  final x0 = fx.round().clamp(0, src.width), x1 = (fx + fw).round().clamp(0, src.width);
+  final y0 = fy.round().clamp(0, src.height), y1 = (fy + fh).round().clamp(0, src.height);
+  if (x1 <= x0 || y1 <= y0) return RgbaImage(ow, oh, out);
+  var part = cropRgba(src, x0, y0, x1 - x0, y1 - y0);
+  final pw = (part.width * s).round().clamp(1, ow), ph = (part.height * s).round().clamp(1, oh);
+  if (pw != part.width || ph != part.height) part = downscaleArea(part.pixels, part.width, part.height, 4, pw, ph);
+  final dx = ((x0 - fx) * s).round().clamp(0, ow - pw), dy = ((y0 - fy) * s).round().clamp(0, oh - ph);
+  for (var y = 0; y < ph; y++) {
+    out.setRange(((dy + y) * ow + dx) * 4, ((dy + y) * ow + dx + pw) * 4, part.pixels, y * pw * 4);
+  }
+  return RgbaImage(ow, oh, out);
 }
 
 /// Normalize kadrajı metadata'sız kodlar. Saydamlık varsa PNG, yoksa JPEG.

@@ -14,6 +14,7 @@ import '../../domain/math_util.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../pattern_engine/image_input.dart';
 import '../../pattern_engine/sampler.dart';
+import '../../renderer/pattern_view.dart' show kFabricLight;
 import '../widgets/common.dart';
 import '../widgets/grid_preview.dart' show paintFocusFrame;
 import 'setup_screen.dart';
@@ -42,11 +43,23 @@ const _aspects = <(String, double?)>[
 
 class _CropScreenState extends State<CropScreen> {
   WorkingImage? _working;
+
+  /// Bir kez hesaplanır: her sürükleme karesinde bütün pikselleri yeniden taramamak için.
+  bool _hasAlpha = false;
   RgbaImage? _rotated;
   ui.Image? _display;
   Object? _error;
   int _turns = 0;
   int _aspectIndex = 0;
+
+  /// Fotoğraf seçilen orana uymayınca: kırpmak yerine çevresine boşluk ekle.
+  bool _pad = false;
+
+  /// Boşluk eklerken fotoğraf, çerçeveye tam sığan boyunun en az bu kadarına küçülebilir.
+  static const _padMinScale = 0.5;
+
+  /// Özgün oranda sığdırınca hiç boşluk kalmaz; "boşluk ekle" yine de görünür bir pay bıraksın.
+  static const _padOriginalScale = 0.9;
   TransparentMode _transparent = TransparentMode.empty;
   int _bg = 0xFFFFFF;
   bool _keepFull = false;
@@ -92,6 +105,7 @@ class _CropScreenState extends State<CropScreen> {
       _restore = null;
     } else {
       _aspectIndex = idx;
+      _pad = c.padded;
     }
   }
 
@@ -112,6 +126,7 @@ class _CropScreenState extends State<CropScreen> {
       final w = await engine.decodeWorking(widget.bytes);
       if (!mounted) return;
       _working = w;
+      _hasAlpha = w.image.hasTransparency;
       await _applyRotation();
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -158,34 +173,37 @@ class _CropScreenState extends State<CropScreen> {
     return Rect.fromCenter(center: view.center(Offset.zero), width: w, height: h);
   }
 
-  double _minScale(Rect frame) {
+  /// Kırpmada fotoğraf çerçeveyi tam kaplar; boşluk eklemede tamamı çerçeveye sığar.
+  double _fitScale(Rect frame) {
     final r = _rotated!;
-    return math.max(frame.width / r.width, frame.height / r.height);
+    final x = frame.width / r.width, y = frame.height / r.height;
+    return _pad ? math.min(x, y) : math.max(x, y);
   }
+
+  double _minScale(Rect frame) => _fitScale(frame) * (_pad ? _padMinScale : 1);
 
   void _clamp(Rect frame) {
     final r = _rotated!;
     _scale = math.max(_scale, _minScale(frame));
     final w = r.width * _scale, h = r.height * _scale;
-    _offset = Offset(clampSpan(_offset.dx, frame.right - w, frame.left), clampSpan(_offset.dy, frame.bottom - h, frame.top));
+    // Çerçeveden küçük fotoğraf (boşluk ekleme) çerçevenin içinde kalır, büyük olan çerçeveyi kaplar.
+    double axis(double v, double a, double b) => _pad ? clampSpan(v, math.min(a, b), math.max(a, b)) : clampSpan(v, a, b);
+    _offset = Offset(axis(_offset.dx, frame.right - w, frame.left), axis(_offset.dy, frame.bottom - h, frame.top));
   }
 
   void _fit(Rect frame) {
     final r = _rotated!;
-    _scale = _minScale(frame);
+    _scale = _fitScale(frame) * (_pad && _aspectIndex == 0 ? _padOriginalScale : 1);
     _offset = Offset(frame.center.dx - r.width * _scale / 2, frame.center.dy - r.height * _scale / 2);
   }
 
   CropSpec _cropSpec(Rect frame) {
     final r = _rotated!;
     final w = r.width * _scale, h = r.height * _scale;
-    return CropSpec(
-      quarterTurns: _turns,
-      left: ((frame.left - _offset.dx) / w).clamp(0, 1),
-      top: ((frame.top - _offset.dy) / h).clamp(0, 1),
-      width: (frame.width / w).clamp(0, 1),
-      height: (frame.height / h).clamp(0, 1),
-    );
+    final left = (frame.left - _offset.dx) / w, top = (frame.top - _offset.dy) / h;
+    final padded = CropSpec(quarterTurns: _turns, left: left, top: top, width: frame.width / w, height: frame.height / h);
+    if (_pad && padded.padded) return padded;
+    return CropSpec(quarterTurns: _turns, left: left.clamp(0, 1), top: top.clamp(0, 1), width: padded.width.clamp(0, 1), height: padded.height.clamp(0, 1));
   }
 
   Future<void> _next() async {
@@ -329,7 +347,7 @@ class _CropScreenState extends State<CropScreen> {
               )
             : null;
         return Semantics(
-          label: _editingFocus ? l.focusHint : l.cropHint,
+          label: _editingFocus ? l.focusHint : (_pad ? l.padHint : l.cropHint),
           child: Listener(
             onPointerSignal: (e) {
               if (e is PointerScrollEvent) {
@@ -366,7 +384,15 @@ class _CropScreenState extends State<CropScreen> {
               }),
               child: CustomPaint(
                 size: _view,
-                painter: _CropPainter(_display!, _offset, _scale, frame, Theme.of(context).brightness == Brightness.dark, focusRect),
+                painter: _CropPainter(
+                  _display!,
+                  _offset,
+                  _scale,
+                  frame,
+                  Theme.of(context).brightness == Brightness.dark,
+                  focusRect,
+                  _transparent == TransparentMode.fill ? _bg : null,
+                ),
               ),
             ),
           ),
@@ -376,7 +402,6 @@ class _CropScreenState extends State<CropScreen> {
   }
 
   Widget _controls(AppLocalizations l) {
-    final hasAlpha = _working?.image.hasTransparency ?? false;
     final pro = AppScope.of(context).limits.protectMask;
     return SafeArea(
       top: false,
@@ -385,7 +410,7 @@ class _CropScreenState extends State<CropScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_working?.assumedSrgb ?? false) ...[NoticeBox(text: l.colorProfileAssumed), const SizedBox(height: 8)],
-          Text(l.cropHint, style: Theme.of(context).textTheme.bodySmall),
+          Text(_pad ? l.padHint : l.cropHint, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 6),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -406,9 +431,27 @@ class _CropScreenState extends State<CropScreen> {
               ],
             ),
           ),
-          if (hasAlpha) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final pad in const [false, true])
+                ChoiceChip(
+                  avatar: Icon(pad ? Icons.fit_screen : Icons.crop, size: 18),
+                  showCheckmark: false,
+                  label: Text(pad ? l.padAdd : l.cropTitle),
+                  selected: _pad == pad,
+                  onSelected: (_) => setState(() {
+                    if (_pad != pad) _scale = 0;
+                    _pad = pad;
+                  }),
+                ),
+            ],
+          ),
+          if (_hasAlpha || _pad) ...[
             const SizedBox(height: 6),
-            Text(l.transparentAreas),
+            Text(_hasAlpha ? l.transparentAreas : l.paddedAreas),
             Wrap(
               spacing: 6,
               children: [
@@ -480,7 +523,7 @@ class _CropScreenState extends State<CropScreen> {
 }
 
 class _CropPainter extends CustomPainter {
-  _CropPainter(this.image, this.offset, this.scale, this.frame, this.dark, this.focus);
+  _CropPainter(this.image, this.offset, this.scale, this.frame, this.dark, this.focus, this.fill);
   final ui.Image image;
   final Offset offset;
   final double scale;
@@ -488,9 +531,13 @@ class _CropPainter extends CustomPainter {
   final Rect frame;
   final bool dark;
 
+  /// Boş ve saydam yerlerin rengi; null ise işlenmeden kalır ve kumaş olarak görünür.
+  final int? fill;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = dark ? const Color(0xFF1A1A1A) : const Color(0xFFE9E7E4));
+    _paintEmpty(canvas);
     final dst = Rect.fromLTWH(offset.dx, offset.dy, image.width * scale, image.height * scale);
     canvas.drawImageRect(image, Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()), dst, Paint()..filterQuality = FilterQuality.medium);
     final dim = Path()
@@ -517,9 +564,29 @@ class _CropPainter extends CustomPainter {
     if (f != null) paintFocusFrame(canvas, f);
   }
 
+  /// Fotoğrafın örtmediği yer sonuçta nasıl duracaksa öyle: dolgu rengi ya da delikli kumaş.
+  void _paintEmpty(Canvas canvas) {
+    final c = fill;
+    canvas.drawRect(frame, Paint()..color = c == null ? kFabricLight : Color(0xFF000000 | c));
+    if (c != null) return;
+    const step = 9.0;
+    final holes = <Offset>[
+      for (var y = frame.top + step / 2; y < frame.bottom; y += step)
+        for (var x = frame.left + step / 2; x < frame.right; x += step) Offset(x, y),
+    ];
+    canvas.drawPoints(
+      ui.PointMode.points,
+      holes,
+      Paint()
+        ..color = const Color(0xFFCDC4B4)
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
   @override
   bool shouldRepaint(covariant _CropPainter old) =>
-      old.image != image || old.offset != offset || old.scale != scale || old.frame != frame || old.dark != dark || old.focus != focus;
+      old.image != image || old.offset != offset || old.scale != scale || old.frame != frame || old.dark != dark || old.focus != focus || old.fill != fill;
 }
 
 /// Dosya adından önerilen proje adı. Android fotoğraf seçicisi ve image_picker

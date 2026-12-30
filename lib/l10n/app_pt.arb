@@ -70,7 +70,7 @@
   "sizeByPhysical": "Largura final",
   "widthStitches": "Largura (pontos)",
   "physicalWidth": "Largura ({unit})",
-  "noExceed": "Não ultrapassar esta largura",
+  "noExceed": "Não ultrapassar este tamanho",
   "actualSize": "Real: {w} × {h} {unit}",
   "margin": "Margem por lado ({unit})",
   "patternSizeLabel": "Tamanho do desenho",
@@ -473,5 +473,11 @@
   "parkedHint": "A marca desaparece quando marcar o ponto.",
   "parkRemove": "Remover a marca",
   "a11yParked": "linha à espera aqui",
-  "showAllCount": "Mostrar tudo ({count})"
+  "showAllCount": "Mostrar tudo ({count})",
+  "padAdd": "Adicionar espaço",
+  "padHint": "A foto fica inteira e o resto da moldura é espaço vazio. Arraste e use dois dedos para a colocar.",
+  "paddedAreas": "Áreas adicionadas",
+  "maxHeight": "Altura máxima ({unit})",
+  "maxHeightHint": "Deixe vazia para limitar apenas a largura.",
+  "limitTooSmall": "O desenho não cabe neste tamanho: precisa de pelo menos {count} pontos de largura."
 }

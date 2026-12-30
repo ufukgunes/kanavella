@@ -239,7 +239,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get noExceed => 'Não ultrapassar esta largura';
+  String get noExceed => 'Não ultrapassar este tamanho';
 
   @override
   String actualSize(Object w, Object h, Object unit) {
@@ -1676,5 +1676,28 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String showAllCount(Object count) {
     return 'Mostrar tudo ($count)';
+  }
+
+  @override
+  String get padAdd => 'Adicionar espaço';
+
+  @override
+  String get padHint =>
+      'A foto fica inteira e o resto da moldura é espaço vazio. Arraste e use dois dedos para a colocar.';
+
+  @override
+  String get paddedAreas => 'Áreas adicionadas';
+
+  @override
+  String maxHeight(Object unit) {
+    return 'Altura máxima ($unit)';
+  }
+
+  @override
+  String get maxHeightHint => 'Deixe vazia para limitar apenas a largura.';
+
+  @override
+  String limitTooSmall(Object count) {
+    return 'O desenho não cabe neste tamanho: precisa de pelo menos $count pontos de largura.';
   }
 }

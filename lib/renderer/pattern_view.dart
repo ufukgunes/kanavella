@@ -14,6 +14,9 @@ import '../domain/math_util.dart';
 part 'pattern_image.dart';
 part 'pattern_overlay.dart';
 
+/// Açık kumaş zemini: işlenmeyen hücreler desende, önizlemede ve kırpma ekranında aynı görünür.
+const kFabricLight = Color(0xFFF3EFE6);
+
 enum PatternViewMode { photo, symbols, fabric, hoop }
 
 /// [select]: tek parmakla dikdörtgen alan seçilir; parmak kalkınca [PatternView.onSelect] çağrılır.
@@ -728,7 +731,6 @@ class _PatternPainter extends CustomPainter {
   /// Verilirse yalnız bu hücreler ilmek olarak, kalanlar soluk renkte çizilir (ilerleme görseli).
   final BitMask? stitched;
 
-  static const _fabricLight = Color(0xFFF3EFE6);
   static const _fabricDark = Color(0xFF2E2E33);
 
   @override
@@ -746,7 +748,7 @@ class _PatternPainter extends CustomPainter {
     final pixel = Paint()..filterQuality = FilterQuality.none;
     final src = Rect.fromLTWH(0, 0, g.width.toDouble(), g.height.toDouble());
     final fabricMode = mode == PatternViewMode.fabric || mode == PatternViewMode.hoop;
-    final fabricColor = darkFabric ? _fabricDark : _fabricLight;
+    final fabricColor = darkFabric ? _fabricDark : kFabricLight;
 
     if (mode == PatternViewMode.hoop) {
       // Kasnak deseni kırpmaz: halka tüm grid'i içine alır.

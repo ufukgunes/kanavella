@@ -238,7 +238,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get noExceed => 'Bu genişliği aşma';
+  String get noExceed => 'Bu ölçüyü aşma';
 
   @override
   String actualSize(Object w, Object h, Object unit) {
@@ -1639,5 +1639,28 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String showAllCount(Object count) {
     return 'Tümünü göster ($count)';
+  }
+
+  @override
+  String get padAdd => 'Boşluk ekle';
+
+  @override
+  String get padHint =>
+      'Fotoğrafın tamamı kalır, çerçevede artan yer boşluk olur. Sürükleyip küçülterek yerleştir.';
+
+  @override
+  String get paddedAreas => 'Eklenen boşluk';
+
+  @override
+  String maxHeight(Object unit) {
+    return 'En fazla yükseklik ($unit)';
+  }
+
+  @override
+  String get maxHeightHint => 'Boş bırakırsan yalnız genişlik sınırlanır.';
+
+  @override
+  String limitTooSmall(Object count) {
+    return 'Desen bu ölçüye sığmıyor: en az $count ilmek genişlik gerekir.';
   }
 }

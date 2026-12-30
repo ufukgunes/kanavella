@@ -239,7 +239,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get noExceed => 'Diese Breite nicht überschreiten';
+  String get noExceed => 'Diese Größe nicht überschreiten';
 
   @override
   String actualSize(Object w, Object h, Object unit) {
@@ -1676,5 +1676,28 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String showAllCount(Object count) {
     return 'Alle anzeigen ($count)';
+  }
+
+  @override
+  String get padAdd => 'Rand ergänzen';
+
+  @override
+  String get padHint =>
+      'Das ganze Foto bleibt; der Rest des Rahmens wird leerer Rand. Zum Platzieren ziehen und zoomen.';
+
+  @override
+  String get paddedAreas => 'Ergänzter Rand';
+
+  @override
+  String maxHeight(Object unit) {
+    return 'Maximale Höhe ($unit)';
+  }
+
+  @override
+  String get maxHeightHint => 'Leer lassen, um nur die Breite zu begrenzen.';
+
+  @override
+  String limitTooSmall(Object count) {
+    return 'Das Muster passt nicht in diese Größe: Es braucht mindestens $count Stiche Breite.';
   }
 }

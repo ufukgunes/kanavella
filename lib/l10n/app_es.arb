@@ -70,7 +70,7 @@
   "sizeByPhysical": "Ancho final",
   "widthStitches": "Ancho (puntadas)",
   "physicalWidth": "Ancho ({unit})",
-  "noExceed": "No superar este ancho",
+  "noExceed": "No superar este tamaño",
   "actualSize": "Real: {w} × {h} {unit}",
   "margin": "Margen por lado ({unit})",
   "patternSizeLabel": "Tamaño del diseño",
@@ -473,5 +473,11 @@
   "parkedHint": "La marca desaparece al marcar la puntada.",
   "parkRemove": "Quitar la marca",
   "a11yParked": "hilo en espera aquí",
-  "showAllCount": "Mostrar todo ({count})"
+  "showAllCount": "Mostrar todo ({count})",
+  "padAdd": "Añadir espacio",
+  "padHint": "La foto queda entera y el resto del marco es espacio vacío. Arrastra y pellizca para colocarla.",
+  "paddedAreas": "Zonas añadidas",
+  "maxHeight": "Altura máxima ({unit})",
+  "maxHeightHint": "Déjala vacía para limitar solo el ancho.",
+  "limitTooSmall": "El diseño no cabe en este tamaño: necesita al menos {count} puntadas de ancho."
 }

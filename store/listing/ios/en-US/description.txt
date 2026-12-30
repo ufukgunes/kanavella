@@ -1,7 +1,7 @@
 Turn a photo of your pet, your family or a place you love into a cross stitch chart, or design a name and a date. Then stitch it with a chart that remembers where you stopped.
 
 FROM PHOTO TO CHART
-• Crop your photo; it is never stretched
+• Crop your photo or add space around it; it is never stretched
 • Choose the fabric count and the finished size in centimeters or inches
 • See the finished size and the fabric to cut before you start
 • Compare three versions side by side: detailed, economic, and only the threads you own

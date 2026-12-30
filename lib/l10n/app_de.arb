@@ -70,7 +70,7 @@
   "sizeByPhysical": "Fertige Breite",
   "widthStitches": "Breite (Stiche)",
   "physicalWidth": "Breite ({unit})",
-  "noExceed": "Diese Breite nicht überschreiten",
+  "noExceed": "Diese Größe nicht überschreiten",
   "actualSize": "Tatsächlich: {w} × {h} {unit}",
   "margin": "Rand je Seite ({unit})",
   "patternSizeLabel": "Motivgröße",
@@ -473,5 +473,11 @@
   "parkedHint": "Die Markierung verschwindet, sobald du den Stich markierst.",
   "parkRemove": "Markierung entfernen",
   "a11yParked": "Faden hier geparkt",
-  "showAllCount": "Alle anzeigen ({count})"
+  "showAllCount": "Alle anzeigen ({count})",
+  "padAdd": "Rand ergänzen",
+  "padHint": "Das ganze Foto bleibt; der Rest des Rahmens wird leerer Rand. Zum Platzieren ziehen und zoomen.",
+  "paddedAreas": "Ergänzter Rand",
+  "maxHeight": "Maximale Höhe ({unit})",
+  "maxHeightHint": "Leer lassen, um nur die Breite zu begrenzen.",
+  "limitTooSmall": "Das Muster passt nicht in diese Größe: Es braucht mindestens {count} Stiche Breite."
 }
