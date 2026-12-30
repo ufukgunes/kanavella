@@ -38,14 +38,14 @@ Raster süresi yazılımsal GPU'dan kaynaklanır ve gerçek cihaz yerine geçmez
 
 ## İlerleme videosu (2026-12-30)
 
-`tool/web_video_check.dart`, Chrome, Windows 11 geliştirme makinesi, 48 × 36 desen, 6 saniye (180 kare):
+48 × 36 desen, 6 saniye (180 kare). Hazırlama süresi / dosya boyutu:
 
-| Boyut | Hazırlama | Dosya |
-| --- | --- | --- |
-| 720 × 720 | 1,0 sn | 288 KB |
-| 1080 × 1920 | 2,0 sn | 510 KB |
+| Boyut | Chrome (Windows 11 geliştirme makinesi) | Android öykünücüsü (API 35, GitHub) | iPhone simülatörü (GitHub) |
+| --- | --- | --- | --- |
+| 720 × 720 | 1,0 sn / 288 KB | 3,2–3,6 sn / 950 KB | 4,8 sn / 615 KB |
+| 1080 × 1920 | 2,0 sn / 510 KB | 5,2–6,7 sn / 1443 KB | 13,3 sn / 988 KB |
 
-Gerçek telefonda ölçülmedi; `integration_test/film_device_test.dart` süreleri ve boyutları `build/integration_response_data.json` dosyasına yazar.
+Öykünücü ve simülatör sayıları hata ayıklama derlemesindendir ve paylaşılan sunucuda ölçüldü; telefon hakkında fikir vermez. Gerçek telefonda ölçülmedi. Ölçüm: web için `tool/web_video_check.dart`, cihaz için `integration_test/film_device_test.dart` (sonuç `build/integration_response_data.json`).
 
 ## Bellek
 

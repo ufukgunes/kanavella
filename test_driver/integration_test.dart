@@ -15,6 +15,7 @@ Future<void> main() => integrationDriver(
         ..parent.createSync(recursive: true)
         ..writeAsBytesSync(base64Decode(bytes as String));
     }
-    await writeResponseData(data);
+    // Ölçümü olmayan test önceki testin sonucunu silmesin.
+    if (data != null && data.isNotEmpty) await writeResponseData(data);
   },
 );
