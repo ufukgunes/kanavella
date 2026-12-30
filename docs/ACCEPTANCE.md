@@ -1,4 +1,4 @@
-# Kabul testleri raporu (K01–K31)
+# Kabul testleri raporu (K01–K32)
 
 Tarih: 2026-12-30 (ilk rapor 2026-12-20) · Flutter 3.50.1 · Windows 11 geliştirme makinesi; Android öykünücüsü (Pixel 7 profili, API 35) ve başsız Chrome.
 Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçti**, **Kısmen** (otomatik kısım geçti, bir bölümü elle/cihazda doğrulanmadı), **Çalıştırılamadı**.
@@ -36,6 +36,7 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | K29 | Toplu yedekte bozuk parça, ücretsiz sınır, dolu depolama, ikinci kez açma | Geçti | `backup_all_test.dart` K29 | Sağlam projeler gelir, gelmeyenin adı yazılır, cihazdakiler değişmez. Ekranlar 320 × 568, 2× yazı ve Almanca ile denendi. |
 | K30 | İpliği bırak, işle, geri al, yeniden aç, yedekle | Geçti | `parking_test.dart` K30 | İşaret işlenen ilmekte kalkar, geri alınca döner; her yakınlaştırmada görünür ve komşu sembolü örtmez (20 pikselden küçük hücrede iğne komşu hücrelerin üstünde durur). 320 × 568, 2× yazı ve Almanca ile, tam ekranda da denendi. |
 | K31 | Kırpmak yerine boşluk ekle; "bu ölçüyü aşma" iki eksende | Geçti | `padding_test.dart` K31 | Fotoğrafın her pikseli kalır ve esnemez; boş bırakılan kenar işlenmez, dolgu tek renktir, yerleşim yeniden açılınca geri gelir. 13 × 18 cm çerçevede 2:3 fotoğraf 66 × 99 ilmek olur (14 count). 320 × 568, 2× yazı ve Almanca ile de denendi. İki parmakla küçültme gerçek telefonda denenmedi. |
+| K32 | Çerçeve ölçüsünü yaz ya da listeden seç; desen ona sığar | Geçti | `frame_size_test.dart` K32 | 18 × 13 cm çerçeve: 11 count kumaşta 77 × 56, 14 count kumaşta 99 × 71 ilmek; 5 × 7 inç: 70 × 98. Ölçü projede saklanır, kırpma aynı ölçü ve kadrajla açılır, elle değiştirilen boyut korunur. Yanlış değer söylenir. 320 × 568, 2× yazı, Almanca ve ekran klavyesi açıkken de denendi. Gerçek telefonda denenmedi. |
 
 ## Uçtan uca akış
 
@@ -119,7 +120,7 @@ Bilerek açık bırakılanlar: üretim sırasındaki temizliğin değiştirdiği
 | --- | --- |
 | Çalışan kaynak, örnek proje, özgün demo kataloğu, kaynak/izin tablosu | Tamam (`samples/`, README) |
 | README, kurulum ve derleme komutları, bağımlılıklar ve lisanslar | Tamam |
-| K01–K31 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
+| K01–K32 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
 | Android, iOS, web gerçek derleme durumu | Tamam; iOS imzasız derlendi ve simülatörde denendi; gerçek iPhone'da denenmedi |
 | Üretim kataloğunda doğrulanmamış gerçek renk kodu veya demo satın alma yok | Tamam: yalnız "DEMO" etiketli özgün renkler; sürüm derlemesinde test satın alması kabul edilmez |
 | Harici yedek, uygulama kapanması, çevrimdışı kullanım, ücretsiz tam akış | Tamam (öykünücüde) |

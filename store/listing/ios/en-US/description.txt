@@ -3,6 +3,7 @@ Turn a photo of your pet, your family or a place you love into a cross stitch ch
 FROM PHOTO TO CHART
 • Crop your photo or add space around it; it is never stretched
 • Choose the fabric count and the finished size in centimeters or inches
+• Enter the size of your frame and the pattern fits it
 • See the finished size and the fabric to cut before you start
 • Compare three versions side by side: detailed, economic, and only the threads you own
 • Protect eyes, faces or lettering so that clean-up leaves them alone

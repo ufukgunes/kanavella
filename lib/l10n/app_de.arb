@@ -479,5 +479,10 @@
   "paddedAreas": "Ergänzter Rand",
   "maxHeight": "Maximale Höhe ({unit})",
   "maxHeightHint": "Leer lassen, um nur die Breite zu begrenzen.",
-  "limitTooSmall": "Das Muster passt nicht in diese Größe: Es braucht mindestens {count} Stiche Breite."
+  "limitTooSmall": "Das Muster passt nicht in diese Größe: Es braucht mindestens {count} Stiche Breite.",
+  "frameSize": "Rahmengröße",
+  "frameSizeHint": "Gib das sichtbare Innenmaß des Rahmens ein. Das Muster wird nicht größer.",
+  "physicalHeight": "Höhe ({unit})",
+  "swapSides": "Breite und Höhe tauschen",
+  "sizeRange": "Gib einen Wert von {min} bis {max} {unit} ein."
 }

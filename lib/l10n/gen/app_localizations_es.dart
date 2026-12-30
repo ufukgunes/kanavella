@@ -1698,4 +1698,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String limitTooSmall(Object count) {
     return 'El diseño no cabe en este tamaño: necesita al menos $count puntadas de ancho.';
   }
+
+  @override
+  String get frameSize => 'Tamaño del marco';
+
+  @override
+  String get frameSizeHint =>
+      'Escribe la medida interior visible del marco. El diseño no la superará.';
+
+  @override
+  String physicalHeight(Object unit) {
+    return 'Altura ($unit)';
+  }
+
+  @override
+  String get swapSides => 'Intercambiar ancho y alto';
+
+  @override
+  String sizeRange(Object min, Object max, Object unit) {
+    return 'Escribe un valor entre $min y $max $unit.';
+  }
 }

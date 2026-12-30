@@ -8,6 +8,7 @@ import '../pattern_engine/palette_builder.dart';
 import '../pattern_engine/sampler.dart';
 import 'fabric.dart';
 import 'focus_region.dart';
+import 'frame_size.dart';
 import 'grid.dart';
 import 'ids.dart';
 import 'thread.dart';
@@ -36,6 +37,7 @@ class GenerationSettings {
     this.engineVersion = 1,
     this.crop,
     this.focus,
+    this.frame,
     this.adjust = PhotoAdjust.none,
   });
 
@@ -57,6 +59,9 @@ class GenerationSettings {
 
   /// Temizlemeden korunan odak bölgesi (kadraja göre); yeniden üretimde aynı yere düşer.
   final FocusRegion? focus;
+
+  /// Kırpma ekranında yazılan çerçeve ölçüsü; kadrajın oranı hazır listedense null.
+  final FrameSize? frame;
 
   /// Fotoğraf ayarı (parlaklık, karşıtlık, doygunluk); yeniden üretimde aynen uygulanır.
   final PhotoAdjust adjust;
@@ -80,6 +85,7 @@ class GenerationSettings {
     int? engineVersion,
     CropSpec? crop,
     FocusRegion? focus,
+    FrameSize? frame,
     PhotoAdjust? adjust,
   }) => GenerationSettings(
     cols: cols ?? this.cols,
@@ -98,6 +104,7 @@ class GenerationSettings {
     engineVersion: engineVersion ?? this.engineVersion,
     crop: crop ?? this.crop,
     focus: focus ?? this.focus,
+    frame: frame ?? this.frame,
     adjust: adjust ?? this.adjust,
   );
 
@@ -118,6 +125,7 @@ class GenerationSettings {
     'engineVersion': engineVersion,
     if (crop != null) 'crop': crop!.toJson(),
     if (focus != null) 'focus': focus!.toJson(),
+    if (frame != null) 'frame': frame!.toJson(),
     if (!adjust.isNeutral) 'adjust': adjust.toJson(),
   };
 
@@ -138,6 +146,7 @@ class GenerationSettings {
     engineVersion: (j['engineVersion'] as num?)?.toInt() ?? 1,
     crop: j['crop'] == null ? null : CropSpec.fromJson((j['crop'] as Map).cast<String, Object?>()),
     focus: FocusRegion.fromJson(j['focus']),
+    frame: FrameSize.fromJson(j['frame']),
     adjust: PhotoAdjust.fromJson(j['adjust']),
   );
 }

@@ -1663,4 +1663,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String limitTooSmall(Object count) {
     return 'Desen bu ölçüye sığmıyor: en az $count ilmek genişlik gerekir.';
   }
+
+  @override
+  String get frameSize => 'Çerçeve ölçüsü';
+
+  @override
+  String get frameSizeHint =>
+      'Çerçevenin görünen iç ölçüsünü yaz. Desen bu ölçüyü aşmaz.';
+
+  @override
+  String physicalHeight(Object unit) {
+    return 'Yükseklik ($unit)';
+  }
+
+  @override
+  String get swapSides => 'Yatay/dikey çevir';
+
+  @override
+  String sizeRange(Object min, Object max, Object unit) {
+    return '$min–$max $unit arasında bir değer yaz.';
+  }
 }

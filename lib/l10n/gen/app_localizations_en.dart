@@ -1693,4 +1693,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String limitTooSmall(Object count) {
     return 'The pattern does not fit this size: it needs a width of at least $count stitches.';
   }
+
+  @override
+  String get frameSize => 'Frame size';
+
+  @override
+  String get frameSizeHint =>
+      'Enter the visible inner size of the frame. The pattern will not exceed it.';
+
+  @override
+  String physicalHeight(Object unit) {
+    return 'Height ($unit)';
+  }
+
+  @override
+  String get swapSides => 'Swap width and height';
+
+  @override
+  String sizeRange(Object min, Object max, Object unit) {
+    return 'Enter a value from $min to $max $unit.';
+  }
 }

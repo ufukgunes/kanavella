@@ -10,12 +10,15 @@ import '../../adapters/engine/engine_runner.dart';
 import '../../app/project_controller.dart';
 import '../../app/scope.dart';
 import '../../domain/focus_region.dart';
+import '../../domain/fabric.dart';
+import '../../domain/frame_size.dart';
 import '../../domain/math_util.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../pattern_engine/image_input.dart';
 import '../../pattern_engine/sampler.dart';
 import '../../renderer/pattern_view.dart' show kFabricLight;
 import '../widgets/common.dart';
+import '../widgets/frame_size_dialog.dart';
 import '../widgets/grid_preview.dart' show paintFocusFrame;
 import 'setup_screen.dart';
 
@@ -41,6 +44,9 @@ const _aspects = <(String, double?)>[
   ('4:5', 4 / 5),
 ];
 
+/// Oran listeden değil, yazılan çerçeve ölçüsünden gelir.
+const _frameAspect = -1;
+
 class _CropScreenState extends State<CropScreen> {
   WorkingImage? _working;
 
@@ -52,14 +58,17 @@ class _CropScreenState extends State<CropScreen> {
   int _turns = 0;
   int _aspectIndex = 0;
 
+  /// Kullanıcının yazdığı çerçeve ölçüsü; başka oran seçilse de pencerede hatırlanır.
+  FrameSize? _frameSize;
+
   /// Fotoğraf seçilen orana uymayınca: kırpmak yerine çevresine boşluk ekle.
   bool _pad = false;
 
   /// Boşluk eklerken fotoğraf, çerçeveye tam sığan boyunun en az bu kadarına küçülebilir.
   static const _padMinScale = 0.5;
 
-  /// Özgün oranda sığdırınca hiç boşluk kalmaz; "boşluk ekle" yine de görünür bir pay bıraksın.
-  static const _padOriginalScale = 0.9;
+  /// Çerçeve fotoğrafla aynı orandaysa sığdırınca hiç boşluk kalmaz; "boşluk ekle" yine de görünür bir pay bıraksın.
+  static const _padSameRatioScale = 0.9;
   TransparentMode _transparent = TransparentMode.empty;
   int _bg = 0xFFFFFF;
   bool _keepFull = false;
@@ -100,6 +109,18 @@ class _CropScreenState extends State<CropScreen> {
     if (c == null) return;
     final a = (c.width * r.width) / (c.height * r.height);
     bool near(double x) => (a / x - 1).abs() < 0.02;
+    final f = widget.existing?.rev.settings.frame;
+    if (f != null) {
+      // Başka bir fotoğraf seçildiyse kadraj baştan sığdırılır ama çerçevenin ölçüsü aynı kalır.
+      _frameSize = f;
+      _aspectIndex = _frameAspect;
+      if (near(f.aspect)) {
+        _pad = c.padded;
+      } else {
+        _restore = null;
+      }
+      return;
+    }
     final idx = near(r.width / r.height) ? 0 : _aspects.indexWhere((e) => e.$2 != null && near(e.$2!));
     if (idx < 0) {
       _restore = null;
@@ -156,7 +177,7 @@ class _CropScreenState extends State<CropScreen> {
   }
 
   double get _aspect {
-    final a = _aspects[_aspectIndex].$2;
+    final a = _aspectIndex == _frameAspect ? _frameSize?.aspect : _aspects[_aspectIndex].$2;
     if (a != null) return a;
     final r = _rotated;
     return r == null ? 1 : r.width / r.height;
@@ -193,7 +214,8 @@ class _CropScreenState extends State<CropScreen> {
 
   void _fit(Rect frame) {
     final r = _rotated!;
-    _scale = _fitScale(frame) * (_pad && _aspectIndex == 0 ? _padOriginalScale : 1);
+    final sameRatio = (r.width / r.height / _aspect - 1).abs() < 0.02;
+    _scale = _fitScale(frame) * (_pad && sameRatio ? _padSameRatioScale : 1);
     _offset = Offset(frame.center.dx - r.width * _scale / 2, frame.center.dy - r.height * _scale / 2);
   }
 
@@ -204,6 +226,17 @@ class _CropScreenState extends State<CropScreen> {
     final padded = CropSpec(quarterTurns: _turns, left: left, top: top, width: frame.width / w, height: frame.height / h);
     if (_pad && padded.padded) return padded;
     return CropSpec(quarterTurns: _turns, left: left.clamp(0, 1), top: top.clamp(0, 1), width: padded.width.clamp(0, 1), height: padded.height.clamp(0, 1));
+  }
+
+  Future<void> _pickFrame() async {
+    final r = _rotated!;
+    final f = await showFrameSizeDialog(context, initial: _frameSize, landscape: r.width > r.height);
+    if (f == null || !mounted || (f == _frameSize && _aspectIndex == _frameAspect)) return;
+    setState(() {
+      _frameSize = f;
+      _aspectIndex = _frameAspect;
+      _scale = 0;
+    });
   }
 
   Future<void> _next() async {
@@ -233,6 +266,8 @@ class _CropScreenState extends State<CropScreen> {
             fullSource: full,
             crop: crop,
             focus: _focusOn ? _focus : null,
+            frame: _aspectIndex == _frameAspect ? _frameSize : null,
+            fitToFrame: true,
             transparentMode: _transparent,
             backgroundRgb: _bg,
             suggestedName: existing?.project.name ?? projectNameFromFile(widget.fileName, l.defaultProjectName),
@@ -416,7 +451,7 @@ class _CropScreenState extends State<CropScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (var i = 0; i < _aspects.length; i++)
+                for (var i = 0; i < _aspects.length; i++) ...[
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
@@ -428,6 +463,8 @@ class _CropScreenState extends State<CropScreen> {
                       }),
                     ),
                   ),
+                  if (i == 0) Padding(padding: const EdgeInsets.only(right: 6), child: _frameChip(l)),
+                ],
               ],
             ),
           ),
@@ -518,6 +555,21 @@ class _CropScreenState extends State<CropScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  /// Her dokunuş pencereyi açar: ölçü hem ilk kez yazılır hem sonradan değiştirilir.
+  Widget _frameChip(AppLocalizations l) {
+    final f = _frameSize;
+    final unit = AppScope.of(context).unit;
+    String side(double cm) => fmtInput(context, FabricCalc.toUnit(cm, unit));
+    return ChoiceChip(
+      avatar: const Icon(Icons.aspect_ratio, size: 18),
+      showCheckmark: false,
+      label: Text(f == null ? l.frameSize : '${side(f.widthCm)} × ${side(f.heightCm)} ${unitLabel(l, unit)}'),
+      tooltip: f == null ? null : l.frameSize,
+      selected: _aspectIndex == _frameAspect,
+      onSelected: (_) => _pickFrame(),
     );
   }
 }

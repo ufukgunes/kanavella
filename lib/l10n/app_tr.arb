@@ -479,5 +479,10 @@
   "paddedAreas": "Eklenen boşluk",
   "maxHeight": "En fazla yükseklik ({unit})",
   "maxHeightHint": "Boş bırakırsan yalnız genişlik sınırlanır.",
-  "limitTooSmall": "Desen bu ölçüye sığmıyor: en az {count} ilmek genişlik gerekir."
+  "limitTooSmall": "Desen bu ölçüye sığmıyor: en az {count} ilmek genişlik gerekir.",
+  "frameSize": "Çerçeve ölçüsü",
+  "frameSizeHint": "Çerçevenin görünen iç ölçüsünü yaz. Desen bu ölçüyü aşmaz.",
+  "physicalHeight": "Yükseklik ({unit})",
+  "swapSides": "Yatay/dikey çevir",
+  "sizeRange": "{min}–{max} {unit} arasında bir değer yaz."
 }

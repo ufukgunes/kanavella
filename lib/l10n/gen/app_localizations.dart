@@ -2917,6 +2917,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The pattern does not fit this size: it needs a width of at least {count} stitches.'**
   String limitTooSmall(Object count);
+
+  /// No description provided for @frameSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame size'**
+  String get frameSize;
+
+  /// No description provided for @frameSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the visible inner size of the frame. The pattern will not exceed it.'**
+  String get frameSizeHint;
+
+  /// No description provided for @physicalHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height ({unit})'**
+  String physicalHeight(Object unit);
+
+  /// No description provided for @swapSides.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap width and height'**
+  String get swapSides;
+
+  /// No description provided for @sizeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value from {min} to {max} {unit}.'**
+  String sizeRange(Object min, Object max, Object unit);
 }
 
 class _AppLocalizationsDelegate

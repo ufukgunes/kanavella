@@ -236,6 +236,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
           source: img,
           encodedSource: bytes!,
           focus: s.focus,
+          frame: s.frame,
           recropped: full != null,
           crop: s.crop,
           transparentMode: s.transparentMode,

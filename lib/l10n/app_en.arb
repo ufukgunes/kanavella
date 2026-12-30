@@ -589,5 +589,17 @@
   "paddedAreas": "Added space",
   "maxHeight": "Maximum height ({unit})",
   "maxHeightHint": "Leave empty to limit only the width.",
-  "limitTooSmall": "The pattern does not fit this size: it needs a width of at least {count} stitches."
+  "limitTooSmall": "The pattern does not fit this size: it needs a width of at least {count} stitches.",
+  "frameSize": "Frame size",
+  "frameSizeHint": "Enter the visible inner size of the frame. The pattern will not exceed it.",
+  "physicalHeight": "Height ({unit})",
+  "swapSides": "Swap width and height",
+  "sizeRange": "Enter a value from {min} to {max} {unit}.",
+  "@sizeRange": {
+    "placeholders": {
+      "min": {},
+      "max": {},
+      "unit": {}
+    }
+  }
 }

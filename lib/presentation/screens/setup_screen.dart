@@ -10,6 +10,7 @@ import '../../catalog/demo_catalog.dart';
 import '../../domain/access.dart';
 import '../../domain/focus_region.dart';
 import '../../domain/fabric.dart';
+import '../../domain/frame_size.dart';
 import '../../domain/inventory.dart';
 import '../../domain/project.dart';
 import '../../domain/thread.dart';
@@ -39,6 +40,8 @@ class SetupScreen extends StatefulWidget {
     this.existing,
     this.initial,
     this.focus,
+    this.frame,
+    this.fitToFrame = false,
     this.recropped = false,
   });
 
@@ -56,6 +59,12 @@ class SetupScreen extends StatefulWidget {
 
   /// Kırpma ekranında seçilen odak bölgesi (temizlemeden korunur; Pro, ücretsizde önizleme).
   final FocusRegion? focus;
+
+  /// Kırpma ekranında yazılan çerçeve ölçüsü; projeyle saklanır.
+  final FrameSize? frame;
+
+  /// Desen boyutu [frame] ölçüsüne göre kurulur (kırpma ekranından gelince). Değilse projenin boyutu korunur.
+  final bool fitToFrame;
 
   /// Mevcut projenin kadrajı değişti: [source] yeni kadrajdır ve sonuçla birlikte saklanır.
   final bool recropped;
@@ -139,6 +148,39 @@ class _SetupScreenState extends State<SetupScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _regenerate());
   }
 
+  bool _frameApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_frameApplied) return;
+    _frameApplied = true;
+    _applyFrame();
+  }
+
+  /// Çerçeve ölçüsü varsa boyut kendiliğinden dolar: genişlik ve en fazla yükseklik, "bu ölçüyü aşma" açık.
+  void _applyFrame() {
+    final f = widget.frame;
+    if (f == null) return;
+    final unit = AppScope.read(context).unit;
+    final before = _width, physical = _physical;
+    _noExceed = true;
+    _physical = FabricCalc.toUnit(f.widthCm, unit);
+    _maxHeight = FabricCalc.toUnit(f.heightCm, unit);
+    _applyPhysical(unit);
+    if (!widget.fitToFrame && _width != before) {
+      // Boyut sonradan elle değiştirilmiş: açılışta kullanıcının boyutu değişmez.
+      _width = before;
+      _physical = physical;
+      _maxHeight = null;
+      _noExceed = _limitTooSmall = false;
+      return;
+    }
+    _sizeMode = SizeMode.physical;
+    _physCtl.text = fmtInput(context, _physical);
+    _maxHeightCtl.text = fmtInput(context, _maxHeight!);
+  }
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -163,6 +205,7 @@ class _SetupScreenState extends State<SetupScreen> {
     backgroundRgb: widget.backgroundRgb,
     crop: widget.crop,
     focus: _focus,
+    frame: widget.frame,
     adjust: _adjust,
     catalogVersion: AppScope.read(context).ownColors ? 'user-list' : kDemoCatalogInfo.version,
   );
@@ -249,7 +292,7 @@ class _SetupScreenState extends State<SetupScreen> {
       if (_cleanup == CleanupLevel.easy) _cleanup = CleanupLevel.balanced;
       _focus = null;
       _physical = FabricCalc.toUnit(FabricCalc.finishedCm(_width, _count), unit);
-      _physCtl.text = _physical.toStringAsFixed(1);
+      _physCtl.text = fmtInput(context, _physical, decimals: 1);
     });
     _regenerate(saveAfter: true);
   }
@@ -415,7 +458,7 @@ class _SetupScreenState extends State<SetupScreen> {
           onSelectionChanged: (s) => setState(() {
             _sizeMode = s.first;
             _physical = FabricCalc.toUnit(FabricCalc.finishedCm(_width, _count), unit);
-            _physCtl.text = _physical.toStringAsFixed(1);
+            _physCtl.text = fmtInput(context, _physical, decimals: 1);
             // İlmek kipinde büyütülen desen, ekranda duran sınıra yeniden uydurulur.
             if (_sizeMode == SizeMode.physical && _noExceed) {
               final before = _width;

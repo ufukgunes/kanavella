@@ -1700,4 +1700,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String limitTooSmall(Object count) {
     return 'Das Muster passt nicht in diese Größe: Es braucht mindestens $count Stiche Breite.';
   }
+
+  @override
+  String get frameSize => 'Rahmengröße';
+
+  @override
+  String get frameSizeHint =>
+      'Gib das sichtbare Innenmaß des Rahmens ein. Das Muster wird nicht größer.';
+
+  @override
+  String physicalHeight(Object unit) {
+    return 'Höhe ($unit)';
+  }
+
+  @override
+  String get swapSides => 'Breite und Höhe tauschen';
+
+  @override
+  String sizeRange(Object min, Object max, Object unit) {
+    return 'Gib einen Wert von $min bis $max $unit ein.';
+  }
 }

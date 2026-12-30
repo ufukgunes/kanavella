@@ -355,7 +355,9 @@ void main() {
     await tester.tap(find.text('Change crop'));
     await _until(tester, () => find.text('1:1').evaluate().isNotEmpty, reason: 'kırpma ekranı açılmalı');
     expect(find.text('Keep the whole photo'), findsNothing, reason: 'mevcut projede yeniden sorulmaz');
-    // Kare kadraj seç ve devam et.
+    // Kare kadraj seç ve devam et (oran satırı yatay kayar).
+    await tester.ensureVisible(find.text('1:1'));
+    await tester.pump();
     await tester.tap(find.text('1:1'));
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Next'));

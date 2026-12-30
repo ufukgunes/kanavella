@@ -37,6 +37,14 @@ String fmtNum(BuildContext context, num v, {int decimals = 0}) {
   return f.format(v);
 }
 
+/// Yazı kutusuna konacak sayı: yerel ondalık işareti; gereksiz sıfır ve binlik ayırıcı yok.
+String fmtInput(BuildContext context, num v, {int decimals = 2}) {
+  final f = NumberFormat.decimalPattern(Localizations.localeOf(context).toString())
+    ..turnOffGrouping()
+    ..maximumFractionDigits = decimals;
+  return f.format(v);
+}
+
 /// İlerleme yüzdesi her ekranda aynı: aşağı yuvarlanır (bitmeden %100 görünmez),
 /// ondalık yalnız gerekiyorsa gösterilir (0, 12,3, 100).
 String progressLabel(BuildContext context, double fraction) {

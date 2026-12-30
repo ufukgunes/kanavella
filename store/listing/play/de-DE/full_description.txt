@@ -3,6 +3,7 @@ Mach aus einem Foto deines Haustiers, deiner Familie oder eines Lieblingsorts ei
 VOM FOTO ZUR VORLAGE
 • Foto zuschneiden oder mit Rand ergänzen; es wird nie verzerrt
 • Stoffdichte und fertige Größe in Zentimetern oder Zoll wählen
+• Rahmengröße eingeben, und das Muster passt hinein
 • Fertige Größe und Stoffzuschnitt vor dem Start sehen
 • Drei Varianten nebeneinander vergleichen: detailliert, sparsam, nur vorhandene Garne
 • Augen, Gesichter oder Schrift schützen, damit die Bereinigung sie nicht verändert

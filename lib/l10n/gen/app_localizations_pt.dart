@@ -1700,4 +1700,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String limitTooSmall(Object count) {
     return 'O desenho não cabe neste tamanho: precisa de pelo menos $count pontos de largura.';
   }
+
+  @override
+  String get frameSize => 'Tamanho da moldura';
+
+  @override
+  String get frameSizeHint =>
+      'Escreva a medida interior visível da moldura. O desenho não a ultrapassa.';
+
+  @override
+  String physicalHeight(Object unit) {
+    return 'Altura ($unit)';
+  }
+
+  @override
+  String get swapSides => 'Trocar largura e altura';
+
+  @override
+  String sizeRange(Object min, Object max, Object unit) {
+    return 'Escreva um valor entre $min e $max $unit.';
+  }
 }

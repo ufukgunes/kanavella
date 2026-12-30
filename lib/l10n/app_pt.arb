@@ -479,5 +479,10 @@
   "paddedAreas": "Áreas adicionadas",
   "maxHeight": "Altura máxima ({unit})",
   "maxHeightHint": "Deixe vazia para limitar apenas a largura.",
-  "limitTooSmall": "O desenho não cabe neste tamanho: precisa de pelo menos {count} pontos de largura."
+  "limitTooSmall": "O desenho não cabe neste tamanho: precisa de pelo menos {count} pontos de largura.",
+  "frameSize": "Tamanho da moldura",
+  "frameSizeHint": "Escreva a medida interior visível da moldura. O desenho não a ultrapassa.",
+  "physicalHeight": "Altura ({unit})",
+  "swapSides": "Trocar largura e altura",
+  "sizeRange": "Escreva um valor entre {min} e {max} {unit}."
 }

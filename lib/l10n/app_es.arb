@@ -479,5 +479,10 @@
   "paddedAreas": "Zonas añadidas",
   "maxHeight": "Altura máxima ({unit})",
   "maxHeightHint": "Déjala vacía para limitar solo el ancho.",
-  "limitTooSmall": "El diseño no cabe en este tamaño: necesita al menos {count} puntadas de ancho."
+  "limitTooSmall": "El diseño no cabe en este tamaño: necesita al menos {count} puntadas de ancho.",
+  "frameSize": "Tamaño del marco",
+  "frameSizeHint": "Escribe la medida interior visible del marco. El diseño no la superará.",
+  "physicalHeight": "Altura ({unit})",
+  "swapSides": "Intercambiar ancho y alto",
+  "sizeRange": "Escribe un valor entre {min} y {max} {unit}."
 }
