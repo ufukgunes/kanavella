@@ -6,6 +6,7 @@ import '../../catalog/demo_catalog.dart';
 import '../../domain/fabric.dart';
 import '../widgets/common.dart';
 import '../widgets/paywall.dart';
+import 'backup_screen.dart';
 import 'privacy_screen.dart';
 
 const _languageNames = {'tr': 'Türkçe', 'en': 'English', 'de': 'Deutsch', 'es': 'Español', 'pt': 'Português'};
@@ -87,6 +88,19 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 if (app.canPurchaseHere) TextButton.icon(onPressed: app.restorePurchases, icon: const Icon(Icons.restore), label: Text(l.restorePurchases)),
               ],
+            ),
+            const Divider(height: 32),
+            Text(l.backupScreenTitle, style: title),
+            const SizedBox(height: 6),
+            Text(l.backupAllIntro),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BackupScreen())),
+                icon: const Icon(Icons.backup_outlined),
+                label: Text(l.menuBackupAll),
+              ),
             ),
             const Divider(height: 32),
             Text(l.privacy, style: title),

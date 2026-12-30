@@ -23,7 +23,7 @@ Android için Android SDK + JDK 21, iOS için macOS + Xcode gerekir.
 ```bash
 flutter run -d chrome            # web
 flutter run -d <android-cihaz>   # Android
-flutter test                     # birim ve bileşen testleri (K01–K27 kapsamı için docs/ACCEPTANCE.md)
+flutter test                     # birim ve bileşen testleri (K01–K29 kapsamı için docs/ACCEPTANCE.md)
 flutter analyze
 dart run tool/release_check.dart    # yayın öncesi denetim ve kalan dış işler
 ```
@@ -90,7 +90,7 @@ Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 | Alan modeli | `lib/domain/` | Grid, iplik, proje/revizyon, ilerleme, işleme günlüğü, kumaş hesapları, envanter, iplik tahmini, erişim sınırları, yetki olayları, CSV |
 | Desen motoru | `lib/pattern_engine/` | sRGB→Lab, CIEDE2000, alan ortalamalı örnekleme, k-means++, iplik eşleme, palet modları, dağınık ilmek temizliği, piksel yazı tipi, metin deseni, görüntü girişi |
 | Katalog | `lib/catalog/` | Özgün demo kataloğu (gerçek iplik kodu değildir) |
-| Depolama | `lib/storage/` | sembast veritabanı, ilerleme olay günlüğü, kontrol noktaları, `.kanavella` yedek biçimi |
+| Depolama | `lib/storage/` | sembast veritabanı, ilerleme olay günlüğü, kontrol noktaları, `.kanavella` yedek biçimi (tek proje ve toplu) |
 | Bağdaştırıcılar | `lib/adapters/` | PDF, dosya seç/kaydet/paylaş, satın alma (mağaza/test/yok), ekranı açık tutma, motor çalıştırıcı (Isolate / web aşamalı) |
 | Uygulama | `lib/app/` | AppController, ProjectController (işaretleme, düzenleme, geri alma, revizyonlar), tema, yerelleştirme |
 | Görünüm | `lib/renderer/`, `lib/presentation/` | Desen çizici (atlas tabanlı sembol çizimi, cetvel, görsel dışa aktarma), ekranlar ve bileşenler |

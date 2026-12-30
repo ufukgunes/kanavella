@@ -362,6 +362,7 @@ class Project {
     this.workLog = const WorkLog(),
     this.doneAtBackup,
     this.thumb,
+    this.originId,
   });
 
   final String id;
@@ -388,6 +389,11 @@ class Project {
 
   /// Günlük ilmek sayıları ve süre tutma; projeyle ve yedekle taşınır.
   WorkLog workLog;
+
+  /// Yedekten gelen projede, yedeklenen ilk projenin kimliği. Aynı yedek ikinci kez açılınca projenin
+  /// cihazda zaten bulunduğu buradan anlaşılır.
+  final String? originId;
+  String get lineageId => originId ?? id;
 
   /// Son yedek alındığında işlenmiş ilmek sayısı.
   int? doneAtBackup;
@@ -428,6 +434,7 @@ class Project {
     if (!workLog.isEmpty) 'workLog': workLog.toJson(),
     if (doneAtBackup != null) 'doneAtBackup': doneAtBackup,
     if (thumb != null) 'thumb': thumb,
+    if (originId != null) 'originId': originId,
   };
 
   static Project fromJson(Map<String, Object?> j) => Project(
@@ -450,6 +457,7 @@ class Project {
     workLog: WorkLog.fromJson(j['workLog']),
     doneAtBackup: (j['doneAtBackup'] as num?)?.toInt(),
     thumb: j['thumb'] is String ? j['thumb'] as String : null,
+    originId: j['originId'] is String ? j['originId'] as String : null,
   );
 }
 

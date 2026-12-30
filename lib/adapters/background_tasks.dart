@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../domain/inventory.dart';
 import '../domain/project.dart';
 import '../storage/backup.dart';
+import '../storage/backup_set.dart';
 import 'pdf_export.dart';
 
 /// Ağır dışa/içe aktarma işleri arayüz iş parçacığı dışında çalışır (web'de aynı iş
@@ -41,4 +43,23 @@ Future<(Uint8List, BackupSummary)> exportVerifiedBackup(BackupJob job) => comput
   return out;
 }
 
-Future<BackupContents> importBackupInBackground(Uint8List bytes) => compute(importBackup, bytes);
+Future<BackupContents> importBackupInBackground(Uint8List bytes, {bool keepOriginal = false}) => compute(_import, (bytes, keepOriginal));
+
+BackupContents _import((Uint8List, bool) j) => importBackup(j.$1, keepOriginal: j.$2);
+
+typedef BackupSetJob = ({List<BackupSetItem> items, List<InventoryEntry> threads, String appVersion});
+
+/// Toplu dosyayı kurar ve geri okuyarak bütün parçaların sağlam çıktığını doğrular.
+Future<Uint8List> buildVerifiedBackupSet(BackupSetJob job) => compute(_backupSet, job);
+
+Uint8List _backupSet(BackupSetJob j) {
+  final bytes = buildBackupSet(items: j.items, threads: j.threads, appVersion: j.appVersion);
+  final back = readBackupSet(bytes);
+  if (back == null || back.items.length != j.items.length || back.items.any((i) => i.damaged) || back.threadsDamaged) {
+    throw const BackupException(BackupError.integrity);
+  }
+  return bytes;
+}
+
+/// Toplu yedekse içeriği, değilse null (tek proje yedeği olarak okunur).
+Future<BackupSetContents?> readBackupSetInBackground(Uint8List bytes) => compute(readBackupSet, bytes);

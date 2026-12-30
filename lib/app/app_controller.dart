@@ -26,6 +26,7 @@ import '../pattern_engine/demo_images.dart';
 import '../pattern_engine/engine.dart';
 import '../pattern_engine/image_input.dart';
 import '../pattern_engine/thumb.dart';
+import '../storage/backup.dart';
 import '../storage/repository.dart';
 
 enum PurchaseNotice { success, pending, failed, cancelled, refunded, restoredNone, unavailable, notConfigured }
@@ -296,17 +297,18 @@ class AppController extends ChangeNotifier {
     return act.first;
   }
 
-  /// Yedeği hatırlatılacak proje: en çok yeni ilmeği birikmiş olan. Kullanıcı ertelediyse null.
-  Project? backupSuggestion([DateTime? now]) {
+  /// Yedeği hatırlatılacak projeler, en çok yeni ilmeği birikmiş olan başta. Kullanıcı ertelediyse boş.
+  List<Project> backupsDue([DateTime? now]) {
     now ??= DateTime.now();
     final until = _backupSnoozedUntil;
-    if (until != null && now.isBefore(until)) return null;
-    final due = [
+    if (until != null && now.isBefore(until)) return const [];
+    return [
       for (final p in projects)
         if (p.needsBackup(now)) p,
     ]..sort((a, b) => (b.doneStitches - (b.doneAtBackup ?? 0)).compareTo(a.doneStitches - (a.doneAtBackup ?? 0)));
-    return due.firstOrNull;
   }
+
+  Project? backupSuggestion([DateTime? now]) => backupsDue(now).firstOrNull;
 
   Future<void> snoozeBackupSuggestion([DateTime? now]) async {
     _backupSnoozedUntil = (now ?? DateTime.now()).toUtc().add(Project.kBackupAfter);
@@ -474,6 +476,28 @@ class AppController extends ChangeNotifier {
     return added;
   }
 
+  /// Toplu yedekten gelen iplikler: yalnız listede olmayanlar eklenir, var olan kayıt değişmez.
+  /// Dönen değer: eklenen ve ücretsiz sınıra takılan iplik sayısı.
+  Future<(int added, int skipped)> addMissingInventory(List<InventoryEntry> entries) async {
+    final missing = missingInventory(entries);
+    final max = limits.maxInventory;
+    final room = max == null ? missing.length : (max - inventory.length).clamp(0, missing.length);
+    if (room > 0) {
+      await repo.replaceInventory([...inventory, ...missing.take(room)]);
+      inventory = await repo.listInventory();
+      notifyListeners();
+    }
+    return (room, missing.length - room);
+  }
+
+  List<InventoryEntry> missingInventory(List<InventoryEntry> entries) {
+    final have = {for (final e in inventory) e.key};
+    return [
+      for (final e in entries)
+        if (!have.contains(e.key)) e,
+    ];
+  }
+
   Future<void> undoCsvImport() async {
     final prev = _inventoryBeforeImport;
     if (prev == null) return;
@@ -494,18 +518,23 @@ class AppController extends ChangeNotifier {
       c.project.status = ProjectStatus.archived;
       archived = true;
     }
-    final active = c.revisions.firstWhere((r) => r.id == c.project.activeRevisionId);
-    c.project.totalStitches = active.grid.stitchCount;
-    c.project.doneStitches = _done(active);
-    c.project.colorCount = active.palette.length;
-    c.project.doneAtBackup = c.project.doneStitches; // bu hâli zaten bir yedek dosyasında duruyor
-    c.project.thumb = patternThumb(active.grid, [for (final p in active.palette) p.thread.rgb]);
-    await repo.importProject(c.project, c.revisions, source: c.source, view: c.view);
+    await addImported(c);
     await refreshProjects();
     return (c.project, archived);
   }
 
-  int _done(PatternRevision r) {
+  /// İçe aktarılan projeyi özetiyle birlikte yazar (tek işlem). Listeyi çağıran yeniler.
+  Future<void> addImported(BackupContents c) async {
+    final active = c.revisions.firstWhere((r) => r.id == c.project.activeRevisionId);
+    c.project.totalStitches = active.grid.stitchCount;
+    c.project.doneStitches = doneCount(active);
+    c.project.colorCount = active.palette.length;
+    c.project.doneAtBackup = c.project.doneStitches; // bu hâli zaten bir yedek dosyasında duruyor
+    c.project.thumb = patternThumb(active.grid, [for (final p in active.palette) p.thread.rgb]);
+    await repo.importProject(c.project, c.revisions, source: c.source, view: c.view);
+  }
+
+  static int doneCount(PatternRevision r) {
     var n = 0;
     for (var i = 0; i < r.grid.length; i++) {
       if (r.grid.cells[i] != kEmptyCell && r.progress[i]) n++;

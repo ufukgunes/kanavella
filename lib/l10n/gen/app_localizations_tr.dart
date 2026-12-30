@@ -1467,4 +1467,146 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get csvOwnedInFile =>
       'Hangi ipliklerin elinde olduğu ve miktarları dosyadan alınır.';
+
+  @override
+  String get menuBackupAll => 'Tüm projeleri yedekle';
+
+  @override
+  String get backupScreenTitle => 'Yedekleme';
+
+  @override
+  String get backupAllTitle => 'Tüm projeler tek dosyada';
+
+  @override
+  String get backupAllIntro =>
+      'Projelerin, işaretlerin ve iplik listen tek dosyaya kaydedilir. Telefon değiştirince dosyayı yeni telefonda geri yükle.';
+
+  @override
+  String backupAllContents(num projects, num threads) {
+    return 'İçerik: $projects proje, $threads iplik.';
+  }
+
+  @override
+  String get backupAllPhotos => 'Fotoğrafları ekle';
+
+  @override
+  String get backupAllPhotosOn => 'Fotoğraflar dahil; dosya daha büyük olur.';
+
+  @override
+  String get backupAllPhotosOff => 'Özgün fotoğraflar dahil değil.';
+
+  @override
+  String get backupAllRun => 'Hepsini yedekle';
+
+  @override
+  String backupAllPreparing(Object done, Object total) {
+    return 'Hazırlanıyor: $done / $total';
+  }
+
+  @override
+  String backupAllSaved(num projects, Object size) {
+    return 'Yedek kaydedildi: $projects proje, $size.';
+  }
+
+  @override
+  String backupAllFailed(Object names) {
+    return 'Okunamadığı için yedeğe alınamayan: $names';
+  }
+
+  @override
+  String backupAllPhotosOmitted(Object count) {
+    return 'Boyut sınırı nedeniyle fotoğrafı alınmayan proje: $count';
+  }
+
+  @override
+  String get backupAllTooLarge =>
+      'Projelerin tek dosyaya sığmıyor. Büyük projeleri Paylaş sekmesinden ayrı ayrı yedekle.';
+
+  @override
+  String get backupAllEmpty => 'Yedeklenecek proje yok.';
+
+  @override
+  String backupSuggestMany(Object count) {
+    return 'Son yedekten bu yana $count projede çok sayıda yeni ilmek işaretledin.';
+  }
+
+  @override
+  String get restoreIntro =>
+      'Tek projenin veya tüm projelerin yedek dosyasını seç. Cihazdaki projelerin değişmez.';
+
+  @override
+  String restoreSetDate(Object date) {
+    return 'Yedek tarihi: $date';
+  }
+
+  @override
+  String get restoreSetIntro =>
+      'Seçtiklerin yeni proje olarak eklenir. Cihazdaki projelerin değişmez.';
+
+  @override
+  String get restoreSelectAll => 'Tümünü seç';
+
+  @override
+  String restoreOnDevice(Object progress) {
+    return 'Bu cihazda zaten var ($progress).';
+  }
+
+  @override
+  String get restoreDamaged => 'Dosyadaki kopyası bozuk, geri yüklenemez.';
+
+  @override
+  String get restoreThreads => 'İplik listesi';
+
+  @override
+  String restoreThreadsNew(Object count) {
+    return 'Listende olmayan iplikler eklenir: $count. Var olanlar değişmez.';
+  }
+
+  @override
+  String get restoreThreadsNone => 'Bu ipliklerin hepsi listende var.';
+
+  @override
+  String get restoreLimitProjects =>
+      'Ücretsiz sürüm bir aktif proje tutar; fazlası arşive eklenir, hiçbiri kaybolmaz.';
+
+  @override
+  String restoreLimitThreads(Object count) {
+    return 'Ücretsiz sürüm en çok $count iplik tutar; fazlası eklenmez.';
+  }
+
+  @override
+  String get restoreProFirst => 'Pro aldıysan önce satın alımını geri yükle.';
+
+  @override
+  String get restoreRun => 'Seçilenleri geri yükle';
+
+  @override
+  String restoreRunning(Object done, Object total) {
+    return 'Geri yükleniyor: $done / $total';
+  }
+
+  @override
+  String restoreDone(Object count) {
+    return 'Geri yüklenen proje: $count';
+  }
+
+  @override
+  String restoreDoneArchived(Object count) {
+    return 'Ücretsiz sınır nedeniyle arşive eklenen: $count';
+  }
+
+  @override
+  String restoreDoneThreads(Object count) {
+    return 'Eklenen iplik: $count';
+  }
+
+  @override
+  String restoreThreadsSkipped(Object count) {
+    return 'Ücretsiz sınır nedeniyle eklenmeyen iplik: $count';
+  }
+
+  @override
+  String restoreFailed(Object names) {
+    return 'Geri yüklenemeyen: $names';
+  }
 }

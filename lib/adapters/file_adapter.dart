@@ -2,6 +2,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../storage/backup_set.dart';
+
 class PickedFile {
   const PickedFile(this.name, this.bytes);
   final String name;
@@ -16,7 +18,7 @@ class FileTooLargeException implements Exception {
 
 /// Seçicide yanlışlıkla çok büyük bir dosya seçilirse bellek tükenmesin diye okuma öncesi sınırlar.
 const int kMaxImageFileBytes = 256 * 1024 * 1024;
-const int kMaxBackupFileBytes = 64 * 1024 * 1024;
+const int kMaxBackupFileBytes = kMaxBackupSetBytes;
 const int kMaxCsvFileBytes = 16 * 1024 * 1024;
 
 /// Yerel seçici, kaydetme ve paylaşma. Paylaşımı her zaman kullanıcı başlatır.

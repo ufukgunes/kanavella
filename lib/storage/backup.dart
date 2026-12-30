@@ -176,8 +176,9 @@ final RegExp _safePath = RegExp(r'^[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-]+)*\.[a-z0-9]+
 bool _isSafePath(String p) => _safePath.hasMatch(p) && !p.contains('..') && !p.startsWith('/') && !p.contains('\\');
 
 /// Yedeği geçici bellekte doğrular ve yeni kimliklerle bir kopya döndürür.
-/// Mevcut veriye dokunmaz; satın alma hakkı taşımaz.
-BackupContents importBackup(Uint8List bytes) {
+/// Mevcut veriye dokunmaz; satın alma hakkı taşımaz. Tek kopya "aktif" ve "şimdi" olarak gelir;
+/// [keepOriginal] (toplu geri yükleme) dosyadaki durumu ve tarihleri korur.
+BackupContents importBackup(Uint8List bytes, {bool keepOriginal = false}) {
   if (bytes.length > kMaxBackupBytes) throw const BackupException(BackupError.tooLarge);
   Archive archive;
   try {
@@ -325,15 +326,22 @@ BackupContents importBackup(Uint8List bytes) {
   revisions.sort((a, b) => a.createdAt.compareTo(b.createdAt));
   final activeId = (oldActive != null && idMap.containsKey(oldActive)) ? idMap[oldActive]! : revisions.last.id;
   final now = DateTime.now().toUtc();
+  // Dosyadaki tarih cihaz saatinden ilerideyse (yanlış ayarlı saat) proje hep en üstte kalmasın.
+  String date(String key) {
+    final d = keepOriginal ? DateTime.parse(pj[key] as String) : now;
+    return (d.isAfter(now) ? now : d).toIso8601String();
+  }
+
   Project project;
   try {
     project = Project.fromJson({
       ...pj,
       'id': newProjectId,
+      'originId': pj['originId'] ?? pj['id'],
       'isSample': false,
-      'status': 'active',
-      'createdAt': now.toIso8601String(),
-      'updatedAt': now.toIso8601String(),
+      if (!keepOriginal) 'status': 'active',
+      'createdAt': date('createdAt'),
+      'updatedAt': date('updatedAt'),
       'activeRevisionId': activeId,
       'revisionIds': [for (final r in revisions) r.id],
       'hasSource': entries.containsKey('photo/source.bin'),

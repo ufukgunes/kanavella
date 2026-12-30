@@ -46,6 +46,12 @@ String progressLabel(BuildContext context, double fraction) {
 
 String fmtDate(BuildContext context, DateTime d) => DateFormat.yMMMd(Localizations.localeOf(context).toString()).add_Hm().format(d.toLocal());
 
+/// Dosya boyutu: 1 MB'nin altında KB, üstünde bir ondalıkla MB.
+String fmtFileSize(BuildContext context, int bytes) {
+  const mb = 1024 * 1024;
+  return bytes < mb ? '${fmtNum(context, (bytes / 1024).ceil())} KB' : '${fmtNum(context, bytes / mb, decimals: 1)} MB';
+}
+
 String unitLabel(AppLocalizations l, LengthUnit u) => u == LengthUnit.cm ? l.unitCm : l.unitInch;
 
 String fmtLen(BuildContext context, double cm, LengthUnit u) => fmtNum(context, FabricCalc.toUnit(cm, u), decimals: 2);

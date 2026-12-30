@@ -2617,6 +2617,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which threads you have and how much is taken from the file.'**
   String get csvOwnedInFile;
+
+  /// No description provided for @menuBackupAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up all projects'**
+  String get menuBackupAll;
+
+  /// No description provided for @backupScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupScreenTitle;
+
+  /// No description provided for @backupAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All projects in one file'**
+  String get backupAllTitle;
+
+  /// No description provided for @backupAllIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your projects, marks and thread list are saved in one file. When you change phones, restore the file on the new one.'**
+  String get backupAllIntro;
+
+  /// No description provided for @backupAllContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains: {projects, plural, =1{1 project} other{{projects} projects}}, {threads, plural, =1{1 thread} other{{threads} threads}}.'**
+  String backupAllContents(num projects, num threads);
+
+  /// No description provided for @backupAllPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Include photos'**
+  String get backupAllPhotos;
+
+  /// No description provided for @backupAllPhotosOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos are included; the file gets larger.'**
+  String get backupAllPhotosOn;
+
+  /// No description provided for @backupAllPhotosOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The original photos are not included.'**
+  String get backupAllPhotosOff;
+
+  /// No description provided for @backupAllRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up all'**
+  String get backupAllRun;
+
+  /// No description provided for @backupAllPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing: {done} / {total}'**
+  String backupAllPreparing(Object done, Object total);
+
+  /// No description provided for @backupAllSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved: {projects, plural, =1{1 project} other{{projects} projects}}, {size}.'**
+  String backupAllSaved(num projects, Object size);
+
+  /// No description provided for @backupAllFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be read and is not in the backup: {names}'**
+  String backupAllFailed(Object names);
+
+  /// No description provided for @backupAllPhotosOmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects saved without their photo because of the size limit: {count}'**
+  String backupAllPhotosOmitted(Object count);
+
+  /// No description provided for @backupAllTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Your projects do not fit in one file. Back up the large ones separately from their Share tab.'**
+  String get backupAllTooLarge;
+
+  /// No description provided for @backupAllEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no projects to back up.'**
+  String get backupAllEmpty;
+
+  /// No description provided for @backupSuggestMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You have marked many new stitches in {count} projects since the last backup.'**
+  String backupSuggestMany(Object count);
+
+  /// No description provided for @restoreIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the backup file of one project or of all projects. The projects on this device do not change.'**
+  String get restoreIntro;
+
+  /// No description provided for @restoreSetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup date: {date}'**
+  String restoreSetDate(Object date);
+
+  /// No description provided for @restoreSetIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'What you select is added as new projects. The projects on this device do not change.'**
+  String get restoreSetIntro;
+
+  /// No description provided for @restoreSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get restoreSelectAll;
+
+  /// No description provided for @restoreOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on this device ({progress}).'**
+  String restoreOnDevice(Object progress);
+
+  /// No description provided for @restoreDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Its copy in the file is damaged and cannot be restored.'**
+  String get restoreDamaged;
+
+  /// No description provided for @restoreThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread list'**
+  String get restoreThreads;
+
+  /// No description provided for @restoreThreadsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads missing from your list are added: {count}. Existing ones do not change.'**
+  String restoreThreadsNew(Object count);
+
+  /// No description provided for @restoreThreadsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'All of these threads are already in your list.'**
+  String get restoreThreadsNone;
+
+  /// No description provided for @restoreLimitProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'The free version keeps one active project; the others are added to the archive and nothing is lost.'**
+  String get restoreLimitProjects;
+
+  /// No description provided for @restoreLimitThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'The free version keeps up to {count} threads; the rest are not added.'**
+  String restoreLimitThreads(Object count);
+
+  /// No description provided for @restoreProFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'If you bought Pro, restore your purchase first.'**
+  String get restoreProFirst;
+
+  /// No description provided for @restoreRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore selected'**
+  String get restoreRun;
+
+  /// No description provided for @restoreRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring: {done} / {total}'**
+  String restoreRunning(Object done, Object total);
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects restored: {count}'**
+  String restoreDone(Object count);
+
+  /// No description provided for @restoreDoneArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the archive because of the free limit: {count}'**
+  String restoreDoneArchived(Object count);
+
+  /// No description provided for @restoreDoneThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads added: {count}'**
+  String restoreDoneThreads(Object count);
+
+  /// No description provided for @restoreThreadsSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads not added because of the free limit: {count}'**
+  String restoreThreadsSkipped(Object count);
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be restored: {names}'**
+  String restoreFailed(Object names);
 }
 
 class _AppLocalizationsDelegate

@@ -1481,4 +1481,168 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get csvOwnedInFile =>
       'Welche Garne du hast und wie viel davon, wird aus der Datei übernommen.';
+
+  @override
+  String get menuBackupAll => 'Alle Projekte sichern';
+
+  @override
+  String get backupScreenTitle => 'Sicherung';
+
+  @override
+  String get backupAllTitle => 'Alle Projekte in einer Datei';
+
+  @override
+  String get backupAllIntro =>
+      'Deine Projekte, Markierungen und Garnliste werden in einer Datei gespeichert. Beim Gerätewechsel stellst du die Datei auf dem neuen Gerät wieder her.';
+
+  @override
+  String backupAllContents(num projects, num threads) {
+    String _temp0 = intl.Intl.pluralLogic(
+      projects,
+      locale: localeName,
+      other: '$projects Projekte',
+      one: '1 Projekt',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      threads,
+      locale: localeName,
+      other: '$threads Garne',
+      one: '1 Garn',
+    );
+    return 'Enthält: $_temp0, $_temp1.';
+  }
+
+  @override
+  String get backupAllPhotos => 'Fotos einschließen';
+
+  @override
+  String get backupAllPhotosOn =>
+      'Die Fotos sind enthalten; die Datei wird größer.';
+
+  @override
+  String get backupAllPhotosOff => 'Die Originalfotos sind nicht enthalten.';
+
+  @override
+  String get backupAllRun => 'Alle sichern';
+
+  @override
+  String backupAllPreparing(Object done, Object total) {
+    return 'Wird vorbereitet: $done / $total';
+  }
+
+  @override
+  String backupAllSaved(num projects, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      projects,
+      locale: localeName,
+      other: '$projects Projekte',
+      one: '1 Projekt',
+    );
+    return 'Sicherung gespeichert: $_temp0, $size.';
+  }
+
+  @override
+  String backupAllFailed(Object names) {
+    return 'Nicht lesbar und daher nicht gesichert: $names';
+  }
+
+  @override
+  String backupAllPhotosOmitted(Object count) {
+    return 'Wegen der Größenbegrenzung ohne Foto gesicherte Projekte: $count';
+  }
+
+  @override
+  String get backupAllTooLarge =>
+      'Deine Projekte passen nicht in eine Datei. Sichere große Projekte einzeln im Tab „Teilen“.';
+
+  @override
+  String get backupAllEmpty => 'Es gibt keine Projekte zum Sichern.';
+
+  @override
+  String backupSuggestMany(Object count) {
+    return 'Du hast seit der letzten Sicherung in $count Projekten viele neue Stiche markiert.';
+  }
+
+  @override
+  String get restoreIntro =>
+      'Wähle die Sicherungsdatei eines Projekts oder aller Projekte. Die Projekte auf diesem Gerät ändern sich nicht.';
+
+  @override
+  String restoreSetDate(Object date) {
+    return 'Datum der Sicherung: $date';
+  }
+
+  @override
+  String get restoreSetIntro =>
+      'Deine Auswahl wird als neue Projekte hinzugefügt. Die Projekte auf diesem Gerät ändern sich nicht.';
+
+  @override
+  String get restoreSelectAll => 'Alle auswählen';
+
+  @override
+  String restoreOnDevice(Object progress) {
+    return 'Schon auf diesem Gerät ($progress).';
+  }
+
+  @override
+  String get restoreDamaged =>
+      'Die Kopie in der Datei ist beschädigt und kann nicht wiederhergestellt werden.';
+
+  @override
+  String get restoreThreads => 'Garnliste';
+
+  @override
+  String restoreThreadsNew(Object count) {
+    return 'Garne, die in deiner Liste fehlen, werden hinzugefügt: $count. Vorhandene ändern sich nicht.';
+  }
+
+  @override
+  String get restoreThreadsNone =>
+      'Alle diese Garne sind schon in deiner Liste.';
+
+  @override
+  String get restoreLimitProjects =>
+      'Die kostenlose Version hat ein aktives Projekt; weitere kommen ins Archiv, nichts geht verloren.';
+
+  @override
+  String restoreLimitThreads(Object count) {
+    return 'Die kostenlose Version speichert bis zu $count Garne; weitere werden nicht hinzugefügt.';
+  }
+
+  @override
+  String get restoreProFirst =>
+      'Wenn du Pro gekauft hast, stelle zuerst deinen Kauf wieder her.';
+
+  @override
+  String get restoreRun => 'Auswahl wiederherstellen';
+
+  @override
+  String restoreRunning(Object done, Object total) {
+    return 'Wird wiederhergestellt: $done / $total';
+  }
+
+  @override
+  String restoreDone(Object count) {
+    return 'Wiederhergestellte Projekte: $count';
+  }
+
+  @override
+  String restoreDoneArchived(Object count) {
+    return 'Wegen der kostenlosen Grenze im Archiv: $count';
+  }
+
+  @override
+  String restoreDoneThreads(Object count) {
+    return 'Hinzugefügte Garne: $count';
+  }
+
+  @override
+  String restoreThreadsSkipped(Object count) {
+    return 'Wegen der kostenlosen Grenze nicht hinzugefügte Garne: $count';
+  }
+
+  @override
+  String restoreFailed(Object names) {
+    return 'Nicht wiederhergestellt: $names';
+  }
 }

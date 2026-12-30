@@ -1482,4 +1482,166 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get csvOwnedInFile =>
       'Los hilos que tienes y sus cantidades se toman del archivo.';
+
+  @override
+  String get menuBackupAll => 'Copia de todos los proyectos';
+
+  @override
+  String get backupScreenTitle => 'Copia de seguridad';
+
+  @override
+  String get backupAllTitle => 'Todos los proyectos en un archivo';
+
+  @override
+  String get backupAllIntro =>
+      'Tus proyectos, marcas y lista de hilos se guardan en un archivo. Al cambiar de teléfono, restáuralo en el nuevo.';
+
+  @override
+  String backupAllContents(num projects, num threads) {
+    String _temp0 = intl.Intl.pluralLogic(
+      projects,
+      locale: localeName,
+      other: '$projects proyectos',
+      one: '1 proyecto',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      threads,
+      locale: localeName,
+      other: '$threads hilos',
+      one: '1 hilo',
+    );
+    return 'Contiene: $_temp0, $_temp1.';
+  }
+
+  @override
+  String get backupAllPhotos => 'Incluir las fotos';
+
+  @override
+  String get backupAllPhotosOn =>
+      'Las fotos están incluidas; el archivo ocupa más.';
+
+  @override
+  String get backupAllPhotosOff => 'Las fotos originales no están incluidas.';
+
+  @override
+  String get backupAllRun => 'Hacer copia de todo';
+
+  @override
+  String backupAllPreparing(Object done, Object total) {
+    return 'Preparando: $done / $total';
+  }
+
+  @override
+  String backupAllSaved(num projects, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      projects,
+      locale: localeName,
+      other: '$projects proyectos',
+      one: '1 proyecto',
+    );
+    return 'Copia guardada: $_temp0, $size.';
+  }
+
+  @override
+  String backupAllFailed(Object names) {
+    return 'No se pudo leer y no está en la copia: $names';
+  }
+
+  @override
+  String backupAllPhotosOmitted(Object count) {
+    return 'Proyectos guardados sin foto por el límite de tamaño: $count';
+  }
+
+  @override
+  String get backupAllTooLarge =>
+      'Tus proyectos no caben en un archivo. Haz la copia de los grandes por separado en su pestaña Compartir.';
+
+  @override
+  String get backupAllEmpty => 'No hay proyectos para copiar.';
+
+  @override
+  String backupSuggestMany(Object count) {
+    return 'Has marcado muchas puntadas nuevas en $count proyectos desde la última copia.';
+  }
+
+  @override
+  String get restoreIntro =>
+      'Elige el archivo de copia de un proyecto o de todos. Los proyectos de este dispositivo no cambian.';
+
+  @override
+  String restoreSetDate(Object date) {
+    return 'Fecha de la copia: $date';
+  }
+
+  @override
+  String get restoreSetIntro =>
+      'Lo que elijas se añade como proyectos nuevos. Los proyectos de este dispositivo no cambian.';
+
+  @override
+  String get restoreSelectAll => 'Seleccionar todo';
+
+  @override
+  String restoreOnDevice(Object progress) {
+    return 'Ya está en este dispositivo ($progress).';
+  }
+
+  @override
+  String get restoreDamaged =>
+      'Su copia en el archivo está dañada y no se puede restaurar.';
+
+  @override
+  String get restoreThreads => 'Lista de hilos';
+
+  @override
+  String restoreThreadsNew(Object count) {
+    return 'Se añaden los hilos que faltan en tu lista: $count. Los existentes no cambian.';
+  }
+
+  @override
+  String get restoreThreadsNone => 'Todos estos hilos ya están en tu lista.';
+
+  @override
+  String get restoreLimitProjects =>
+      'La versión gratuita mantiene un proyecto activo; los demás se añaden al archivo y no se pierde nada.';
+
+  @override
+  String restoreLimitThreads(Object count) {
+    return 'La versión gratuita guarda hasta $count hilos; el resto no se añade.';
+  }
+
+  @override
+  String get restoreProFirst => 'Si compraste Pro, restaura antes la compra.';
+
+  @override
+  String get restoreRun => 'Restaurar la selección';
+
+  @override
+  String restoreRunning(Object done, Object total) {
+    return 'Restaurando: $done / $total';
+  }
+
+  @override
+  String restoreDone(Object count) {
+    return 'Proyectos restaurados: $count';
+  }
+
+  @override
+  String restoreDoneArchived(Object count) {
+    return 'Añadidos al archivo por el límite gratuito: $count';
+  }
+
+  @override
+  String restoreDoneThreads(Object count) {
+    return 'Hilos añadidos: $count';
+  }
+
+  @override
+  String restoreThreadsSkipped(Object count) {
+    return 'Hilos no añadidos por el límite gratuito: $count';
+  }
+
+  @override
+  String restoreFailed(Object names) {
+    return 'No se pudo restaurar: $names';
+  }
 }

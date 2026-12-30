@@ -9,6 +9,8 @@ import '../../storage/open_database.dart';
 import '../widgets/common.dart';
 import '../widgets/logo.dart';
 import '../widgets/project_thumb.dart';
+import '../widgets/restore_backup.dart';
+import 'backup_screen.dart';
 import 'crop_screen.dart';
 import 'inventory_screen.dart';
 import 'project_screen.dart';
@@ -70,38 +72,21 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _restoreBackup() async {
-    final app = AppScope.read(context);
-    final l = context.l;
-    final PickedFile? f;
-    try {
-      f = await app.files.pickBackup();
-    } on FileTooLargeException {
-      if (mounted) showSnack(context, l.backupErrTooLarge);
-      return;
-    } catch (_) {
-      if (mounted) showSnack(context, l.errorFileRead);
-      return;
-    }
-    if (f == null || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      final (p, archived) = await app.importBackupBytes(f.bytes);
-      if (!mounted) return;
-      showSnack(context, '${l.backupImported(p.name)} ${archived ? l.backupImportedArchived : ''} ${l.noEntitlementFromBackup}');
-    } catch (e) {
-      if (mounted) showSnack(context, backupErrorText(l, e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  void _backupAll() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BackupScreen()));
+
+  Future<void> _restoreBackup() => pickAndRestoreBackup(
+    context,
+    setBusy: (v) {
+      if (mounted) setState(() => _busy = v);
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final app = AppScope.of(context);
     final last = app.lastProject;
-    final due = app.backupSuggestion();
+    final due = app.backupsDue();
     final wide = isWide(context);
     final actions = _ActionsPanel(
       busy: _busy,
@@ -148,8 +133,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             PopupMenuButton<int>(
               enabled: !_busy,
-              onSelected: (_) => _restoreBackup(),
-              itemBuilder: (_) => [PopupMenuItem(value: 0, child: Text(l.menuRestoreBackup))],
+              onSelected: (v) => v == 0 ? _backupAll() : _restoreBackup(),
+              itemBuilder: (_) => [PopupMenuItem(value: 0, child: Text(l.menuBackupAll)), PopupMenuItem(value: 1, child: Text(l.menuRestoreBackup))],
             ),
           ],
         ),
@@ -169,10 +154,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 4),
               ],
               if (kIsBrowserStorage || kIsWeb) ...[NoticeBox(text: l.webStorageWarning, icon: Icons.warning_amber_outlined), const SizedBox(height: 12)],
-              if (due != null) ...[
+              if (due.isNotEmpty) ...[
                 _BackupNotice(
-                  project: due,
-                  onBackup: () => _open(due, tab: ProjectTab.share),
+                  projects: due,
+                  onBackup: () => due.length == 1 ? _open(due.first, tab: ProjectTab.share) : _backupAll(),
                   onLater: app.snoozeBackupSuggestion,
                 ),
                 const SizedBox(height: 12),
@@ -255,20 +240,27 @@ class _ActionsPanel extends StatelessWidget {
   }
 }
 
-/// Bir haftadır yedeklenmemiş ve en az 300 yeni ilmek birikmiş proje (şartname §8). Engellemez, ertelenebilir.
+/// Bir haftadır yedeklenmemiş ve en az 300 yeni ilmek birikmiş projeler (şartname §8). Engellemez, ertelenebilir.
+/// Birden çok proje varsa hepsini tek dosyada yedeklemeyi önerir.
 class _BackupNotice extends StatelessWidget {
-  const _BackupNotice({required this.project, required this.onBackup, required this.onLater});
-  final Project project;
+  const _BackupNotice({required this.projects, required this.onBackup, required this.onLater});
+  final List<Project> projects;
   final VoidCallback onBackup;
   final VoidCallback onLater;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final first = projects.first;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NoticeBox(text: l.backupSuggest(fmtNum(context, project.doneStitches - (project.doneAtBackup ?? 0)), project.name), icon: Icons.backup_outlined),
+        NoticeBox(
+          text: projects.length == 1
+              ? l.backupSuggest(fmtNum(context, first.doneStitches - (first.doneAtBackup ?? 0)), first.name)
+              : l.backupSuggestMany(projects.length),
+          icon: Icons.backup_outlined,
+        ),
         const SizedBox(height: 4),
         Wrap(
           alignment: WrapAlignment.end,

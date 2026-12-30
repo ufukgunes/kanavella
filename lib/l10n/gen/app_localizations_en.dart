@@ -1475,4 +1475,168 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get csvOwnedInFile =>
       'Which threads you have and how much is taken from the file.';
+
+  @override
+  String get menuBackupAll => 'Back up all projects';
+
+  @override
+  String get backupScreenTitle => 'Backup';
+
+  @override
+  String get backupAllTitle => 'All projects in one file';
+
+  @override
+  String get backupAllIntro =>
+      'Your projects, marks and thread list are saved in one file. When you change phones, restore the file on the new one.';
+
+  @override
+  String backupAllContents(num projects, num threads) {
+    String _temp0 = intl.Intl.pluralLogic(
+      projects,
+      locale: localeName,
+      other: '$projects projects',
+      one: '1 project',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      threads,
+      locale: localeName,
+      other: '$threads threads',
+      one: '1 thread',
+    );
+    return 'Contains: $_temp0, $_temp1.';
+  }
+
+  @override
+  String get backupAllPhotos => 'Include photos';
+
+  @override
+  String get backupAllPhotosOn =>
+      'The photos are included; the file gets larger.';
+
+  @override
+  String get backupAllPhotosOff => 'The original photos are not included.';
+
+  @override
+  String get backupAllRun => 'Back up all';
+
+  @override
+  String backupAllPreparing(Object done, Object total) {
+    return 'Preparing: $done / $total';
+  }
+
+  @override
+  String backupAllSaved(num projects, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      projects,
+      locale: localeName,
+      other: '$projects projects',
+      one: '1 project',
+    );
+    return 'Backup saved: $_temp0, $size.';
+  }
+
+  @override
+  String backupAllFailed(Object names) {
+    return 'Could not be read and is not in the backup: $names';
+  }
+
+  @override
+  String backupAllPhotosOmitted(Object count) {
+    return 'Projects saved without their photo because of the size limit: $count';
+  }
+
+  @override
+  String get backupAllTooLarge =>
+      'Your projects do not fit in one file. Back up the large ones separately from their Share tab.';
+
+  @override
+  String get backupAllEmpty => 'There are no projects to back up.';
+
+  @override
+  String backupSuggestMany(Object count) {
+    return 'You have marked many new stitches in $count projects since the last backup.';
+  }
+
+  @override
+  String get restoreIntro =>
+      'Choose the backup file of one project or of all projects. The projects on this device do not change.';
+
+  @override
+  String restoreSetDate(Object date) {
+    return 'Backup date: $date';
+  }
+
+  @override
+  String get restoreSetIntro =>
+      'What you select is added as new projects. The projects on this device do not change.';
+
+  @override
+  String get restoreSelectAll => 'Select all';
+
+  @override
+  String restoreOnDevice(Object progress) {
+    return 'Already on this device ($progress).';
+  }
+
+  @override
+  String get restoreDamaged =>
+      'Its copy in the file is damaged and cannot be restored.';
+
+  @override
+  String get restoreThreads => 'Thread list';
+
+  @override
+  String restoreThreadsNew(Object count) {
+    return 'Threads missing from your list are added: $count. Existing ones do not change.';
+  }
+
+  @override
+  String get restoreThreadsNone =>
+      'All of these threads are already in your list.';
+
+  @override
+  String get restoreLimitProjects =>
+      'The free version keeps one active project; the others are added to the archive and nothing is lost.';
+
+  @override
+  String restoreLimitThreads(Object count) {
+    return 'The free version keeps up to $count threads; the rest are not added.';
+  }
+
+  @override
+  String get restoreProFirst =>
+      'If you bought Pro, restore your purchase first.';
+
+  @override
+  String get restoreRun => 'Restore selected';
+
+  @override
+  String restoreRunning(Object done, Object total) {
+    return 'Restoring: $done / $total';
+  }
+
+  @override
+  String restoreDone(Object count) {
+    return 'Projects restored: $count';
+  }
+
+  @override
+  String restoreDoneArchived(Object count) {
+    return 'Added to the archive because of the free limit: $count';
+  }
+
+  @override
+  String restoreDoneThreads(Object count) {
+    return 'Threads added: $count';
+  }
+
+  @override
+  String restoreThreadsSkipped(Object count) {
+    return 'Threads not added because of the free limit: $count';
+  }
+
+  @override
+  String restoreFailed(Object names) {
+    return 'Could not be restored: $names';
+  }
 }

@@ -515,5 +515,64 @@
   "backupLater": "Later",
   "exportCsv": "Export CSV",
   "listSaved": "List saved.",
-  "csvOwnedInFile": "Which threads you have and how much is taken from the file."
+  "csvOwnedInFile": "Which threads you have and how much is taken from the file.",
+  "menuBackupAll": "Back up all projects",
+  "backupScreenTitle": "Backup",
+  "backupAllTitle": "All projects in one file",
+  "backupAllIntro": "Your projects, marks and thread list are saved in one file. When you change phones, restore the file on the new one.",
+  "backupAllContents": "Contains: {projects, plural, =1{1 project} other{{projects} projects}}, {threads, plural, =1{1 thread} other{{threads} threads}}.",
+  "@backupAllContents": {
+    "placeholders": {
+      "projects": {},
+      "threads": {}
+    }
+  },
+  "backupAllPhotos": "Include photos",
+  "backupAllPhotosOn": "The photos are included; the file gets larger.",
+  "backupAllPhotosOff": "The original photos are not included.",
+  "backupAllRun": "Back up all",
+  "backupAllPreparing": "Preparing: {done} / {total}",
+  "@backupAllPreparing": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
+  "backupAllSaved": "Backup saved: {projects, plural, =1{1 project} other{{projects} projects}}, {size}.",
+  "@backupAllSaved": {
+    "placeholders": {
+      "projects": {},
+      "size": {}
+    }
+  },
+  "backupAllFailed": "Could not be read and is not in the backup: {names}",
+  "backupAllPhotosOmitted": "Projects saved without their photo because of the size limit: {count}",
+  "backupAllTooLarge": "Your projects do not fit in one file. Back up the large ones separately from their Share tab.",
+  "backupAllEmpty": "There are no projects to back up.",
+  "backupSuggestMany": "You have marked many new stitches in {count} projects since the last backup.",
+  "restoreIntro": "Choose the backup file of one project or of all projects. The projects on this device do not change.",
+  "restoreSetDate": "Backup date: {date}",
+  "restoreSetIntro": "What you select is added as new projects. The projects on this device do not change.",
+  "restoreSelectAll": "Select all",
+  "restoreOnDevice": "Already on this device ({progress}).",
+  "restoreDamaged": "Its copy in the file is damaged and cannot be restored.",
+  "restoreThreads": "Thread list",
+  "restoreThreadsNew": "Threads missing from your list are added: {count}. Existing ones do not change.",
+  "restoreThreadsNone": "All of these threads are already in your list.",
+  "restoreLimitProjects": "The free version keeps one active project; the others are added to the archive and nothing is lost.",
+  "restoreLimitThreads": "The free version keeps up to {count} threads; the rest are not added.",
+  "restoreProFirst": "If you bought Pro, restore your purchase first.",
+  "restoreRun": "Restore selected",
+  "restoreRunning": "Restoring: {done} / {total}",
+  "@restoreRunning": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
+  "restoreDone": "Projects restored: {count}",
+  "restoreDoneArchived": "Added to the archive because of the free limit: {count}",
+  "restoreDoneThreads": "Threads added: {count}",
+  "restoreThreadsSkipped": "Threads not added because of the free limit: {count}",
+  "restoreFailed": "Could not be restored: {names}"
 }
