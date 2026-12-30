@@ -5,6 +5,7 @@ import '../../adapters/file_adapter.dart';
 import '../../app/project_controller.dart';
 import '../../app/scope.dart';
 import '../../renderer/pattern_view.dart';
+import '../screens/framed_screen.dart';
 import 'common.dart';
 
 /// Deseni PNG olarak paylaşma: işlenmiş görünüm, kasnakta veya şu ana kadar işlenen kısım.
@@ -123,6 +124,7 @@ class _ImageShareSectionState extends State<ImageShareSection> {
             // Tarayıcıda paylaşım indirmeye düşer; aynı işi yapan iki düğme gösterilmez.
             if (!kIsWeb) FilledButton.icon(onPressed: _busy ? null : () => _export(share: true), icon: const Icon(Icons.ios_share), label: Text(l.share)),
             OutlinedButton.icon(onPressed: _busy ? null : () => _export(share: false), icon: const Icon(Icons.save_alt), label: Text(l.saveToDevice)),
+            OutlinedButton.icon(onPressed: () => FramedScreen.open(context, c), icon: const Icon(Icons.filter_frames_outlined), label: Text(l.framedTitle)),
           ],
         ),
       ],

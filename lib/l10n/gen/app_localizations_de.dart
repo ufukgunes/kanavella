@@ -1801,4 +1801,77 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get benefitVideo => 'Fortschrittsvideo bis 60 Sekunden';
+
+  @override
+  String get framedTitle => 'Im Rahmen ansehen';
+
+  @override
+  String get framedHint =>
+      'Das Muster ist fertig gestickt und maßstabsgetreu zu sehen. Dein Foto und der Projektname sind nicht im Bild.';
+
+  @override
+  String get framedView => 'Ansicht';
+
+  @override
+  String get framedClose => 'Nah';
+
+  @override
+  String get framedWall => 'Im Raum';
+
+  @override
+  String framedMugScale(String size) {
+    return 'Die Tasse daneben ist $size hoch.';
+  }
+
+  @override
+  String framedSofaScale(String size) {
+    return 'Das Sofa darunter ist $size breit.';
+  }
+
+  @override
+  String get framedAuto => 'Passend zum Muster';
+
+  @override
+  String framedInner(String size) {
+    return 'Innenmaß: $size';
+  }
+
+  @override
+  String framedOuter(String size) {
+    return 'Außenmaß: $size';
+  }
+
+  @override
+  String get framedMat => 'Passepartout';
+
+  @override
+  String get framedNoMat =>
+      'In dieser Größe ist kein Platz für ein Passepartout.';
+
+  @override
+  String get framedLightWood => 'Helles Holz';
+
+  @override
+  String get framedDarkWood => 'Dunkles Holz';
+
+  @override
+  String get framedBlack => 'Schwarz';
+
+  @override
+  String get framedWhite => 'Weiß';
+
+  @override
+  String get framedWallColor => 'Wand';
+
+  @override
+  String get framedWallLight => 'Hell';
+
+  @override
+  String get framedWallGreen => 'Grün';
+
+  @override
+  String get framedWallDark => 'Dunkel';
+
+  @override
+  String get framedFabric => 'Stoff';
 }

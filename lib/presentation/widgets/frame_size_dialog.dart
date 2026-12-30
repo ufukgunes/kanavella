@@ -5,10 +5,6 @@ import '../../domain/fabric.dart';
 import '../../domain/frame_size.dart';
 import 'common.dart';
 
-/// Yaygın çerçeve ölçüleri, dikey yazılı.
-const _presetsCm = <(double, double)>[(10, 15), (13, 18), (15, 20), (18, 24), (20, 30), (21, 29.7), (30, 40), (40, 50)];
-const _presetsInch = <(double, double)>[(4, 6), (5, 7), (6, 8), (8, 10), (9, 12), (11, 14), (12, 16), (16, 20)];
-
 /// Çerçevenin iç ölçüsünü sorar; vazgeçilirse null döner.
 /// [landscape]: hazır ölçüler fotoğrafın yönünde önerilir.
 Future<FrameSize?> showFrameSizeDialog(BuildContext context, {FrameSize? initial, required bool landscape}) => showDialog<FrameSize>(
@@ -99,7 +95,8 @@ class _FrameSizeDialogState extends State<_FrameSizeDialog> {
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final (a, b) in _unit == LengthUnit.cm ? _presetsCm : _presetsInch) _preset(widget.landscape ? (b, a) : (a, b), a4: a == 21 && b == 29.7),
+                for (final (a, b) in _unit == LengthUnit.cm ? FrameSize.readyCm : FrameSize.readyInch)
+                  _preset(widget.landscape ? (b, a) : (a, b), a4: a == 21 && b == 29.7),
               ],
             ),
             const SizedBox(height: 16),

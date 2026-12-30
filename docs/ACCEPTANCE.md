@@ -1,4 +1,4 @@
-# Kabul testleri raporu (K01–K34)
+# Kabul testleri raporu (K01–K35)
 
 Tarih: 2026-12-30 (ilk rapor 2026-12-20) · Flutter 3.50.1 · Windows 11 geliştirme makinesi; Android öykünücüsü (Pixel 7 profili, API 35) ve başsız Chrome.
 Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçti**, **Kısmen** (otomatik kısım geçti, bir bölümü elle/cihazda doğrulanmadı), **Çalıştırılamadı**.
@@ -39,6 +39,7 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | K32 | Çerçeve ölçüsünü yaz ya da listeden seç; desen ona sığar | Geçti | `frame_size_test.dart` K32 | 18 × 13 cm çerçeve: 11 count kumaşta 77 × 56, 14 count kumaşta 99 × 71 ilmek; 5 × 7 inç: 70 × 98. Ölçü projede saklanır, kırpma aynı ölçü ve kadrajla açılır, elle değiştirilen boyut korunur. Yanlış değer söylenir. 320 × 568, 2× yazı, Almanca ve ekran klavyesi açıkken de denendi. Gerçek telefonda denenmedi. |
 | K33 | İşleme sırası ve günü saklanır (ilerleme videosunun verisi) | Geçti | `stitch_order_test.dart` K33 | Zorla kapatma, kaydetme, yeniden açma, düzenleme, aynı boyutta yeniden üretme, kontrol noktası ve yedek sırayı değiştirmez. Geri alınan ilmek eski yerine döner, yeniden işlenen sona geçer. 60 rastgele senaryoda sade bir günlükle aynı sonuç; 4000 bozuk kayıtta hata yok. |
 | K34 | İlerleme videosu: izleme, sarma, kaydetme; ücretsiz ve Pro; vazgeçme; kodlayıcı yok | Kısmen | `film_test.dart`, `film_screen_test.dart` K34, `tool/web_video_check.dart` | İlmekler işlenme sırasıyla belirir, sırası bilinmeyen baştan durur, işlenmemiş görünmez. Ekranlar 320 × 568 ve 2× yazıyla beş dilde denendi. Chrome'da iki biçim de üretildi ve oynatıldı: 6 sn, 720 × 720 288 KB ve 1080 × 1920 510 KB; dört andaki kare çizilmesi gerekenle karşılaştırıldı (ortalama fark 255'te en çok 3). Derlenmiş web uygulamasında kullanıcı yolu da denendi: örnek proje, satır işaretleme, izleme, iki biçimi kaydetme, uzun videoda Pro teklifi. Android öykünücüsünde (API 35) ve iPhone simülatöründe telefonun kendi kodlayıcısı iki biçimi de üretti; dosyalar Chrome'da aynı ölçüyle denetlendi (ortalama fark en çok 3). Vazgeçme ve hatadan sonra geçici dosya kalmadı (`integration_test/film_device_test.dart`). Gerçek telefonda denenmedi. |
+| K35 | Bitmiş işi çerçevede ve odada gör: ölçüler, karton, renkler; kaydet ve paylaş | Geçti | `framed_test.dart` K35 | Oranlar çizilen resmin piksellerinden ölçüldü: iş, 10 cm kupa ve 200 cm kanepe aynı ölçekte. Projede yazılan çerçeve kendiliğinden seçilir, desenin sığmadığı ölçü gösterilmez, kartona yer yoksa nedeni yazar. 1 × 1'den 500 × 500 ilmeğe kadar çizildi; 320 × 568 ve 2× yazıyla beş dilde denendi. Derlenmiş web uygulamasında örnek projeyle baştan sona denendi: kaydedilen 2048 × 2048 PNG ekrandakiyle aynı. Telefonda denenmedi. |
 
 ## Uçtan uca akış
 
@@ -98,6 +99,12 @@ Bilerek açık bırakılanlar: üretim sırasındaki temizliğin değiştirdiği
 - Tarayıcı, kodlayıcısı olup olmadığını ilk soruda birkaç saniyede yanıtlıyor; bu sürede "Cihaza kaydet" nedensiz soluk duruyordu. Artık açıktır, kodlayıcı yoksa basınca nedeni yazar.
 - iPhone'un paylaşma penceresindeki "Görüntüyü Kaydet" ve "Videoyu Kaydet", fotoğraf arşivine ekleme izninin metnini ister; metin yoksa sistem uygulamayı kapatır. Eksikti, beş dilde eklendi (görsel paylaşmayı da etkiliyordu). Paylaşma penceresi gerçek iPhone'da henüz denenmedi.
 
+**Çerçeve ve duvar görünümü (E22, 2026-12-30).** Bu turda bulunan ve düzeltilenler:
+
+- Kupanın ağzı 10 cm'nin üstüne taşıyordu; ekranda 10,7 cm çiziliyordu ve iş olduğundan küçük görünüyordu.
+- Koyu kumaşta küçük ilmekler ızgara gibi titreşiyordu; artık iki kat büyük çizilip küçültülür.
+- 320 piksel genişlikte ve 2× yazıda uzun seçeneklerin sonu kesiliyordu (Almanca "Passend zum Muster"); artık alt satıra iner.
+
 **Cihazda denenenler (2026-12-20, Android öykünücüsü API 35, sürüm APK):** uyarlamalı simge ve açılış ekranı, sistem dosya seçicisinden CSV içe aktarma, geri alma ve bildirimin kendiliğinden kapanması, 15 renklik kendi listesinden desen üretimi, gizlilik ekranı, fotoğraf seçici → kırpma → üç seçenek, örnek proje, PDF önizleme (renk değeri sütunu dahil).
 
 ## Platform farkları
@@ -132,7 +139,7 @@ Bilerek açık bırakılanlar: üretim sırasındaki temizliğin değiştirdiği
 | --- | --- |
 | Çalışan kaynak, örnek proje, özgün demo kataloğu, kaynak/izin tablosu | Tamam (`samples/`, README) |
 | README, kurulum ve derleme komutları, bağımlılıklar ve lisanslar | Tamam |
-| K01–K34 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27, K34 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
+| K01–K35 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27, K34 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
 | Android, iOS, web gerçek derleme durumu | Tamam; iOS imzasız derlendi ve simülatörde denendi; gerçek iPhone'da denenmedi |
 | Üretim kataloğunda doğrulanmamış gerçek renk kodu veya demo satın alma yok | Tamam: yalnız "DEMO" etiketli özgün renkler; sürüm derlemesinde test satın alması kabul edilmez |
 | Harici yedek, uygulama kapanması, çevrimdışı kullanım, ücretsiz tam akış | Tamam (öykünücüde) |

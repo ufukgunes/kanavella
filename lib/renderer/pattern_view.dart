@@ -8,11 +8,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/framing.dart';
 import '../domain/grid.dart';
 import '../domain/math_util.dart';
 import 'film_canvas.dart';
 
 part 'film_layers.dart';
+part 'pattern_framed.dart';
 part 'pattern_image.dart';
 part 'pattern_overlay.dart';
 

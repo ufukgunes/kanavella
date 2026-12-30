@@ -3079,6 +3079,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Progress video up to 60 seconds'**
   String get benefitVideo;
+
+  /// No description provided for @framedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See it framed'**
+  String get framedTitle;
+
+  /// No description provided for @framedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The pattern is shown finished and drawn to scale. Your photo and the project name are not in the picture.'**
+  String get framedHint;
+
+  /// No description provided for @framedView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get framedView;
+
+  /// No description provided for @framedClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close up'**
+  String get framedClose;
+
+  /// No description provided for @framedWall.
+  ///
+  /// In en, this message translates to:
+  /// **'In a room'**
+  String get framedWall;
+
+  /// No description provided for @framedMugScale.
+  ///
+  /// In en, this message translates to:
+  /// **'The mug beside it is {size} tall.'**
+  String framedMugScale(String size);
+
+  /// No description provided for @framedSofaScale.
+  ///
+  /// In en, this message translates to:
+  /// **'The sofa below it is {size} wide.'**
+  String framedSofaScale(String size);
+
+  /// No description provided for @framedAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'To fit the pattern'**
+  String get framedAuto;
+
+  /// No description provided for @framedInner.
+  ///
+  /// In en, this message translates to:
+  /// **'Inner size: {size}'**
+  String framedInner(String size);
+
+  /// No description provided for @framedOuter.
+  ///
+  /// In en, this message translates to:
+  /// **'Outer size: {size}'**
+  String framedOuter(String size);
+
+  /// No description provided for @framedMat.
+  ///
+  /// In en, this message translates to:
+  /// **'Mat board'**
+  String get framedMat;
+
+  /// No description provided for @framedNoMat.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no room for a mat in this size.'**
+  String get framedNoMat;
+
+  /// No description provided for @framedLightWood.
+  ///
+  /// In en, this message translates to:
+  /// **'Light wood'**
+  String get framedLightWood;
+
+  /// No description provided for @framedDarkWood.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark wood'**
+  String get framedDarkWood;
+
+  /// No description provided for @framedBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get framedBlack;
+
+  /// No description provided for @framedWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get framedWhite;
+
+  /// No description provided for @framedWallColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Wall'**
+  String get framedWallColor;
+
+  /// No description provided for @framedWallLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get framedWallLight;
+
+  /// No description provided for @framedWallGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get framedWallGreen;
+
+  /// No description provided for @framedWallDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get framedWallDark;
+
+  /// No description provided for @framedFabric.
+  ///
+  /// In en, this message translates to:
+  /// **'Fabric'**
+  String get framedFabric;
 }
 
 class _AppLocalizationsDelegate

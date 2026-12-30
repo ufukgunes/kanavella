@@ -1764,4 +1764,76 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get benefitVideo => '60 saniyeye kadar ilerleme videosu';
+
+  @override
+  String get framedTitle => 'Çerçevede gör';
+
+  @override
+  String get framedHint =>
+      'Desen bitmiş hâliyle ve gerçek ölçülerine göre çizilir. Görselde fotoğrafın ve proje adın yer almaz.';
+
+  @override
+  String get framedView => 'Görünüm';
+
+  @override
+  String get framedClose => 'Yakından';
+
+  @override
+  String get framedWall => 'Odada';
+
+  @override
+  String framedMugScale(String size) {
+    return 'Yanındaki kupa $size yüksekliğinde.';
+  }
+
+  @override
+  String framedSofaScale(String size) {
+    return 'Altındaki kanepe $size genişliğinde.';
+  }
+
+  @override
+  String get framedAuto => 'Desene göre';
+
+  @override
+  String framedInner(String size) {
+    return 'İç ölçü: $size';
+  }
+
+  @override
+  String framedOuter(String size) {
+    return 'Dış ölçü: $size';
+  }
+
+  @override
+  String get framedMat => 'Karton (paspartu)';
+
+  @override
+  String get framedNoMat => 'Bu ölçüde kartona yer kalmıyor.';
+
+  @override
+  String get framedLightWood => 'Açık ahşap';
+
+  @override
+  String get framedDarkWood => 'Koyu ahşap';
+
+  @override
+  String get framedBlack => 'Siyah';
+
+  @override
+  String get framedWhite => 'Beyaz';
+
+  @override
+  String get framedWallColor => 'Duvar';
+
+  @override
+  String get framedWallLight => 'Açık';
+
+  @override
+  String get framedWallGreen => 'Yeşil';
+
+  @override
+  String get framedWallDark => 'Koyu';
+
+  @override
+  String get framedFabric => 'Kumaş';
 }

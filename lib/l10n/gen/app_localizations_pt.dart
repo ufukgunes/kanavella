@@ -1801,4 +1801,76 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get benefitVideo => 'Vídeo do progresso até 60 segundos';
+
+  @override
+  String get framedTitle => 'Ver emoldurado';
+
+  @override
+  String get framedHint =>
+      'O desenho aparece terminado e com as proporções reais. A sua foto e o nome do projeto não aparecem na imagem.';
+
+  @override
+  String get framedView => 'Vista';
+
+  @override
+  String get framedClose => 'De perto';
+
+  @override
+  String get framedWall => 'Numa divisão';
+
+  @override
+  String framedMugScale(String size) {
+    return 'A caneca ao lado tem $size de altura.';
+  }
+
+  @override
+  String framedSofaScale(String size) {
+    return 'O sofá por baixo tem $size de largura.';
+  }
+
+  @override
+  String get framedAuto => 'À medida do desenho';
+
+  @override
+  String framedInner(String size) {
+    return 'Medida interior: $size';
+  }
+
+  @override
+  String framedOuter(String size) {
+    return 'Medida exterior: $size';
+  }
+
+  @override
+  String get framedMat => 'Passe-partout';
+
+  @override
+  String get framedNoMat => 'Nesta medida não há espaço para o passe-partout.';
+
+  @override
+  String get framedLightWood => 'Madeira clara';
+
+  @override
+  String get framedDarkWood => 'Madeira escura';
+
+  @override
+  String get framedBlack => 'Preto';
+
+  @override
+  String get framedWhite => 'Branco';
+
+  @override
+  String get framedWallColor => 'Parede';
+
+  @override
+  String get framedWallLight => 'Clara';
+
+  @override
+  String get framedWallGreen => 'Verde';
+
+  @override
+  String get framedWallDark => 'Escura';
+
+  @override
+  String get framedFabric => 'Tecido';
 }

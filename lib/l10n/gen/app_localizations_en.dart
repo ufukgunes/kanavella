@@ -1794,4 +1794,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get benefitVideo => 'Progress video up to 60 seconds';
+
+  @override
+  String get framedTitle => 'See it framed';
+
+  @override
+  String get framedHint =>
+      'The pattern is shown finished and drawn to scale. Your photo and the project name are not in the picture.';
+
+  @override
+  String get framedView => 'View';
+
+  @override
+  String get framedClose => 'Close up';
+
+  @override
+  String get framedWall => 'In a room';
+
+  @override
+  String framedMugScale(String size) {
+    return 'The mug beside it is $size tall.';
+  }
+
+  @override
+  String framedSofaScale(String size) {
+    return 'The sofa below it is $size wide.';
+  }
+
+  @override
+  String get framedAuto => 'To fit the pattern';
+
+  @override
+  String framedInner(String size) {
+    return 'Inner size: $size';
+  }
+
+  @override
+  String framedOuter(String size) {
+    return 'Outer size: $size';
+  }
+
+  @override
+  String get framedMat => 'Mat board';
+
+  @override
+  String get framedNoMat => 'There is no room for a mat in this size.';
+
+  @override
+  String get framedLightWood => 'Light wood';
+
+  @override
+  String get framedDarkWood => 'Dark wood';
+
+  @override
+  String get framedBlack => 'Black';
+
+  @override
+  String get framedWhite => 'White';
+
+  @override
+  String get framedWallColor => 'Wall';
+
+  @override
+  String get framedWallLight => 'Light';
+
+  @override
+  String get framedWallGreen => 'Green';
+
+  @override
+  String get framedWallDark => 'Dark';
+
+  @override
+  String get framedFabric => 'Fabric';
 }

@@ -1,4 +1,4 @@
-// Gerçek uygulama açılışıyla uçtan uca duman testi: ana ekran, örnek proje, sekmeler,
+// Gerçek uygulama açılışıyla uçtan uca duman testi: ana ekran, örnek proje, çerçeve görünümü, sekmeler,
 // PDF önizleme, gizlilik ekranı, isim/tarih deseni. Her adımda ekran görüntüsü alınır.
 // Fotoğraf seçici ve mağaza ödemesi sistem arayüzü olduğu için burada denenmez.
 //
@@ -74,6 +74,13 @@ void main() {
     await tap(find.text('Parrot · 60 × 40 · free'));
     await waitFor(nav('Stitch'));
     await screenshot('project');
+    await tap(find.text('See it framed'));
+    await waitFor(find.byType(RawImage));
+    await tap(find.text('In a room'));
+    await waitFor(find.textContaining('The mug beside it'));
+    await screenshot('framed');
+    await back();
+    await waitFor(nav('Stitch'));
     await tap(nav('Stitch'));
     await screenshot('stitch');
     await tap(nav('Materials'));

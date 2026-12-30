@@ -23,6 +23,7 @@ import '../widgets/paywall.dart';
 import '../widgets/screen_awake.dart';
 import 'crop_screen.dart';
 import 'film_screen.dart';
+import 'framed_screen.dart';
 import 'materials_tab.dart';
 import 'setup_screen.dart';
 import 'share_tab.dart';
@@ -1058,6 +1059,12 @@ class _ProjectScreenState extends State<ProjectScreen> {
               onSelectionChanged: (s) => setState(() => _darkFabric = s.first),
             ),
           ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => FramedScreen.open(context, c, darkFabric: _darkFabric),
+          icon: const Icon(Icons.filter_frames_outlined),
+          label: Text(l.framedTitle),
+        ),
         const SizedBox(height: 12),
         if (_editLocked(c)) _lockNotice(c, l),
         InfoRow(l.patternSizeLabel, l.sizeLabel(g.width, g.height)),

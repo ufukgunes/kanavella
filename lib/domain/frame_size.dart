@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'fabric.dart';
+
 /// Kullanıcının çerçevesi: desenin görüneceği iç ölçü (cm). Kırpma ekranında kadrajın oranını,
 /// kurulumda desenin aşmayacağı boyutu belirler.
 class FrameSize {
@@ -13,6 +15,18 @@ class FrameSize {
 
   /// Bir kenar öbürünün en çok bu kadar katı olabilir; daha ince kadraj ekranda kullanılamaz.
   static const maxRatio = 10.0;
+
+  /// Yaygın çerçeve ölçüleri (iç), dikey yazılı.
+  static const readyCm = <(double, double)>[(10, 15), (13, 18), (15, 20), (18, 24), (20, 30), (21, 29.7), (30, 40), (40, 50)];
+  static const readyInch = <(double, double)>[(4, 6), (5, 7), (6, 8), (8, 10), (9, 12), (11, 14), (12, 16), (16, 20)];
+
+  /// Deseni içine alan yaygın çerçevelerden en küçük [take] tanesi, desenin yönünde.
+  static List<FrameSize> readyFor(double patternW, double patternH, LengthUnit unit, {int take = 3}) => [
+    for (final (a, b) in unit == LengthUnit.cm ? readyCm : readyInch)
+      if (patternW > patternH ? (b, a) : (a, b) case (final w, final h))
+        if (unit == LengthUnit.cm ? FrameSize(w, h) : FrameSize(w * kCmPerInch, h * kCmPerInch) case final f)
+          if (patternW <= f.widthCm + 1e-6 && patternH <= f.heightCm + 1e-6) f,
+  ].take(take).toList();
 
   double get aspect => widthCm / heightCm;
 
