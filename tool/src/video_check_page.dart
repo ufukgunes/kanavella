@@ -135,8 +135,16 @@ Future<Map<String, Object?>> _play(Uint8List file, int w, int h, List<int> at, F
   final looks = <Map<String, Object?>>[];
   for (final f in at) {
     await after('seeked', () => player.currentTime = (f + 0.5) / ProgressFilm.fps);
-    ctx.drawImage(player, 0, 0);
-    final seen = ctx.getImageData(0, 0, w, h).data.toDart;
+    var seen = Uint8ClampedList(4);
+    // Yoğun makinede "seeked" karenin kendisinden önce gelebilir; o zaman hiçbir şey çizilmez, tuval saydam kalır.
+    for (var i = 0; seen[3] == 0 && i < 50; i++) {
+      if (i > 0) await Future<void>.delayed(const Duration(milliseconds: 100));
+      ctx
+        ..clearRect(0, 0, w, h)
+        ..drawImage(player, 0, 0);
+      seen = ctx.getImageData(0, 0, w, h).data.toDart;
+    }
+    if (seen[3] == 0) throw StateError('kare $f oynatıcıda görünmedi');
     final want = await wanted(f);
     // Ortalama fark ve 8 × 8'lik bir blokta görülen en büyük ortalama kayma (yanlış yer ya da yanlış renk).
     var sum = 0, worst = 0.0;
