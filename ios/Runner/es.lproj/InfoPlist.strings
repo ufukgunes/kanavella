@@ -1,2 +1,4 @@
 /* Fotoğraf seçici açıklaması */
 "NSPhotoLibraryUsageDescription" = "Kanavella convierte la foto que elijas en un patrón de punto de cruz en tu dispositivo. La foto no se sube a ningún sitio.";
+/* Paylaşma penceresinden fotoğraf arşivine kaydetme */
+"NSPhotoLibraryAddUsageDescription" = "Kanavella añade la imagen o el vídeo de tu diseño a tus fotos cuando eliges guardarlo ahí.";

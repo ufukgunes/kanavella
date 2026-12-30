@@ -1,2 +1,4 @@
 /* Fotoğraf seçici açıklaması */
 "NSPhotoLibraryUsageDescription" = "O Kanavella transforma a foto escolhida num padrão de ponto de cruz no seu dispositivo. A foto não é enviada.";
+/* Paylaşma penceresinden fotoğraf arşivine kaydetme */
+"NSPhotoLibraryAddUsageDescription" = "O Kanavella adiciona a imagem ou o vídeo do seu desenho às suas fotos quando escolhe guardá-lo lá.";

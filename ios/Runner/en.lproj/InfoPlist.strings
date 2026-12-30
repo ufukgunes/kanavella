@@ -1,2 +1,4 @@
 /* Fotoğraf seçici açıklaması */
 "NSPhotoLibraryUsageDescription" = "Kanavella turns the photo you choose into a cross-stitch pattern on your device. The photo is not uploaded.";
+/* Paylaşma penceresinden fotoğraf arşivine kaydetme */
+"NSPhotoLibraryAddUsageDescription" = "Kanavella adds the picture or video of your pattern to your photos when you choose to save it there.";

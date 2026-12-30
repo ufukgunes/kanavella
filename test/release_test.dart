@@ -289,15 +289,22 @@ void main() {
     expect(app.inventory, isEmpty);
   });
 
-  test('iOS fotoğraf izni metni beş dilde var; Portekizce hitap uygulamayla aynı', () {
+  test('iOS fotoğraf izinlerinin metni beş dilde var; Portekizce hitap uygulamayla aynı', () {
     String read(String p) => File(p).readAsStringSync().replaceAll('\r', '');
-    String value(String s) => RegExp(r'"NSPhotoLibraryUsageDescription" = "([^"]+)";').firstMatch(s)![1]!;
+    final plist = read('ios/Runner/Info.plist');
+    final keys = [for (final m in RegExp(r'<key>(NS\w+UsageDescription)</key>').allMatches(plist)) m[1]!];
+    // Paylaşma penceresindeki "Görüntüyü Kaydet" ve "Videoyu Kaydet" ekleme iznini ister; metni yoksa iOS uygulamayı kapatır.
+    expect(keys, unorderedEquals(['NSPhotoLibraryUsageDescription', 'NSPhotoLibraryAddUsageDescription']));
     for (final lang in ['en', 'tr', 'de', 'es', 'pt']) {
-      expect(value(read('ios/Runner/$lang.lproj/InfoPlist.strings')), isNotEmpty, reason: lang);
+      final strings = read('ios/Runner/$lang.lproj/InfoPlist.strings');
+      for (final key in keys) {
+        final text = RegExp('"$key" = "([^"]+)";').firstMatch(strings)?[1];
+        expect(text, isNotNull, reason: '$lang $key');
+        if (lang == 'en') expect(plist, contains('<string>$text</string>'));
+        // Uygulama Portekizcede "você/seu" kullanır; "tu" biçimi karışmasın.
+        if (lang == 'pt') expect(text, isNot(matches(RegExp(r'\b(teu|tua|tens|escolheste)\b'))));
+      }
     }
-    expect(read('ios/Runner/Info.plist'), contains(value(read('ios/Runner/en.lproj/InfoPlist.strings'))));
-    // Uygulama Portekizcede "você/seu" kullanır; "tu" biçimi karışmasın.
-    expect(value(read('ios/Runner/pt.lproj/InfoPlist.strings')), isNot(matches(RegExp(r'\b(teu|tua|tens|escolheste)\b'))));
   });
 
   testWidgets('ilerleme yüzdesi her ekranda aynı biçimde ve bitmeden %100 olmaz', (tester) async {

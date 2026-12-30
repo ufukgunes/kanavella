@@ -8,6 +8,8 @@
 	<string>en</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Kanavella turns the photo you choose into a cross-stitch pattern on your device. The photo is not uploaded.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Kanavella adds the picture or video of your pattern to your photos when you choose to save it there.</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

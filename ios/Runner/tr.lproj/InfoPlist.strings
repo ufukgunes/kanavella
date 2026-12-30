@@ -1,2 +1,4 @@
 /* Fotoğraf seçici açıklaması */
 "NSPhotoLibraryUsageDescription" = "Kanavella seçtiğin fotoğrafı cihazında kanaviçe desenine dönüştürür. Fotoğraf hiçbir yere yüklenmez.";
+/* Paylaşma penceresinden fotoğraf arşivine kaydetme */
+"NSPhotoLibraryAddUsageDescription" = "Desenin görselini veya videosunu fotoğraf arşivine kaydetmeyi seçersen Kanavella dosyayı oraya ekler.";
