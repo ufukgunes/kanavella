@@ -55,6 +55,12 @@ void main() {
     Finder nav(String label) => find.descendant(of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail), matching: find.text(label));
 
     Future<void> back() async {
+      // Yavaş simülatörde önceki geçiş sürerken iki ekranın "geri" düğmesi birden bulunur; bitmesi beklenir.
+      final button = find.byTooltip('Back');
+      final end = DateTime.now().add(const Duration(seconds: 20));
+      while (button.evaluate().length != 1 && DateTime.now().isBefore(end)) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
       await tester.pageBack();
       await tester.pump(const Duration(milliseconds: 600));
     }
