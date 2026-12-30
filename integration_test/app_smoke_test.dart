@@ -6,6 +6,7 @@
 //   flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/app_smoke_test.dart -d <cihaz>
 // Görüntüler build/screenshots/ altına yazılır.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,12 +18,20 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('duman: ana akış gerçek eklentilerle çalışır', (tester) async {
+    // Görüntüler base64 metin olarak yollanır. Hazır yol her baytı ayrı sayı yazar; on görüntü o kadar büyür ki
+    // Android öykünücüsünün adb bağlantısı aktarırken kopar.
+    Future<void> shoot(String name) async {
+      final bytes = await binding.takeScreenshot(name);
+      final data = binding.reportData!..remove('screenshots');
+      (data['files'] ??= <String, String>{})['screenshots/$name.png'] = base64Encode(bytes);
+    }
+
     Future<void> waitFor(Finder f, {int seconds = 40}) async {
       final end = DateTime.now().add(Duration(seconds: seconds));
       while (f.evaluate().isEmpty) {
         if (DateTime.now().isAfter(end)) {
           // Görüntü uygulama hâlâ açıkken alınır; test bittikten sonra ekranda yalnız sistem kalır.
-          await binding.takeScreenshot('zz-timeout');
+          await shoot('zz-timeout');
           fail('Görünmedi: $f');
         }
         await tester.pump(const Duration(milliseconds: 200));
@@ -33,7 +42,7 @@ void main() {
     var shot = 0;
     Future<void> screenshot(String name) async {
       await tester.pump(const Duration(milliseconds: 400));
-      await binding.takeScreenshot('${(++shot).toString().padLeft(2, '0')}-$name');
+      await shoot('${(++shot).toString().padLeft(2, '0')}-$name');
     }
 
     Future<void> tap(Finder f) async {
