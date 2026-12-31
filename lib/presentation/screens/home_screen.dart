@@ -12,6 +12,7 @@ import '../widgets/project_thumb.dart';
 import '../widgets/restore_backup.dart';
 import 'backup_screen.dart';
 import 'crop_screen.dart';
+import 'designs_screen.dart';
 import 'inventory_screen.dart';
 import 'project_screen.dart';
 import 'settings_screen.dart';
@@ -93,6 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
       onPhoto: _pickPhoto,
       onText: () async {
         await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TextPatternScreen()));
+        if (context.mounted) await app.refreshProjects();
+      },
+      onDesigns: () async {
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DesignsScreen()));
         if (context.mounted) await app.refreshProjects();
       },
       onSample: _sample,
@@ -193,10 +198,11 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _ActionsPanel extends StatelessWidget {
-  const _ActionsPanel({required this.busy, required this.onPhoto, required this.onText, required this.onSample});
+  const _ActionsPanel({required this.busy, required this.onPhoto, required this.onText, required this.onDesigns, required this.onSample});
   final bool busy;
   final VoidCallback onPhoto;
   final VoidCallback onText;
+  final VoidCallback onDesigns;
   final void Function(bool pro) onSample;
 
   @override
@@ -208,6 +214,8 @@ class _ActionsPanel extends StatelessWidget {
         FilledButton.icon(onPressed: busy ? null : onPhoto, icon: const Icon(Icons.photo_outlined), label: Text(l.homeNewFromPhoto)),
         const SizedBox(height: 10),
         OutlinedButton.icon(onPressed: busy ? null : onText, icon: const Icon(Icons.text_fields), label: Text(l.homeNewText)),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(onPressed: busy ? null : onDesigns, icon: const Icon(Icons.local_florist_outlined), label: Text(l.designsTitle)),
         const SizedBox(height: 10),
         Card(
           child: Padding(

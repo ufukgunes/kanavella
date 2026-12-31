@@ -14,7 +14,7 @@ dart run tool/release_check.dart
 | Destek iletişimi | Boş. Doluysa gizlilik metninde görünür; boşken metin mağaza sayfasına yönlendirir. | `lib/app/app_info.dart` → `kSupportContact`, ardından `dart run tool/make_privacy.dart` |
 | Gizlilik politikası adresi | Sayfa hazır (`web/privacy.html`, beş dil). Barındırılacağı adres seçilmeli. | Play Console ve App Store Connect alanları |
 | İplik kataloğu | Yalnız özgün demo renkleri var. DMC/Anchor tablosu ancak yazılı dağıtım izniyle eklenir. | `lib/catalog/` ve README kaynak tablosu |
-| Fiyat | Başlangıç hipotezi: TR 349,99 TL · ABD 12,99 USD · avro bölgesi 12,99 EUR · Birleşik Krallık 9,99 GBP | Mağaza konsolları (uygulamada fiyat yazılı değildir) |
+| Fiyat | Başlangıç hipotezi: Pro TR 349,99 TL · ABD 12,99 USD · avro bölgesi 12,99 EUR · Birleşik Krallık 9,99 GBP. Her desen paketi 2,99 USD; öbür para birimleri konsolda belirlenir | Mağaza konsolları (uygulamada fiyat yazılı değildir) |
 
 Gizlilik metni bir hukukçu tarafından onaylanmadı; yayınlayan kişi kendi ülkesinin kurallarına göre gözden geçirmelidir.
 
@@ -40,7 +40,18 @@ flutter build appbundle --release      # build/app/outputs/bundle/release/app-re
 
 1. Play Console'da uygulamayı oluşturun: paket `com.guneslabs.kanavella`, varsayılan dil İngilizce (ABD).
 2. **Dahili test** kanalına AAB'yi yükleyin. Uygulama içi ürün ancak faturalandırma izinli bir sürüm yüklendikten sonra tanımlanabilir.
-3. Tek seferlik ürün: kimlik **`kanavella_pro_lifetime`**, tür "yönetilen ürün / tek seferlik", etkin. Kimlik koddakiyle birebir aynı olmalı.
+3. Tek seferlik ürünler, tür "yönetilen ürün / tek seferlik", etkin. Kimlikler koddakiyle birebir aynı olmalı:
+
+   | Kimlik | Ürün |
+   | --- | --- |
+   | `kanavella_pro_lifetime` | Kanavella Pro |
+   | `kanavella_pack_pets` | Evcil hayvanlar paketi |
+   | `kanavella_pack_baby` | Bebek paketi |
+   | `kanavella_pack_wedding` | Düğün paketi |
+   | `kanavella_pack_flowers` | Çiçekler paketi |
+   | `kanavella_pack_folk` | Geleneksel motifler paketi |
+
+   Pro ve paketler ayrı satılır; biri diğerini açmaz (D90). Tanımlanmayan paket uygulamada görünür ama satın alınamaz.
 4. Lisans test hesabı ekleyip [satın alma kontrol listesini](#4-satın-alma-kontrol-listesi) uygulayın.
 5. Mağaza kaydı: metinler `store/listing/play/<dil>/`, simge `store/play/icon-512.png`, öne çıkan görsel ve ekran görüntüleri `store/screenshots/<dil>/` (yeniden üretmek için `flutter test tool/store_screenshots.dart`).
 6. Veri güvenliği, içerik derecelendirmesi ve hedef kitle yanıtları: [store/DECLARATIONS.md](../store/DECLARATIONS.md).
@@ -59,7 +70,7 @@ flutter build ipa --release
 
 1. Bundle kimliği `com.guneslabs.kanavella`. App Store Connect'te aynı kimlikle kayıt açın.
 2. `Runner` hedefinin "Copy Bundle Resources" listesinde `PrivacyInfo.xcprivacy` ve `InfoPlist.strings` görünmeli; bu girdiler proje dosyasına elle yazıldı.
-3. Ürün: **Non-Consumable**, kimlik `kanavella_pro_lifetime`. "Satın alımları geri yükle" düğmesi Ayarlar ve ödeme ekranındadır.
+3. Ürünler: hepsi **Non-Consumable**, kimlikler §2'deki tabloyla aynı (Pro ve beş desen paketi). Her ürün için App Store Connect bir inceleme görüntüsü ister. "Satın alımları geri yükle" düğmesi Ayarlar ve ödeme ekranındadır.
 4. Şifreleme sorusu: `ITSAppUsesNonExemptEncryption = false` (uygulama özel şifreleme kullanmaz).
 5. Metinler `store/listing/ios/<dil>/`; App Privacy yanıtı "Data Not Collected" (bkz. [store/DECLARATIONS.md](../store/DECLARATIONS.md)).
 
@@ -85,7 +96,8 @@ Gerçek mağaza ürünü olmadığından bu adımlar hiç denenmedi.
 - [ ] Satın alma → Pro açılıyor, uygulama kapatılıp açılınca duruyor.
 - [ ] İptal ve reddedilen kart: açıklama görünüyor, proje duruyor.
 - [ ] Bekleyen ödeme (Play "yavaş test kartı"): önce "bekleniyor", onaydan sonra Pro.
-- [ ] Uygulamayı silip yeniden kurma → "Satın alımları geri yükle" çalışıyor.
+- [ ] Desen paketi: satın alınca yalnız o paketin desenleri açılıyor; Pro ve öbür paketler kilitli kalıyor. Uygulama kapatılıp açılınca duruyor.
+- [ ] Uygulamayı silip yeniden kurma → "Satın alımları geri yükle" Pro'yu ve alınan bütün paketleri getiriyor.
 - [ ] İade sonrası davranış: projeler ve işaretler duruyor, yeni Pro eylemleri kilitli. Not: mağazadaki iade uygulamaya kendiliğinden bildirilmez; sürüm derlemesinde Pro o cihazda açık kalır (D65). Kesin iptal istenirse sunucu doğrulaması eklenmelidir.
 
 ## 5. Web

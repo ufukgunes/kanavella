@@ -10,7 +10,7 @@ const kAppVersion = '1.0.0';
 const kSupportContact = '';
 
 /// Gizlilik metninin son değiştiği gün. Metin değişince güncellenir.
-const kPolicyDate = '2026-12-30';
+const kPolicyDate = '2026-12-31';
 
 /// Gizlilik metninin bölümleri, görünme sırasıyla: (başlık, gövde) ARB anahtarları.
 const kPolicyKeys = [

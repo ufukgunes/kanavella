@@ -140,6 +140,21 @@ void main() {
     await back();
     await waitFor(find.text('Choose a photo'));
 
+    // Hazır desen: paket listesi, ücretsiz örnek, isim ekleme. Test yetkisiyle satın alma burada denenmez.
+    await tester.ensureVisible(find.text('Ready-made designs'));
+    await tap(find.text('Ready-made designs'));
+    await waitFor(find.text('Pets'));
+    await screenshot('designs');
+    await tap(find.bySemanticsLabel('Cat, Free'));
+    await waitFor(find.text('Create pattern'));
+    await tester.enterText(find.byType(TextField).first, 'Luna');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 800));
+    await screenshot('design');
+    await back();
+    await back();
+    await waitFor(find.text('Choose a photo'));
+
     await tap(find.byTooltip('Settings'));
     await tester.scrollUntilVisible(find.text('Privacy policy'), 300, scrollable: find.byType(Scrollable).first);
     await tap(find.text('Privacy policy'));

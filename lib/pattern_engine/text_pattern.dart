@@ -43,7 +43,7 @@ TextPatternSpec? fitTextToAxis(TextPatternSpec spec, int maxAxis) {
   for (final border in {spec.border, false}) {
     for (final wrap in [false, true]) {
       for (final padding in {spec.padding, 1}) {
-        final lines = wrap ? _wrapLines(base, maxAxis - 2 * (padding + (border ? 2 : 0))) : base;
+        final lines = wrap ? wrapLines(base, maxAxis - 2 * (padding + (border ? 2 : 0))) : base;
         if (lines == null) continue;
         final v = variant(border: border, padding: padding, lines: lines);
         final g = buildTextPattern(v).grid;
@@ -54,7 +54,8 @@ TextPatternSpec? fitTextToAxis(TextPatternSpec spec, int maxAxis) {
   return null;
 }
 
-List<String>? _wrapLines(List<String> lines, int maxWidth) {
+/// Satırları kelimelerden bölerek [maxWidth] ilmeğe sığdırır; tek kelime bile taşıyorsa null.
+List<String>? wrapLines(List<String> lines, int maxWidth) {
   if (lines.any((l) => unsupportedChars(l).isNotEmpty)) return null;
   final out = <String>[];
   for (final line in lines) {

@@ -106,7 +106,7 @@ void main() {
   testWidgets('K32: çerçeve seçilir, desen ona sığar; projede saklanır ve kırpma aynı ölçüyle açılır', (tester) async {
     _screen(tester, const Size(1080, 9000), 2.5);
     final app = (await tester.runAsync(_app))!;
-    app.entitlement = const Entitlement(pro: true); // 77 ilmek ücretsiz sınırın üstünde
+    app.entitlement = const Entitlement(owned: true); // 77 ilmek ücretsiz sınırın üstünde
     final photo = encodePngRgba(buildDemoParrot(width: 300, height: 200));
     final p = (await tester.runAsync(() async {
       final norm = await app.engine.normalize((await app.engine.decodeWorking(photo)).image, const CropSpec());

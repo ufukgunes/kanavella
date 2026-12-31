@@ -355,7 +355,7 @@ void main() {
       expect(c.archiveLocked, isTrue);
       c.project.status = ProjectStatus.completed;
       expect(c.archiveLocked, isTrue);
-      app.entitlement = const Entitlement(pro: true);
+      app.entitlement = const Entitlement(owned: true);
       expect(c.archiveLocked, isFalse, reason: 'Pro sürümde proje kotası yok');
       c.dispose();
       app.entitlement = const Entitlement();

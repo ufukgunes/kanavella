@@ -11,6 +11,8 @@ import '../adapters/purchase/gateway_factory.dart';
 import '../adapters/purchase/purchase_gateway.dart';
 import '../adapters/video/video_adapter.dart';
 import '../catalog/demo_catalog.dart';
+import '../designs/catalog.dart';
+import '../designs/design.dart';
 import '../domain/access.dart';
 import '../domain/csv_import.dart';
 import '../domain/entitlement.dart';
@@ -30,7 +32,7 @@ import '../pattern_engine/thumb.dart';
 import '../storage/backup.dart';
 import '../storage/repository.dart';
 
-enum PurchaseNotice { success, pending, failed, cancelled, refunded, restoredNone, unavailable, notConfigured }
+enum PurchaseNotice { success, packSuccess, pending, failed, cancelled, refunded, packRefunded, restoredNone, restoredSame, unavailable, notConfigured }
 
 /// Kullanıcı listesi en az bu kadar renk içeriyorsa kendiliğinden desen kaynağı olur.
 const int kOwnListDefaultMin = 20;
@@ -50,6 +52,9 @@ class AppController extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.system;
   LengthUnit unit = LengthUnit.cm;
   Entitlement entitlement = Entitlement.none;
+
+  /// Tasarım paketlerinin yetkisi: ürün kimliği → yetki. Pro'dan bağımsızdır.
+  Map<String, Entitlement> packs = {};
   UsageCalibration calibration = const UsageCalibration();
 
   /// Kullanıcının elle yazdığı hız; boşsa süre tutulan oturumların ortalaması kullanılır.
@@ -65,14 +70,19 @@ class AppController extends ChangeNotifier {
   Map<String, InventoryEntry?>? _beforeBulk;
   Future<void> _bulkQueue = Future.value();
   GatewayStatus? storeStatus;
-  StoreProduct? product;
+
+  /// Mağazanın döndürdüğü ürünler (yerelleştirilmiş fiyatla), kimliğe göre.
+  Map<String, StoreProduct> products = {};
   bool ready = false;
 
   /// Arayüze iletilecek son satın alma bildirimi.
   final ValueNotifier<PurchaseNotice?> purchaseNotice = ValueNotifier(null);
   StreamSubscription<PurchaseEvent>? _purchaseSub;
 
-  bool get isPro => entitlement.pro && (!entitlement.test || kAcceptTestPurchases);
+  static bool _valid(Entitlement e) => e.owned && (!e.test || kAcceptTestPurchases);
+  bool get isPro => _valid(entitlement);
+  bool ownsPack(DesignPack p) => _valid(packs[p.productId] ?? Entitlement.none);
+  bool canUseDesign(DesignPack p, Design d) => d == p.sample || ownsPack(p);
   AccessLimits get limits => AccessLimits.forPro(isPro);
   ThreadCatalog get catalog => demoCatalog;
 
@@ -121,6 +131,10 @@ class AppController extends ChangeNotifier {
     themeMode = ThemeMode.values.firstWhere((m) => m.name == theme, orElse: () => ThemeMode.system);
     unit = (await repo.getSetting('unit')) == 'inch' ? LengthUnit.inch : LengthUnit.cm;
     entitlement = Entitlement.fromJson(await repo.getJsonSetting('entitlement'));
+    packs = {
+      for (final e in (await repo.getJsonSetting('packs') ?? const {}).entries)
+        if (e.value case final Map<Object?, Object?> j) e.key: Entitlement.fromJson(j.cast<String, Object?>()),
+    };
     calibration = UsageCalibration.fromJson(await repo.getJsonSetting('calibration'));
     stitchesPerHour = (await repo.getSetting('stitchesPerHour') as num?)?.toDouble();
     keepScreenOn = await repo.getSetting('keepScreenOn') != false;
@@ -138,7 +152,7 @@ class AppController extends ChangeNotifier {
   Future<void> _loadStore() async {
     try {
       storeStatus = await purchases.status();
-      if (storeStatus == GatewayStatus.available) product = await purchases.loadProduct();
+      if (storeStatus == GatewayStatus.available) products = {for (final p in await purchases.loadProducts()) p.id: p};
     } catch (_) {
       storeStatus = GatewayStatus.unavailable;
     }
@@ -209,20 +223,32 @@ class AppController extends ChangeNotifier {
   // ------------------------------------------------------------ satın alma
 
   Future<void> _onPurchase(PurchaseEvent e) async {
-    final ch = applyPurchaseEvent(entitlement, e, acceptTest: kAcceptTestPurchases);
+    final pro = e.productId == kProProductId;
+    if (!kStoreProductIds.contains(e.productId)) {
+      // Hangi ürün olduğu bilinmeyen iptal ve hata yetkiyi değiştirmez ama kullanıcıya yine söylenir.
+      if (e.kind == PurchaseEventKind.cancelled) purchaseNotice.value = PurchaseNotice.cancelled;
+      if (e.kind == PurchaseEventKind.failed) purchaseNotice.value = PurchaseNotice.failed;
+      return;
+    }
+    final cur = pro ? entitlement : packs[e.productId] ?? Entitlement.none;
+    final ch = applyPurchaseEvent(cur, e, acceptTest: kAcceptTestPurchases, productId: e.productId);
     if (ch.changed) {
-      final wasPro = entitlement.pro;
-      entitlement = ch.next;
-      await repo.putSetting('entitlement', entitlement.toJson());
-      if (e.kind == PurchaseEventKind.refunded && wasPro && !entitlement.pro) {
-        purchaseNotice.value = PurchaseNotice.refunded;
+      if (pro) {
+        entitlement = ch.next;
+        await repo.putSetting('entitlement', entitlement.toJson());
+      } else {
+        packs = {...packs, e.productId: ch.next};
+        await repo.putSetting('packs', {for (final p in packs.entries) p.key: p.value.toJson()});
+      }
+      if (e.kind == PurchaseEventKind.refunded && cur.owned && !ch.next.owned) {
+        purchaseNotice.value = pro ? PurchaseNotice.refunded : PurchaseNotice.packRefunded;
       }
       notifyListeners();
     }
     switch (e.kind) {
       case PurchaseEventKind.purchased:
       case PurchaseEventKind.restored:
-        if (!ch.duplicate) purchaseNotice.value = PurchaseNotice.success;
+        if (ch.changed) purchaseNotice.value = pro ? PurchaseNotice.success : PurchaseNotice.packSuccess;
       case PurchaseEventKind.pending:
         purchaseNotice.value = PurchaseNotice.pending;
       case PurchaseEventKind.failed:
@@ -239,18 +265,20 @@ class AppController extends ChangeNotifier {
     if (storeStatus == null || storeStatus == GatewayStatus.unavailable) await _loadStore();
   }
 
-  Future<void> buyPro() async {
+  Future<void> buyPro() => buy(kProProductId);
+
+  Future<void> buy(String productId) async {
     await _ensureStore();
     if (storeStatus == GatewayStatus.unavailable) {
       purchaseNotice.value = PurchaseNotice.unavailable;
       return;
     }
-    if (storeStatus == GatewayStatus.notConfigured) {
+    if (!products.containsKey(productId)) {
       purchaseNotice.value = PurchaseNotice.notConfigured;
       return;
     }
     try {
-      await purchases.buy();
+      await purchases.buy(productId);
     } catch (_) {
       purchaseNotice.value = PurchaseNotice.failed; // ödeme ekranı kilitlenmez, çalışma korunur
     }
@@ -262,7 +290,8 @@ class AppController extends ChangeNotifier {
       purchaseNotice.value = PurchaseNotice.unavailable;
       return;
     }
-    final before = entitlement.transactions.length;
+    int transactions() => [entitlement, ...packs.values].fold(0, (n, e) => n + e.transactions.length);
+    final before = transactions();
     try {
       await purchases.restore();
     } catch (_) {
@@ -270,8 +299,8 @@ class AppController extends ChangeNotifier {
       return;
     }
     await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (entitlement.transactions.length == before && !entitlement.pro) {
-      purchaseNotice.value = PurchaseNotice.restoredNone;
+    if (transactions() == before) {
+      purchaseNotice.value = isPro || designPacks.any(ownsPack) ? PurchaseNotice.restoredSame : PurchaseNotice.restoredNone;
     }
   }
 

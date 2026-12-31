@@ -34,8 +34,8 @@ Yanıtlar uygulamanın 1.0.0 sürümündeki davranışına göredir; yeni bir pa
 | Yaş derecelendirmesi | Bütün içerik sorularına "None/No" |
 | Birincil kategori / ikincil | Lifestyle / Graphics & Design |
 | Şifreleme | Muaf; `ITSAppUsesNonExemptEncryption = false` |
-| İçerik hakları | Üçüncü taraf içerik yok (Noto Sans: SIL OFL 1.1) |
+| İçerik hakları | Üçüncü taraf içerik yok; satılan desenler özgündür (Noto Sans: SIL OFL 1.1) |
 
 ### App Review notu (İngilizce, yapıştırılabilir)
 
-> Kanavella works without an account and without a server. To review it quickly: open "Try a sample" on the home screen, or "Choose a photo", pick a fabric count and tap "Use this option". The "Stitch" tab marks stitches and the "Share" tab exports a PDF. Kanavella Pro (kanavella_pro_lifetime) is a non-consumable purchase. It is offered only after the user selects a Pro-only action, for example a pattern wider than 60 stitches, and in Settings. "Restore purchases" is in Settings and on the purchase screen. The built-in thread colors are our own demo palette and are labelled as such; no third-party brand data is included.
+> Kanavella works without an account and without a server. To review it quickly: open "Try a sample" on the home screen, or "Choose a photo", pick a fabric count and tap "Use this option". The "Stitch" tab marks stitches and the "Share" tab exports a PDF. Kanavella Pro (kanavella_pro_lifetime) is a non-consumable purchase. It is offered only after the user selects a Pro-only action, for example a pattern wider than 60 stitches, and in Settings. Five design packs (kanavella_pack_pets, kanavella_pack_baby, kanavella_pack_wedding, kanavella_pack_flowers, kanavella_pack_folk) are also non-consumable: open "Ready-made designs" on the home screen, pick a design with a lock and tap "Unlock pack". The first design in each pack is free. All designs are our own work. "Restore purchases" is in Settings and on the purchase screens. The built-in thread colors are our own demo palette and are labelled as such; no third-party brand data is included.

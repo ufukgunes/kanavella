@@ -1,0 +1,55 @@
+/// Paket ve tasarım adları: İngilizce, Türkçe, Almanca, İspanyolca, Portekizce.
+const _langs = ['en', 'tr', 'de', 'es', 'pt'];
+
+const kDesignNames = <String, List<String>>{
+  'pets': ['Pets', 'Evcil hayvanlar', 'Haustiere', 'Mascotas', 'Animais de estimação'],
+  'petCat': ['Cat', 'Kedi', 'Katze', 'Gato', 'Gato'],
+  'petDog': ['Dog', 'Köpek', 'Hund', 'Perro', 'Cão'],
+  'petRabbit': ['Rabbit', 'Tavşan', 'Kaninchen', 'Conejo', 'Coelho'],
+  'petBudgie': ['Budgie', 'Muhabbet kuşu', 'Wellensittich', 'Periquito', 'Periquito'],
+  'petFish': ['Goldfish', 'Japon balığı', 'Goldfisch', 'Pez dorado', 'Peixe-dourado'],
+  'petHamster': ['Hamster', 'Hamster', 'Hamster', 'Hámster', 'Hamster'],
+  'petTurtle': ['Tortoise', 'Kaplumbağa', 'Schildkröte', 'Tortuga', 'Tartaruga'],
+  'petPaws': ['Heart of paws', 'Pati kalbi', 'Pfotenherz', 'Corazón de huellas', 'Coração de patas'],
+  'baby': ['Baby', 'Bebek', 'Baby', 'Bebé', 'Bebé'],
+  'babyTeddy': ['Teddy bear', 'Ayıcık', 'Teddybär', 'Osito', 'Ursinho'],
+  'babyMoon': ['Sleepy moon', 'Uykucu ay', 'Schlafmond', 'Luna dormida', 'Lua adormecida'],
+  'babyElephant': ['Little elephant', 'Fil yavrusu', 'Kleiner Elefant', 'Elefantito', 'Elefantinho'],
+  'babyPram': ['Baby carriage', 'Bebek arabası', 'Kinderwagen', 'Cochecito', 'Carrinho de bebé'],
+  'babyDuck': ['Rubber duck', 'Banyo ördeği', 'Badeente', 'Patito de goma', 'Patinho de borracha'],
+  'babyFeet': ['Baby feet', 'Bebek ayakları', 'Babyfüße', 'Piececitos', 'Pezinhos'],
+  'babyBalloon': ['Hot-air balloon', 'Balon', 'Heißluftballon', 'Globo', 'Balão'],
+  'babyWhale': ['Whale', 'Balina', 'Wal', 'Ballena', 'Baleia'],
+  'wedding': ['Wedding', 'Düğün', 'Hochzeit', 'Boda', 'Casamento'],
+  'weddingRings': ['Rings', 'Yüzükler', 'Ringe', 'Anillos', 'Alianças'],
+  'weddingCake': ['Wedding cake', 'Düğün pastası', 'Hochzeitstorte', 'Tarta de boda', 'Bolo de casamento'],
+  'weddingDoves': ['Doves', 'Güvercinler', 'Tauben', 'Palomas', 'Pombas'],
+  'weddingCouple': ['Bride and groom', 'Gelin ve damat', 'Brautpaar', 'Novios', 'Noivos'],
+  'weddingWreath': ['Heart wreath', 'Kalp çelenk', 'Herzkranz', 'Corona de corazón', 'Coroa em coração'],
+  'weddingToast': ['Toast', 'Kadehler', 'Sektgläser', 'Brindis', 'Brinde'],
+  'weddingBouquet': ['Bouquet', 'Gelin buketi', 'Brautstrauß', 'Ramo de novia', 'Ramo da noiva'],
+  'weddingCar': ['Wedding car', 'Gelin arabası', 'Hochzeitsauto', 'Coche de novios', 'Carro dos noivos'],
+  'flowers': ['Flowers', 'Çiçekler', 'Blumen', 'Flores', 'Flores'],
+  'flowerDaisy': ['Daisy', 'Papatya', 'Margerite', 'Margarita', 'Margarida'],
+  'flowerTulips': ['Tulips', 'Laleler', 'Tulpen', 'Tulipanes', 'Tulipas'],
+  'flowerRose': ['Rose', 'Gül', 'Rose', 'Rosa', 'Rosa'],
+  'flowerSunflower': ['Sunflower', 'Ayçiçeği', 'Sonnenblume', 'Girasol', 'Girassol'],
+  'flowerLavender': ['Lavender', 'Lavanta', 'Lavendel', 'Lavanda', 'Lavanda'],
+  'flowerPoppy': ['Poppies', 'Gelincikler', 'Mohn', 'Amapolas', 'Papoilas'],
+  'flowerCactus': ['Cactus', 'Kaktüs', 'Kaktus', 'Cactus', 'Cato'],
+  'flowerWreath': ['Flower wreath', 'Çiçek çelengi', 'Blumenkranz', 'Corona de flores', 'Coroa de flores'],
+  'folk': ['Traditional motifs', 'Geleneksel motifler', 'Traditionelle Motive', 'Motivos tradicionales', 'Motivos tradicionais'],
+  'folkStar': ['Eight-pointed star', 'Sekiz köşeli yıldız', 'Achtzackiger Stern', 'Estrella de ocho puntas', 'Estrela de oito pontas'],
+  'folkFigure': ['Hands on hips', 'Eli belinde', 'Hände in den Hüften', 'Manos en la cintura', 'Mãos na cintura'],
+  'folkHorn': ["Ram's horn", 'Koçboynuzu', 'Widderhorn', 'Cuerno de carnero', 'Chifre de carneiro'],
+  'folkTree': ['Tree of life', 'Hayat ağacı', 'Lebensbaum', 'Árbol de la vida', 'Árvore da vida'],
+  'folkCarnation': ['Carnation', 'Karanfil', 'Nelke', 'Clavel', 'Cravo'],
+  'folkTulip': ['Tulip', 'Lale', 'Tulpe', 'Tulipán', 'Tulipa'],
+  'folkBirds': ['Pair of birds', 'Kuş çifti', 'Vogelpaar', 'Pareja de pájaros', 'Par de pássaros'],
+  'folkBorder': ['Borders', 'Kenar suyu', 'Bordüren', 'Cenefas', 'Barras'],
+};
+
+String designName(String id, String lang) {
+  final i = _langs.indexOf(lang);
+  return kDesignNames[id]![i < 0 ? 0 : i];
+}

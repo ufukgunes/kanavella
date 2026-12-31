@@ -41,7 +41,7 @@ Future<AppController> _app([Database? db]) async {
     purchases: FakePurchaseGateway(delay: Duration.zero),
   );
   await app.init();
-  app.entitlement = const Entitlement(pro: true); // ücretsiz liste 15 kayıtla sınırlı
+  app.entitlement = const Entitlement(owned: true); // ücretsiz liste 15 kayıtla sınırlı
   await app.setLocale(const Locale('en'));
   return app;
 }

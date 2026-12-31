@@ -95,9 +95,9 @@ class _BrokenGateway implements PurchaseGateway {
   }
 
   @override
-  Future<StoreProduct?> loadProduct() async => const StoreProduct(id: kProProductId, title: 'Pro', price: '€9.99', isTest: false);
+  Future<List<StoreProduct>> loadProducts() async => const [StoreProduct(id: kProProductId, title: 'Pro', price: '€9.99', isTest: false)];
   @override
-  Future<void> buy() async => throw PlatformExceptionStub();
+  Future<void> buy(String productId) async => throw PlatformExceptionStub();
   @override
   Future<void> restore() async => throw PlatformExceptionStub();
   @override
@@ -142,7 +142,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(app.isPro, isTrue, reason: 'bekleyen ödeme Pro hakkını açmalı');
     expect(store.completed, ['tx-1']);
-    expect(Entitlement.fromJson(await app.repo.getJsonSetting('entitlement')).pro, isTrue);
+    expect(Entitlement.fromJson(await app.repo.getJsonSetting('entitlement')).owned, isTrue);
     app.dispose();
   });
 
@@ -155,7 +155,7 @@ void main() {
     g.next = GatewayStatus.available;
     await app.buyPro();
     expect(app.purchaseNotice.value, PurchaseNotice.failed, reason: 'istisna bildirime çevrilir');
-    expect(app.product?.price, '€9.99');
+    expect(app.products[kProProductId]?.price, '€9.99');
     app.purchaseNotice.value = null;
     await app.restorePurchases();
     expect(app.purchaseNotice.value, PurchaseNotice.failed);

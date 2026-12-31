@@ -99,7 +99,7 @@ Future<ProjectController> _open(_Video video, {_Files? files, bool pro = false, 
     purchases: FakePurchaseGateway(delay: Duration.zero),
   );
   await a.init();
-  if (pro) a.entitlement = const Entitlement(pro: true);
+  if (pro) a.entitlement = const Entitlement(owned: true);
   await a.setLocale(Locale(lang));
   final g = PatternGrid(20, height);
   for (var i = 0; i < g.length; i++) {

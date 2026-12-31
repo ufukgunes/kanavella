@@ -3,6 +3,7 @@
 //   flutter test tool/store_screenshots.dart                       # hepsi
 //   LANGS=tr,en SIZES=phone flutter test tool/store_screenshots.dart   # seçilenler
 //
+// Kilitli desenler kilidiyle görünür; fiyat ülkeye göre değiştiği için görüntülere girmez.
 // Çıktı: store/screenshots/<dil>/<boyut>-<sıra>-<ad>.jpg ve feature-1024x500.png (phone ile)
 import 'dart:convert';
 import 'dart:io';
@@ -24,6 +25,7 @@ import 'package:kanavella/l10n/gen/app_localizations.dart';
 import 'package:kanavella/pattern_engine/demo_images.dart';
 import 'package:kanavella/pattern_engine/engine.dart';
 import 'package:kanavella/pattern_engine/image_input.dart';
+import 'package:kanavella/presentation/screens/designs_screen.dart';
 import 'package:kanavella/presentation/screens/home_screen.dart';
 import 'package:kanavella/presentation/screens/project_screen.dart';
 import 'package:kanavella/presentation/screens/setup_screen.dart';
@@ -50,6 +52,7 @@ const _captions = {
     'Know which threads you need',
     'Names and dates',
     'Pick up where you left off',
+    '40 ready-made designs',
   ],
   'tr': [
     'Fotoğrafın kanaviçe olsun',
@@ -58,6 +61,7 @@ const _captions = {
     'Hangi iplik gerekir, gör',
     'İsimler ve tarihler',
     'Kaldığın yerden devam et',
+    '40 hazır desen',
   ],
   'de': [
     'Dein Foto als Kreuzstich',
@@ -66,9 +70,26 @@ const _captions = {
     'Wissen, welches Garn fehlt',
     'Namen und Daten',
     'Weitersticken, wo du warst',
+    '40 fertige Motive',
   ],
-  'es': ['Tu foto, en punto de cruz', 'Compara tres versiones', 'Marca cada puntada', 'Mira qué hilos necesitas', 'Nombres y fechas', 'Sigue donde lo dejaste'],
-  'pt': ['A sua foto em ponto de cruz', 'Compare três versões', 'Marque cada ponto', 'Veja que linhas precisa', 'Nomes e datas', 'Continue onde parou'],
+  'es': [
+    'Tu foto, en punto de cruz',
+    'Compara tres versiones',
+    'Marca cada puntada',
+    'Mira qué hilos necesitas',
+    'Nombres y fechas',
+    'Sigue donde lo dejaste',
+    '40 diseños listos',
+  ],
+  'pt': [
+    'A sua foto em ponto de cruz',
+    'Compare três versões',
+    'Marque cada ponto',
+    'Veja que linhas precisa',
+    'Nomes e datas',
+    'Continue onde parou',
+    '40 desenhos prontos',
+  ],
 };
 const _sampleName = {'en': 'Parrot', 'tr': 'Papağan', 'de': 'Papagei', 'es': 'Loro', 'pt': 'Papagaio'};
 const _names = {
@@ -78,7 +99,7 @@ const _names = {
   'es': ('Begoña', '14.02.2026'),
   'pt': ('João', '14.02.2026'),
 };
-const _shots = ['preview', 'compare', 'stitch', 'materials', 'text', 'home'];
+const _shots = ['preview', 'compare', 'stitch', 'materials', 'text', 'home', 'designs'];
 
 final _boundary = GlobalKey();
 
@@ -201,14 +222,28 @@ Future<void> _feature(PatternRevision rev, String caption, String path) async {
     ..writeAsBytesSync(img.encodePng(im.convert(numChannels: 3)));
 }
 
+/// Satın alma düğmeleri görünür, fiyat gelmez.
+class _Shop extends Fake implements PurchaseGateway {
+  @override
+  bool get isTest => false;
+  @override
+  Stream<PurchaseEvent> get events => const Stream.empty();
+  @override
+  Future<GatewayStatus> status() async => GatewayStatus.available;
+  @override
+  Future<List<StoreProduct>> loadProducts() async => const [];
+  @override
+  void dispose() {}
+}
+
 Future<AppController> _app(String lang) async {
   final app = AppController(
     repo: Repository(await databaseFactoryMemory.openDatabase('shot-$lang-${DateTime.now().microsecondsSinceEpoch}')),
     engine: EngineRunner(),
-    purchases: UnavailableGateway(),
+    purchases: _Shop(),
   );
   await app.init();
-  app.entitlement = const Entitlement(pro: true);
+  app.entitlement = const Entitlement(owned: true);
   await app.setLocale(Locale(lang));
   return app;
 }
@@ -280,6 +315,7 @@ void main() {
             'stitch' => ProjectScreen(projectId: p.id, initialTab: ProjectTab.stitch),
             'materials' => ProjectScreen(projectId: p.id, initialTab: ProjectTab.materials),
             'text' => const TextPatternScreen(),
+            'designs' => const DesignsScreen(),
             _ => const HomeScreen(),
           };
           await t.pumpWidget(

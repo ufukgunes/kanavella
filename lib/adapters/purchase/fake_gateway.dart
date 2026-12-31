@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../designs/catalog.dart';
 import '../../domain/entitlement.dart';
 import '../../domain/ids.dart';
 import 'purchase_gateway.dart';
@@ -14,8 +15,10 @@ class FakePurchaseGateway implements PurchaseGateway {
   final Duration delay;
   final _c = StreamController<PurchaseEvent>.broadcast();
   FakeOutcome nextOutcome = FakeOutcome.success;
-  String? _lastTx;
-  bool _pendingOpen = false;
+
+  /// Ürün başına son işlem; geri yükleme bunları bildirir.
+  final _owned = <String, String>{};
+  final _pending = <String>{};
 
   @override
   bool get isTest => true;
@@ -27,44 +30,44 @@ class FakePurchaseGateway implements PurchaseGateway {
   Future<GatewayStatus> status() async => GatewayStatus.available;
 
   @override
-  Future<StoreProduct?> loadProduct() async => const StoreProduct(id: kProProductId, title: 'Kanavella Pro (TEST)', price: 'TEST', isTest: true);
+  Future<List<StoreProduct>> loadProducts() async => [
+    for (final id in kStoreProductIds) StoreProduct(id: id, title: '$id (TEST)', price: 'TEST', isTest: true),
+  ];
 
-  void _emit(PurchaseEventKind k, {String? tx}) => _c.add(PurchaseEvent(kind: k, productId: kProProductId, transactionId: tx, isTest: true));
+  void _emit(PurchaseEventKind k, String product, {String? tx}) => _c.add(PurchaseEvent(kind: k, productId: product, transactionId: tx, isTest: true));
 
   @override
-  Future<void> buy() async {
+  Future<void> buy(String productId) async {
     await Future<void>.delayed(delay);
     switch (nextOutcome) {
       case FakeOutcome.success:
-        _lastTx = 'test-${newId()}';
-        _emit(PurchaseEventKind.purchased, tx: _lastTx);
+        _emit(PurchaseEventKind.purchased, productId, tx: _owned[productId] = 'test-${newId()}');
       case FakeOutcome.cancel:
-        _emit(PurchaseEventKind.cancelled);
+        _emit(PurchaseEventKind.cancelled, productId);
       case FakeOutcome.pending:
-        _pendingOpen = true;
-        _emit(PurchaseEventKind.pending);
+        _pending.add(productId);
+        _emit(PurchaseEventKind.pending, productId);
         // Bekleyen ödeme sonradan tamamlanır.
         Future<void>.delayed(delay * 4, () {
-          if (!_pendingOpen) return;
-          _pendingOpen = false;
-          _lastTx = 'test-${newId()}';
-          _emit(PurchaseEventKind.purchased, tx: _lastTx);
+          if (_pending.remove(productId)) _emit(PurchaseEventKind.purchased, productId, tx: _owned[productId] = 'test-${newId()}');
         });
       case FakeOutcome.fail:
-        _emit(PurchaseEventKind.failed);
+        _emit(PurchaseEventKind.failed, productId);
       case FakeOutcome.duplicate:
-        _lastTx ??= 'test-${newId()}';
-        _emit(PurchaseEventKind.purchased, tx: _lastTx);
-        _emit(PurchaseEventKind.purchased, tx: _lastTx);
+        final tx = _owned[productId] ??= 'test-${newId()}';
+        _emit(PurchaseEventKind.purchased, productId, tx: tx);
+        _emit(PurchaseEventKind.purchased, productId, tx: tx);
       case FakeOutcome.refund:
-        _emit(PurchaseEventKind.refunded, tx: _lastTx);
+        _emit(PurchaseEventKind.refunded, productId, tx: _owned.remove(productId));
     }
   }
 
   @override
   Future<void> restore() async {
     await Future<void>.delayed(delay);
-    if (_lastTx != null) _emit(PurchaseEventKind.restored, tx: _lastTx);
+    for (final e in _owned.entries.toList()) {
+      _emit(PurchaseEventKind.restored, e.key, tx: e.value);
+    }
   }
 
   @override

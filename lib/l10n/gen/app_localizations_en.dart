@@ -500,6 +500,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewPhoto => 'Photo';
 
   @override
+  String get viewColors => 'Colors';
+
+  @override
   String get viewSymbols => 'Symbols';
 
   @override
@@ -1339,7 +1342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get policyPurchaseBody =>
-      'Pro is bought through Google Play or the App Store. The store processes the payment under its own privacy policy. The app receives only the product, the transaction number and the status, and keeps them on the device. It never sees your card details. This is the only reason the mobile app uses a network connection.';
+      'Pro and design packs are bought through Google Play or the App Store. The store processes the payment under its own privacy policy. The app receives only the product, the transaction number and the status, and keeps them on the device. It never sees your card details. This is the only reason the mobile app uses a network connection.';
 
   @override
   String get policyWebTitle => 'Web version';
@@ -2051,4 +2054,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get portraitMotifDropped =>
       'The motif was left out because it does not fit beside the text at this size.';
+
+  @override
+  String get designsTitle => 'Ready-made designs';
+
+  @override
+  String get designsIntro =>
+      'Original designs drawn for Kanavella. One in each pack is free, and you can add a name and a date to any of them.';
+
+  @override
+  String packCount(Object count) {
+    return 'Designs: $count';
+  }
+
+  @override
+  String get packOwned => 'Unlocked';
+
+  @override
+  String get packUnlock => 'Unlock pack';
+
+  @override
+  String packBuy(Object price) {
+    return 'Buy pack · $price';
+  }
+
+  @override
+  String get designFree => 'Free';
+
+  @override
+  String get designLocked => 'Locked';
+
+  @override
+  String get designText => 'Add a name or date (optional)';
+
+  @override
+  String get designLine2 => 'Line 2';
+
+  @override
+  String get designTextTooLong =>
+      'This word is too long for the design. Shorten it or split it with a space.';
+
+  @override
+  String designMerged(Object count) {
+    return 'Your color list has few similar colors, so some shades became the same thread: $count';
+  }
+
+  @override
+  String packBenefitDesigns(Object count) {
+    return 'Original designs: $count, each up to 60 × 60 stitches';
+  }
+
+  @override
+  String get packBenefitText => 'Add a name and a date below the design';
+
+  @override
+  String get packBenefitPro =>
+      'Works without Pro. Packs and Pro are sold separately; neither includes the other.';
+
+  @override
+  String get packNoStore =>
+      'Purchases aren\'t available in the browser. You can use the free designs here and preview the others.';
+
+  @override
+  String get purchasePackSuccess => 'Pack unlocked. Thank you!';
+
+  @override
+  String get purchasePackRefunded =>
+      'The pack was locked after a refund. The projects you made are kept.';
+
+  @override
+  String get purchaseRestoredSame => 'Your purchases are already active.';
 }

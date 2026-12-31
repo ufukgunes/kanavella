@@ -592,7 +592,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
   bool _editLocked(ProjectController c) {
     final app = c.app;
     if (c.archiveLocked) return true;
-    if (app.isPro) return false;
+    // Yazı eklenmiş tasarım 60 ilmeği aşabilir; paketi alan veya ücretsiz örneği kullanan Pro olmadan düzenler.
+    if (app.isPro || c.project.kind == ProjectKind.design) return false;
     return proReasonsFor(limits: app.limits, width: c.rev.grid.width, height: c.rev.grid.height, colors: c.rev.palette.length).isNotEmpty;
   }
 
@@ -671,7 +672,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       },
                       itemBuilder: (_) => [
                         PopupMenuItem(value: 'rename', child: Text(l.rename)),
-                        if (c.project.kind != ProjectKind.text) PopupMenuItem(value: 'regen', child: Text(l.changeSizeOrColors)),
+                        if (c.project.kind != ProjectKind.text && c.project.kind != ProjectKind.design)
+                          PopupMenuItem(value: 'regen', child: Text(l.changeSizeOrColors)),
                         if (c.project.keepFullSource) PopupMenuItem(value: 'recrop', child: Text(l.recrop)),
                         PopupMenuItem(value: 'revisions', child: Text('${l.revisions} · ${l.checkpoints}')),
                         if (c.project.status != ProjectStatus.completed) PopupMenuItem(value: 'complete', child: Text(l.markCompleted)),
@@ -1034,7 +1036,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final g = c.rev.grid;
     final p = c.progress;
     final stats = c.stats;
-    final modes = [('photo', l.viewPhoto), ('symbol', l.viewSymbols), ('fabric', l.viewFabric), ('hoop', l.viewHoop)];
+    // Yazı ve hazır desenlerin fotoğrafı yoktur; aynı görünüm orada düz renkleri gösterir.
+    final noPhoto = c.project.kind == ProjectKind.text || c.project.kind == ProjectKind.design;
+    final modes = [('photo', noPhoto ? l.viewColors : l.viewPhoto), ('symbol', l.viewSymbols), ('fabric', l.viewFabric), ('hoop', l.viewHoop)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -283,29 +283,29 @@ void main() {
       PurchaseEvent ev(PurchaseEventKind k, String? tx, {bool test = false}) =>
           PurchaseEvent(kind: k, productId: kProProductId, transactionId: tx, isTest: test);
       var ch = applyPurchaseEvent(e, ev(PurchaseEventKind.pending, null), acceptTest: false);
-      expect(ch.next.pro, isFalse);
+      expect(ch.next.owned, isFalse);
       expect(ch.next.pending, isTrue);
       e = ch.next;
       ch = applyPurchaseEvent(e, ev(PurchaseEventKind.purchased, 't1'), acceptTest: false);
-      expect(ch.next.pro, isTrue);
+      expect(ch.next.owned, isTrue);
       e = ch.next;
       ch = applyPurchaseEvent(e, ev(PurchaseEventKind.purchased, 't1'), acceptTest: false);
       expect(ch.duplicate, isTrue);
       expect(ch.changed, isFalse);
       ch = applyPurchaseEvent(e, ev(PurchaseEventKind.cancelled, null), acceptTest: false);
-      expect(ch.next.pro, isTrue, reason: 'iptal mevcut yetkiyi kaldırmaz');
+      expect(ch.next.owned, isTrue, reason: 'iptal mevcut yetkiyi kaldırmaz');
       ch = applyPurchaseEvent(e, ev(PurchaseEventKind.refunded, 't1'), acceptTest: false);
-      expect(ch.next.pro, isFalse);
+      expect(ch.next.owned, isFalse);
       // Test olayı canlı derlemede kabul edilmez.
       ch = applyPurchaseEvent(Entitlement.none, ev(PurchaseEventKind.purchased, 'x', test: true), acceptTest: false);
-      expect(ch.next.pro, isFalse);
+      expect(ch.next.owned, isFalse);
       // Başka ürün yok sayılır.
       ch = applyPurchaseEvent(
         Entitlement.none,
         const PurchaseEvent(kind: PurchaseEventKind.purchased, productId: 'other', transactionId: 'y'),
         acceptTest: true,
       );
-      expect(ch.next.pro, isFalse);
+      expect(ch.next.owned, isFalse);
     });
 
     test('test sağlayıcısı ile satın alma, geri yükleme ve iade uygulamaya yansır; veri korunur', () async {

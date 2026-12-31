@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import '../../designs/catalog.dart';
 import '../../domain/entitlement.dart';
 import 'purchase_gateway.dart';
 
-/// Gerçek mağaza sağlayıcısı (Google Play / App Store). Ürün kimliği mağazada
-/// tanımlanana kadar [GatewayStatus.notConfigured] döner. Gerçek satın alma yalnız
+/// Gerçek mağaza sağlayıcısı (Google Play / App Store). Hiçbir ürün mağazada
+/// tanımlanmadıysa [GatewayStatus.notConfigured] döner. Gerçek satın alma yalnız
 /// kullanıcının kendi eylemiyle başlar.
 class StorePurchaseGateway implements PurchaseGateway {
   StorePurchaseGateway() {
@@ -24,7 +25,10 @@ class StorePurchaseGateway implements PurchaseGateway {
   // bildirebilir. Bu olaylar ilk dinleyiciye kadar bekletilir; yayın akışında kaybolurlardı.
   final _c = StreamController<PurchaseEvent>();
   late final StreamSubscription<List<PurchaseDetails>> _sub;
-  ProductDetails? _product;
+  final _products = <String, ProductDetails>{};
+
+  /// Android iptal ve hata bildirimini ürün kimliği boş gönderir; olay son başlatılan satın almaya yazılır.
+  String _buying = '';
 
   @override
   bool get isTest => false;
@@ -35,25 +39,25 @@ class StorePurchaseGateway implements PurchaseGateway {
   @override
   Future<GatewayStatus> status() async {
     if (!await _iap.isAvailable()) return GatewayStatus.unavailable;
-    final p = await loadProduct();
-    return p == null ? GatewayStatus.notConfigured : GatewayStatus.available;
+    return (await loadProducts()).isEmpty ? GatewayStatus.notConfigured : GatewayStatus.available;
   }
 
   @override
-  Future<StoreProduct?> loadProduct() async {
-    if (_product == null) {
-      final r = await _iap.queryProductDetails({kProProductId});
-      if (r.productDetails.isEmpty) return null;
-      _product = r.productDetails.first;
+  Future<List<StoreProduct>> loadProducts() async {
+    if (_products.isEmpty) {
+      final r = await _iap.queryProductDetails(kStoreProductIds);
+      for (final p in r.productDetails) {
+        _products[p.id] = p;
+      }
     }
-    final p = _product!;
-    return StoreProduct(id: p.id, title: p.title, price: p.price, isTest: false);
+    return [for (final p in _products.values) StoreProduct(id: p.id, title: p.title, price: p.price, isTest: false)];
   }
 
   @override
-  Future<void> buy() async {
-    final p = _product;
+  Future<void> buy(String productId) async {
+    final p = _products[productId];
     if (p == null) return;
+    _buying = productId;
     await _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
   }
 
@@ -69,7 +73,7 @@ class StorePurchaseGateway implements PurchaseGateway {
         PurchaseStatus.error => PurchaseEventKind.failed,
         PurchaseStatus.canceled => PurchaseEventKind.cancelled,
       };
-      _c.add(PurchaseEvent(kind: kind, productId: d.productID, transactionId: d.purchaseID, message: d.error?.message));
+      _c.add(PurchaseEvent(kind: kind, productId: d.productID.isEmpty ? _buying : d.productID, transactionId: d.purchaseID, message: d.error?.message));
       if (d.pendingCompletePurchase) {
         await _iap.completePurchase(d);
       }

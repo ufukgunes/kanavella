@@ -38,7 +38,7 @@ Future<AppController> _app({bool pro = false, String lang = 'tr', Repository? re
   );
   await a.init();
   await a.setLocale(Locale(lang));
-  if (pro) a.entitlement = const Entitlement(pro: true);
+  if (pro) a.entitlement = const Entitlement(owned: true);
   return a;
 }
 
@@ -199,7 +199,7 @@ void main() {
       expect(r, [1, null, null]);
       expect(a.inventory, hasLength(15));
       expect(await a.setOwned(_demo(0, 15), owned: true), 0, reason: 'yeni kayıt yoksa sınır engel değildir');
-      a.entitlement = const Entitlement(pro: true);
+      a.entitlement = const Entitlement(owned: true);
       expect(await a.setOwned(demoCatalog.threads, owned: true), demoCatalog.threads.length - 15);
     });
 
@@ -352,7 +352,7 @@ void main() {
       );
       expect(app.inventory, isEmpty);
 
-      app.entitlement = const Entitlement(pro: true);
+      app.entitlement = const Entitlement(owned: true);
       await _show(tester, app);
       expect(find.textContaining('Ücretsiz liste'), findsNothing);
       await _tap(tester, find.text('Tümünü işaretle'));

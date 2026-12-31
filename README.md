@@ -23,7 +23,7 @@ Android için Android SDK + JDK 21, iOS için macOS + Xcode gerekir.
 ```bash
 flutter run -d chrome            # web
 flutter run -d <android-cihaz>   # Android
-flutter test                     # birim ve bileşen testleri (K01–K37 kapsamı için docs/ACCEPTANCE.md)
+flutter test                     # birim ve bileşen testleri (K01–K38 kapsamı için docs/ACCEPTANCE.md)
 flutter analyze
 dart run tool/release_check.dart    # yayın öncesi denetim ve kalan dış işler
 ```
@@ -97,6 +97,7 @@ Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 | Alan modeli | `lib/domain/` | Grid, iplik, proje/revizyon, ilerleme, işleme günlüğü ve sırası, ilerleme videosunun akışı, kumaş ve çerçeve hesapları, envanter, iplik kodu çözücü, iplik tahmini, erişim sınırları, yetki olayları, CSV |
 | Desen motoru | `lib/pattern_engine/` | sRGB→Lab, CIEDE2000, alan ortalamalı örnekleme, k-means++, iplik eşleme, palet modları, dağınık ilmek temizliği, piksel yazı tipi, metin deseni, portre şablonu, görüntü girişi |
 | Katalog | `lib/catalog/` | Özgün demo kataloğu (gerçek iplik kodu değildir) |
+| Hazır desenler | `lib/designs/` | Beş pakette 40 özgün desen (kodla çizilir, resim dosyası yoktur), isim ve tarih yerleştirme, ipliklere çevirme |
 | Depolama | `lib/storage/` | sembast veritabanı, ilerleme olay günlüğü, kontrol noktaları, `.kanavella` yedek biçimi (tek proje ve toplu) |
 | Bağdaştırıcılar | `lib/adapters/` | PDF, dosya seç/kaydet/paylaş, satın alma (mağaza/test/yok), ekranı açık tutma, video kodlayıcı, motor çalıştırıcı (Isolate / web aşamalı) |
 | Uygulama | `lib/app/` | AppController, ProjectController (işaretleme, düzenleme, geri alma, revizyonlar), tema, yerelleştirme |
@@ -123,6 +124,7 @@ Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 | Noto Sans (Regular, Bold) | — | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | Arayüz ve PDF yazı tipi; web motoru indirme yapmasın diye `Roboto` adıyla da tanıtılır (D25) |
 | flutter_test, integration_test (yalnız geliştirme) | 3.50.1 | BSD-3-Clause | Testler ve cihazda K17 ölçümü; uygulama paketine girmez |
 | Piksel yazı tipi | — | Özgün (Kanavella) | İsim/tarih desenleri |
+| Hazır desenler (5 paket, 40 desen) | — | Özgün, kodla çizilir (`lib/designs/`) | Desen paketleri |
 | Örnek görseller (papağan, test deseni) | — | Özgün, kodla üretilir | Örnek projeler ve testler |
 
 Tam lisans metinleri uygulamada Ayarlar → Açık kaynak lisansları ekranındadır.
@@ -139,7 +141,7 @@ Kullanıcılar kendi ipliklerini uygulamada kod ve renk yazarak (D88) ya da CSV 
 ## Engellenen / dış girdi bekleyen işler
 
 - **Gerçek iplik kataloğu:** Dağıtım hakkı olan bir DMC/Anchor tablosu sağlanmadı. Demo katalog yerinde; lisanslı veri `ThreadCatalog` olarak eklenip `AppController.catalog` üzerinden bağlanabilir.
-- **Mağaza ürünleri:** `kanavella_pro_lifetime` ürün kimliği Google Play Console ve App Store Connect'te tanımlanmadı. Sürüm derlemesi ürün bulamazsa "mağaza ürünü henüz tanımlı değil" durumunu gösterir ve satın alma yapmaz.
+- **Mağaza ürünleri:** `kanavella_pro_lifetime` ve beş desen paketi (`kanavella_pack_*`, RELEASE.md §2) Google Play Console ve App Store Connect'te tanımlanmadı. Sürüm derlemesi ürün bulamazsa "mağaza ürünü henüz tanımlı değil" durumunu gösterir ve satın alma yapmaz.
 - **İmzalama:** Android yükleme anahtarı (`android/key.properties`) ve iOS sertifikası yok. Hat hazır ve denendi; anahtarı yayınlayan kişi üretir (RELEASE.md §2).
 - **iOS imzası ve gerçek cihaz:** İmzasız derleme ve simülatör akışı GitHub macOS sunucusunda geçti; imzalı sürüm için Apple geliştirici hesabı gerekir, gerçek iPhone'da denenmedi (RELEASE.md §3).
 - **Saha doğrulaması:** Ad/marka araması, gerçek telefon, TalkBack/VoiceOver, siyah beyaz baskı ve işlenmiş numune yapılmadı (RELEASE.md §1, §6).

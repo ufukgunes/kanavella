@@ -10,7 +10,7 @@ import 'package:image/image.dart' as img;
 import 'package:kanavella/app/app_info.dart';
 import 'package:kanavella/app/privacy_html.dart';
 import 'package:kanavella/catalog/demo_catalog.dart';
-import 'package:kanavella/domain/entitlement.dart';
+import 'package:kanavella/designs/catalog.dart';
 
 const _appId = 'com.guneslabs.kanavella';
 const _langs = ['en', 'tr', 'de', 'es', 'pt'];
@@ -34,7 +34,16 @@ void main() {
     'Uygulama kimliği iki platformda aynı ($_appId)',
     'Uygulama kimliği Android ve iOS arasında farklı',
   );
-  _check(_read('docs/RELEASE.md').contains(kProProductId), 'Ürün kimliği $kProProductId kılavuzda', 'docs/RELEASE.md ürün kimliği kodla uyuşmuyor');
+  final guide = _read('docs/RELEASE.md'), review = _read('store/DECLARATIONS.md');
+  final missing = [
+    for (final id in kStoreProductIds)
+      if (!guide.contains('`$id`') || !review.contains(id)) id,
+  ];
+  _check(
+    missing.isEmpty,
+    '${kStoreProductIds.length} ürün kimliği kılavuzda ve inceleme notunda',
+    'RELEASE.md veya DECLARATIONS.md içinde eksik ürün: ${missing.join(', ')}',
+  );
 
   // Gizlilik
   _check(
@@ -107,7 +116,9 @@ void main() {
   if (kSupportContact.isEmpty) _todo.add('kSupportContact boş; gizlilik metni mağaza sayfasındaki iletişime yönlendiriyor (RELEASE.md §1).');
   if (demoCatalog.info.isDemo) _todo.add('Yalnız demo renk kataloğu var; gerçek marka kodları için lisanslı tablo gerekir.');
   _todo
-    ..add('"$kProProductId" ürünü iki mağazada tanımlanmalı ve gerçek ödemeyle denenmeli (RELEASE.md §4).')
+    ..add(
+      '${kStoreProductIds.length} ürün (Pro ve ${designPacks.length} desen paketi) iki mağazada tanımlanmalı ve gerçek ödemeyle denenmeli (RELEASE.md §2, §4).',
+    )
     ..add('iOS imzasız derlendi ve simülatörde denendi; imza için Apple hesabı, deneme için iPhone gerekir (RELEASE.md §3).')
     ..add('Ad/marka araması, gizlilik sayfasının adresi, fiziksel numune ve siyah beyaz baskı (RELEASE.md §1, §5, §6).');
 

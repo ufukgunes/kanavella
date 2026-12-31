@@ -308,7 +308,7 @@ void main() {
   group('Ekran', () {
     Future<AppController> open(WidgetTester tester, {bool pro = true, String locale = 'en', int width = 300, int height = 200}) async {
       final app = (await tester.runAsync(() => _app(locale)))!;
-      if (pro) app.entitlement = const Entitlement(pro: true);
+      if (pro) app.entitlement = const Entitlement(owned: true);
       await tester.pumpWidget(
         KanavellaApp(
           controller: app,

@@ -507,6 +507,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get viewPhoto => 'Foto';
 
   @override
+  String get viewColors => 'Cores';
+
+  @override
   String get viewSymbols => 'Símbolos';
 
   @override
@@ -1349,7 +1352,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get policyPurchaseBody =>
-      'O Pro é comprado através do Google Play ou da App Store. A loja processa o pagamento segundo a sua própria política de privacidade. A app recebe apenas o produto, o número da transação e o estado, e guarda-os no dispositivo. Nunca vê os dados do seu cartão. É o único motivo pelo qual a app móvel usa a rede.';
+      'O Pro e os pacotes de desenhos são comprados através do Google Play ou da App Store. A loja processa o pagamento segundo a sua própria política de privacidade. A app recebe apenas o produto, o número da transação e o estado, e guarda-os no dispositivo. Nunca vê os dados do seu cartão. É o único motivo pelo qual a app móvel usa a rede.';
 
   @override
   String get policyWebTitle => 'Versão web';
@@ -2058,4 +2061,75 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get portraitMotifDropped =>
       'O enfeite foi omitido porque não cabe ao lado do texto neste tamanho.';
+
+  @override
+  String get designsTitle => 'Desenhos prontos';
+
+  @override
+  String get designsIntro =>
+      'Desenhos originais criados para o Kanavella. Um em cada pacote é gratuito e pode acrescentar um nome e uma data a qualquer um.';
+
+  @override
+  String packCount(Object count) {
+    return 'Desenhos: $count';
+  }
+
+  @override
+  String get packOwned => 'Desbloqueado';
+
+  @override
+  String get packUnlock => 'Desbloquear pacote';
+
+  @override
+  String packBuy(Object price) {
+    return 'Comprar pacote · $price';
+  }
+
+  @override
+  String get designFree => 'Grátis';
+
+  @override
+  String get designLocked => 'Bloqueado';
+
+  @override
+  String get designText => 'Acrescentar nome ou data (opcional)';
+
+  @override
+  String get designLine2 => 'Linha 2';
+
+  @override
+  String get designTextTooLong =>
+      'Esta palavra é demasiado longa para o desenho. Encurte-a ou divida-a com um espaço.';
+
+  @override
+  String designMerged(Object count) {
+    return 'A sua lista tem poucas cores parecidas, por isso alguns tons ficaram com a mesma linha: $count';
+  }
+
+  @override
+  String packBenefitDesigns(Object count) {
+    return 'Desenhos originais: $count, cada um até 60 × 60 pontos';
+  }
+
+  @override
+  String get packBenefitText =>
+      'Acrescente um nome e uma data por baixo do desenho';
+
+  @override
+  String get packBenefitPro =>
+      'Funciona sem o Pro. Os pacotes e o Pro são vendidos em separado; nenhum inclui o outro.';
+
+  @override
+  String get packNoStore =>
+      'No navegador não é possível comprar. Pode usar aqui os desenhos grátis e pré-visualizar os outros.';
+
+  @override
+  String get purchasePackSuccess => 'Pacote desbloqueado. Obrigado!';
+
+  @override
+  String get purchasePackRefunded =>
+      'O pacote foi bloqueado após um reembolso. Os projetos que criou foram mantidos.';
+
+  @override
+  String get purchaseRestoredSame => 'As suas compras já estão ativas.';
 }

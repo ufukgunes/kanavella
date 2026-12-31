@@ -12,11 +12,11 @@ class PurchaseEvent {
   final String? message;
 }
 
-/// Yerel yetki durumu. Çevrimdışıyken güvenilir son yerel yetki uygulanır.
+/// Bir ürünün (Pro veya bir tasarım paketi) yerel yetkisi. Çevrimdışıyken güvenilir son yerel yetki uygulanır.
 class Entitlement {
-  const Entitlement({this.pro = false, this.test = false, this.pending = false, this.transactions = const {}, this.updatedAt});
+  const Entitlement({this.owned = false, this.test = false, this.pending = false, this.transactions = const {}, this.updatedAt});
 
-  final bool pro;
+  final bool owned;
 
   /// Test sağlayıcısından gelen yetki (canlı derlemede kabul edilmez).
   final bool test;
@@ -27,7 +27,7 @@ class Entitlement {
   static const none = Entitlement();
 
   Map<String, Object?> toJson() => {
-    'pro': pro,
+    'owned': owned,
     'test': test,
     'pending': pending,
     'transactions': transactions.toList()..sort(),
@@ -37,7 +37,7 @@ class Entitlement {
   static Entitlement fromJson(Map<String, Object?>? j) {
     if (j == null) return none;
     return Entitlement(
-      pro: j['pro'] == true,
+      owned: j['owned'] == true || j['pro'] == true, // eski kayıt
       test: j['test'] == true,
       pending: j['pending'] == true,
       transactions: {for (final t in (j['transactions'] as List? ?? const [])) t as String},
@@ -56,33 +56,33 @@ class EntitlementChange {
 }
 
 /// Satın alma olayını yetkiye uygular. Saf fonksiyon: başarılı, bekleyen, başarısız,
-/// yinelenen bildirim ve iade durumları burada test edilir.
-EntitlementChange applyPurchaseEvent(Entitlement cur, PurchaseEvent e, {required bool acceptTest, DateTime? now}) {
-  if (e.productId != kProProductId) return EntitlementChange(cur, changed: false);
+/// yinelenen bildirim ve iade durumları burada test edilir. [productId] dışındaki ürünlerin olayı yok sayılır.
+EntitlementChange applyPurchaseEvent(Entitlement cur, PurchaseEvent e, {required bool acceptTest, String productId = kProProductId, DateTime? now}) {
+  if (e.productId != productId) return EntitlementChange(cur, changed: false);
   if (e.isTest && !acceptTest) return EntitlementChange(cur, changed: false);
   final ts = now ?? DateTime.now().toUtc();
   switch (e.kind) {
     case PurchaseEventKind.purchased:
     case PurchaseEventKind.restored:
       final tx = e.transactionId ?? 'restored';
-      if (cur.pro && cur.transactions.contains(tx)) {
+      if (cur.owned && cur.transactions.contains(tx)) {
         return EntitlementChange(cur, changed: false, duplicate: true);
       }
-      return EntitlementChange(Entitlement(pro: true, test: e.isTest, pending: false, transactions: {...cur.transactions, tx}, updatedAt: ts), changed: true);
+      return EntitlementChange(Entitlement(owned: true, test: e.isTest, pending: false, transactions: {...cur.transactions, tx}, updatedAt: ts), changed: true);
     case PurchaseEventKind.pending:
       if (cur.pending) return EntitlementChange(cur, changed: false);
-      return EntitlementChange(Entitlement(pro: cur.pro, test: cur.test, pending: true, transactions: cur.transactions, updatedAt: ts), changed: true);
+      return EntitlementChange(Entitlement(owned: cur.owned, test: cur.test, pending: true, transactions: cur.transactions, updatedAt: ts), changed: true);
     case PurchaseEventKind.failed:
     case PurchaseEventKind.cancelled:
       // İptalde çalışma korunur; mevcut hak değişmez.
       if (!cur.pending) return EntitlementChange(cur, changed: false);
-      return EntitlementChange(Entitlement(pro: cur.pro, test: cur.test, pending: false, transactions: cur.transactions, updatedAt: ts), changed: true);
+      return EntitlementChange(Entitlement(owned: cur.owned, test: cur.test, pending: false, transactions: cur.transactions, updatedAt: ts), changed: true);
     case PurchaseEventKind.refunded:
       final remaining = {...cur.transactions}..remove(e.transactionId);
-      final stillPro = e.transactionId != null && remaining.isNotEmpty;
+      final still = e.transactionId != null && remaining.isNotEmpty;
       return EntitlementChange(
-        Entitlement(pro: stillPro, test: cur.test && stillPro, pending: false, transactions: remaining, updatedAt: ts),
-        changed: cur.pro != stillPro || remaining.length != cur.transactions.length,
+        Entitlement(owned: still, test: cur.test && still, pending: false, transactions: remaining, updatedAt: ts),
+        changed: cur.owned != still || remaining.length != cur.transactions.length,
       );
   }
 }

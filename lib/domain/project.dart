@@ -16,7 +16,7 @@ import 'stitch_order.dart';
 import 'thread.dart';
 import 'work_log.dart';
 
-enum ProjectKind { photo, text, sample }
+enum ProjectKind { photo, text, sample, design }
 
 enum ProjectStatus { active, completed, archived }
 

@@ -18,8 +18,10 @@ abstract class PurchaseGateway {
   bool get isTest;
   Stream<PurchaseEvent> get events;
   Future<GatewayStatus> status();
-  Future<StoreProduct?> loadProduct();
-  Future<void> buy();
+
+  /// Mağazada tanımlı ürünler; tanımlı olmayan ürün listede yoktur.
+  Future<List<StoreProduct>> loadProducts();
+  Future<void> buy(String productId);
   Future<void> restore();
   void dispose();
 }
@@ -34,9 +36,9 @@ class UnavailableGateway implements PurchaseGateway {
   @override
   Future<GatewayStatus> status() async => GatewayStatus.unavailable;
   @override
-  Future<StoreProduct?> loadProduct() async => null;
+  Future<List<StoreProduct>> loadProducts() async => const [];
   @override
-  Future<void> buy() async {}
+  Future<void> buy(String productId) async {}
   @override
   Future<void> restore() async {}
   @override

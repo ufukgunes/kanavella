@@ -503,6 +503,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get viewPhoto => 'Fotoğraf';
 
   @override
+  String get viewColors => 'Renkler';
+
+  @override
   String get viewSymbols => 'Sembol';
 
   @override
@@ -1332,7 +1335,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get policyPurchaseBody =>
-      'Pro, Google Play veya App Store üzerinden satın alınır. Ödemeyi mağaza kendi gizlilik politikasına göre işler. Uygulamaya yalnız ürün, işlem numarası ve durum bilgisi gelir ve cihazda saklanır. Kart bilgilerini hiçbir zaman görmez. Mobil uygulama ağ bağlantısını yalnız bunun için kullanır.';
+      'Pro ve tasarım paketleri Google Play veya App Store üzerinden satın alınır. Ödemeyi mağaza kendi gizlilik politikasına göre işler. Uygulamaya yalnız ürün, işlem numarası ve durum bilgisi gelir ve cihazda saklanır. Kart bilgilerini hiçbir zaman görmez. Mobil uygulama ağ bağlantısını yalnız bunun için kullanır.';
 
   @override
   String get policyWebTitle => 'Web sürümü';
@@ -2019,4 +2022,74 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get portraitMotifDropped =>
       'Süs bu boyutta yazının yanına sığmadığı için konmadı.';
+
+  @override
+  String get designsTitle => 'Hazır desenler';
+
+  @override
+  String get designsIntro =>
+      'Kanavella için çizilmiş özgün desenler. Her pakette biri ücretsizdir; hepsine isim ve tarih ekleyebilirsin.';
+
+  @override
+  String packCount(Object count) {
+    return 'Desen: $count';
+  }
+
+  @override
+  String get packOwned => 'Açık';
+
+  @override
+  String get packUnlock => 'Paketi aç';
+
+  @override
+  String packBuy(Object price) {
+    return 'Paketi satın al · $price';
+  }
+
+  @override
+  String get designFree => 'Ücretsiz';
+
+  @override
+  String get designLocked => 'Kilitli';
+
+  @override
+  String get designText => 'İsim veya tarih ekle (isteğe bağlı)';
+
+  @override
+  String get designLine2 => '2. satır';
+
+  @override
+  String get designTextTooLong =>
+      'Bu kelime desene göre çok uzun. Kısalt ya da boşlukla böl.';
+
+  @override
+  String designMerged(Object count) {
+    return 'Renk listende yakın renk az olduğu için bazı tonlar aynı ipliğe düştü: $count';
+  }
+
+  @override
+  String packBenefitDesigns(Object count) {
+    return 'Özgün desen: $count, her biri en çok 60 × 60 ilmek';
+  }
+
+  @override
+  String get packBenefitText => 'Desenin altına isim ve tarih ekle';
+
+  @override
+  String get packBenefitPro =>
+      'Pro gerekmez. Paketler ve Pro ayrı satılır; biri diğerini açmaz.';
+
+  @override
+  String get packNoStore =>
+      'Tarayıcıda satın alma yapılamıyor. Ücretsiz desenleri burada kullanabilir, diğerlerini önizleyebilirsin.';
+
+  @override
+  String get purchasePackSuccess => 'Paket açıldı. Teşekkürler!';
+
+  @override
+  String get purchasePackRefunded =>
+      'İade sonrası paket kapandı. Oluşturduğun projeler duruyor.';
+
+  @override
+  String get purchaseRestoredSame => 'Satın alımların zaten açık.';
 }

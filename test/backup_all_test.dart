@@ -67,7 +67,7 @@ Future<AppController> _app({bool pro = true, FileAdapter files = const FileAdapt
     purchases: FakePurchaseGateway(delay: Duration.zero),
   );
   await a.init();
-  if (pro) a.entitlement = const Entitlement(pro: true);
+  if (pro) a.entitlement = const Entitlement(owned: true);
   return a;
 }
 

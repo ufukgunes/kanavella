@@ -227,11 +227,14 @@ String backupErrorText(AppLocalizations l, Object e) {
 
 String purchaseNoticeText(AppLocalizations l, PurchaseNotice n) => switch (n) {
   PurchaseNotice.success => l.purchaseSuccess,
+  PurchaseNotice.packSuccess => l.purchasePackSuccess,
   PurchaseNotice.pending => l.purchasePending,
   PurchaseNotice.failed => l.purchaseFailed,
   PurchaseNotice.cancelled => l.purchaseCancelled,
   PurchaseNotice.refunded => l.purchaseRefunded,
+  PurchaseNotice.packRefunded => l.purchasePackRefunded,
   PurchaseNotice.restoredNone => l.purchaseRestoredNone,
+  PurchaseNotice.restoredSame => l.purchaseRestoredSame,
   PurchaseNotice.unavailable => l.purchaseUnavailable,
   PurchaseNotice.notConfigured => l.purchaseNotConfigured,
 };

@@ -504,6 +504,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get viewPhoto => 'Foto';
 
   @override
+  String get viewColors => 'Farben';
+
+  @override
   String get viewSymbols => 'Symbole';
 
   @override
@@ -1345,7 +1348,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get policyPurchaseBody =>
-      'Pro wird über Google Play oder den App Store gekauft. Der Store verarbeitet die Zahlung nach seiner eigenen Datenschutzerklärung. Die App erhält nur Produkt, Transaktionsnummer und Status und speichert sie auf dem Gerät. Deine Kartendaten sieht sie nie. Nur dafür nutzt die mobile App eine Netzwerkverbindung.';
+      'Pro und Motivpakete werden über Google Play oder den App Store gekauft. Der Store verarbeitet die Zahlung nach seiner eigenen Datenschutzerklärung. Die App erhält nur Produkt, Transaktionsnummer und Status und speichert sie auf dem Gerät. Deine Kartendaten sieht sie nie. Nur dafür nutzt die mobile App eine Netzwerkverbindung.';
 
   @override
   String get policyWebTitle => 'Webversion';
@@ -2059,4 +2062,74 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get portraitMotifDropped =>
       'Das Motiv wurde weggelassen, weil es bei dieser Größe nicht neben den Text passt.';
+
+  @override
+  String get designsTitle => 'Fertige Motive';
+
+  @override
+  String get designsIntro =>
+      'Eigens für Kanavella gezeichnete Motive. In jedem Paket ist eines kostenlos, und zu jedem kannst du Namen und Datum hinzufügen.';
+
+  @override
+  String packCount(Object count) {
+    return 'Motive: $count';
+  }
+
+  @override
+  String get packOwned => 'Freigeschaltet';
+
+  @override
+  String get packUnlock => 'Paket freischalten';
+
+  @override
+  String packBuy(Object price) {
+    return 'Paket kaufen · $price';
+  }
+
+  @override
+  String get designFree => 'Kostenlos';
+
+  @override
+  String get designLocked => 'Gesperrt';
+
+  @override
+  String get designText => 'Name oder Datum hinzufügen (optional)';
+
+  @override
+  String get designLine2 => 'Zeile 2';
+
+  @override
+  String get designTextTooLong =>
+      'Dieses Wort ist zu lang für das Motiv. Kürze es oder teile es mit einem Leerzeichen.';
+
+  @override
+  String designMerged(Object count) {
+    return 'Deine Farbliste enthält wenige ähnliche Farben. Deshalb wurden Farbtöne zum selben Garn zusammengelegt: $count';
+  }
+
+  @override
+  String packBenefitDesigns(Object count) {
+    return 'Originalmotive: $count, jedes bis 60 × 60 Stiche';
+  }
+
+  @override
+  String get packBenefitText => 'Namen und Datum unter dem Motiv hinzufügen';
+
+  @override
+  String get packBenefitPro =>
+      'Funktioniert ohne Pro. Pakete und Pro werden getrennt verkauft; keines enthält das andere.';
+
+  @override
+  String get packNoStore =>
+      'Im Browser sind keine Käufe möglich. Die kostenlosen Motive kannst du hier nutzen, die anderen ansehen.';
+
+  @override
+  String get purchasePackSuccess => 'Paket freigeschaltet. Danke!';
+
+  @override
+  String get purchasePackRefunded =>
+      'Das Paket wurde nach einer Erstattung gesperrt. Deine Projekte bleiben erhalten.';
+
+  @override
+  String get purchaseRestoredSame => 'Deine Käufe sind bereits aktiv.';
 }

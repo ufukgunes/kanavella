@@ -956,6 +956,12 @@ abstract class AppLocalizations {
   /// **'Photo'**
   String get viewPhoto;
 
+  /// No description provided for @viewColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get viewColors;
+
   /// No description provided for @viewSymbols.
   ///
   /// In en, this message translates to:
@@ -2387,7 +2393,7 @@ abstract class AppLocalizations {
   /// No description provided for @policyPurchaseBody.
   ///
   /// In en, this message translates to:
-  /// **'Pro is bought through Google Play or the App Store. The store processes the payment under its own privacy policy. The app receives only the product, the transaction number and the status, and keeps them on the device. It never sees your card details. This is the only reason the mobile app uses a network connection.'**
+  /// **'Pro and design packs are bought through Google Play or the App Store. The store processes the payment under its own privacy policy. The app receives only the product, the transaction number and the status, and keeps them on the device. It never sees your card details. This is the only reason the mobile app uses a network connection.'**
   String get policyPurchaseBody;
 
   /// No description provided for @policyWebTitle.
@@ -3493,6 +3499,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The motif was left out because it does not fit beside the text at this size.'**
   String get portraitMotifDropped;
+
+  /// No description provided for @designsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made designs'**
+  String get designsTitle;
+
+  /// No description provided for @designsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Original designs drawn for Kanavella. One in each pack is free, and you can add a name and a date to any of them.'**
+  String get designsIntro;
+
+  /// No description provided for @packCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Designs: {count}'**
+  String packCount(Object count);
+
+  /// No description provided for @packOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get packOwned;
+
+  /// No description provided for @packUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock pack'**
+  String get packUnlock;
+
+  /// No description provided for @packBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy pack · {price}'**
+  String packBuy(Object price);
+
+  /// No description provided for @designFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get designFree;
+
+  /// No description provided for @designLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get designLocked;
+
+  /// No description provided for @designText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name or date (optional)'**
+  String get designText;
+
+  /// No description provided for @designLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Line 2'**
+  String get designLine2;
+
+  /// No description provided for @designTextTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This word is too long for the design. Shorten it or split it with a space.'**
+  String get designTextTooLong;
+
+  /// No description provided for @designMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your color list has few similar colors, so some shades became the same thread: {count}'**
+  String designMerged(Object count);
+
+  /// No description provided for @packBenefitDesigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Original designs: {count}, each up to 60 × 60 stitches'**
+  String packBenefitDesigns(Object count);
+
+  /// No description provided for @packBenefitText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name and a date below the design'**
+  String get packBenefitText;
+
+  /// No description provided for @packBenefitPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Works without Pro. Packs and Pro are sold separately; neither includes the other.'**
+  String get packBenefitPro;
+
+  /// No description provided for @packNoStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases aren\'t available in the browser. You can use the free designs here and preview the others.'**
+  String get packNoStore;
+
+  /// No description provided for @purchasePackSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack unlocked. Thank you!'**
+  String get purchasePackSuccess;
+
+  /// No description provided for @purchasePackRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'The pack was locked after a refund. The projects you made are kept.'**
+  String get purchasePackRefunded;
+
+  /// No description provided for @purchaseRestoredSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchases are already active.'**
+  String get purchaseRestoredSame;
 }
 
 class _AppLocalizationsDelegate
