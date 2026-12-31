@@ -281,7 +281,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
-    await tester.tap(find.byTooltip('Undo import'));
+    await tester.tap(find.byTooltip('Undo bulk change'));
     for (var i = 0; i < 40 && app.inventory.isNotEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump(const Duration(milliseconds: 10));

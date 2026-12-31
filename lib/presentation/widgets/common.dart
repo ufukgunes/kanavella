@@ -32,6 +32,45 @@ void showSnack(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text)));
 }
 
+/// Penceredeki yazı kutularının denetleyicilerini, pencere kapanma canlandırması bitip kalkınca bırakır.
+/// Pencere sonucu döner dönmez bırakılırsa hâlâ çizilen kutu hata verir.
+class DisposeWithDialog extends StatefulWidget {
+  const DisposeWithDialog({super.key, required this.controllers, required this.child});
+  final List<TextEditingController> controllers;
+  final Widget child;
+
+  @override
+  State<DisposeWithDialog> createState() => _DisposeWithDialogState();
+}
+
+class _DisposeWithDialogState extends State<DisposeWithDialog> {
+  @override
+  void dispose() {
+    for (final c in widget.controllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Geri alma düğmeli bildirim. Eylemli bildirim varsayılan olarak kalıcıdır ve sonraki ekranların üstünü örter;
+/// burada kendiliğinden kapanır (geri alma ayrıca başlık çubuğunda durur).
+void showUndoSnack(BuildContext context, String text, VoidCallback onUndo) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        persist: false,
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(label: context.l.undo, onPressed: onUndo),
+      ),
+    );
+}
+
 String fmtNum(BuildContext context, num v, {int decimals = 0}) {
   final f = NumberFormat.decimalPatternDigits(locale: Localizations.localeOf(context).toString(), decimalDigits: decimals);
   return f.format(v);

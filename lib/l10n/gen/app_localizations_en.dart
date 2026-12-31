@@ -748,7 +748,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importCsv => 'Import CSV';
 
   @override
-  String get undoImport => 'Undo import';
+  String get undoImport => 'Undo bulk change';
 
   @override
   String get searchHint => 'Search code or name';
@@ -1286,11 +1286,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colorSourceOwnHint =>
-      'Only colors from the thread lists you imported are used.';
+      'Only the colors of threads you added yourself are used.';
 
   @override
   String get csvOwnHint =>
-      'Import a CSV of your own thread brand (brand, code, name, hex) and patterns can use those colors instead of the demo colors.';
+      'Add your own thread brand with “Add several” (codes and colors) or a CSV file (brand, code, name, hex). Patterns can then use those colors instead of the demo colors.';
 
   @override
   String get csvMarkOwned => 'I have these threads';
@@ -1866,4 +1866,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get framedFabric => 'Fabric';
+
+  @override
+  String get bulkTitle => 'Add several';
+
+  @override
+  String get bulkHint =>
+      'Tap the colors you have or type their codes. Every mark is saved right away.';
+
+  @override
+  String get bulkCodes => 'Thread codes';
+
+  @override
+  String bulkExample(String example) {
+    return 'Example: $example';
+  }
+
+  @override
+  String get bulkMark => 'Mark codes';
+
+  @override
+  String bulkMarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count threads marked',
+      one: '1 thread marked',
+      zero: 'These codes are already marked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkUnmarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count threads unmarked',
+      one: '1 thread unmarked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkNotFound(String codes) {
+    return 'Not in this color list: $codes';
+  }
+
+  @override
+  String get bulkOtherHint =>
+      'Demo colors are not real thread codes. Use “Other brand” to add the codes of your own brand with their colors.';
+
+  @override
+  String get bulkOtherBrand => 'Other brand';
+
+  @override
+  String get bulkBrandName => 'Brand name';
+
+  @override
+  String bulkPending(int count) {
+    return 'Codes that need a color ($count)';
+  }
+
+  @override
+  String get bulkPendingHint =>
+      'Tap a code and pick its color; only then is it added to your list.';
+
+  @override
+  String bulkPickColor(String code) {
+    return 'Pick a color for $code';
+  }
+
+  @override
+  String get bulkAll => 'Mark all';
+
+  @override
+  String get bulkNone => 'Clear marks';
+
+  @override
+  String bulkCount(int owned, int total) {
+    return 'Owned: $owned of $total';
+  }
+
+  @override
+  String get colorHue => 'Hue';
+
+  @override
+  String get colorLightness => 'Lightness';
+
+  @override
+  String get colorHex => 'Color code (#RRGGBB)';
+
+  @override
+  String get materialsAllOwned => 'I have all of these';
 }

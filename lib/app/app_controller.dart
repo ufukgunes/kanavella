@@ -60,7 +60,10 @@ class AppController extends ChangeNotifier {
   DateTime? _backupSnoozedUntil;
   List<Project> projects = [];
   List<InventoryEntry> inventory = [];
-  List<InventoryEntry>? _inventoryBeforeImport;
+
+  /// Son toplu değişiklikte dokunulan kayıtların önceki hâli (null: yoktu).
+  Map<String, InventoryEntry?>? _beforeBulk;
+  Future<void> _bulkQueue = Future.value();
   GatewayStatus? storeStatus;
   StoreProduct? product;
   bool ready = false;
@@ -100,7 +103,7 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get canUndoImport => _inventoryBeforeImport != null;
+  bool get canUndoBulk => _beforeBulk != null;
 
   /// Veri dosyası okunamadığı için kenara ayrıldı ve boş başlandı; ana ekranda bildirilir.
   bool dataSetAside = false;
@@ -459,23 +462,56 @@ class AppController extends ChangeNotifier {
   /// [owned] kapalıysa yeni satırlar yalnız renk listesi olarak eklenir; var olan işaret korunur. Dosyada
   /// "elimde var" sütunu doluysa o satırda dosyadaki değer geçerlidir.
   Future<int> applyCsvImport(CsvImportPreview preview, {bool owned = true}) async {
-    _inventoryBeforeImport = [...inventory];
     final byKey = {for (final e in inventory) e.key: e};
-    var added = 0;
+    final changes = <String, InventoryEntry>{};
     for (final e in preview.entries) {
       final isNew = !byKey.containsKey(e.key);
       if (isNew && limits.maxInventory != null && byKey.length >= limits.maxInventory!) continue;
       final prev = byKey[e.key];
       final explicit = preview.explicitOwned.contains(e.key);
-      byKey[e.key] = prev == null
+      byKey[e.key] = changes[e.key] = prev == null
           ? e.copyWith(owned: explicit ? e.owned : owned)
           : mergeCsvEntry(prev, e, owned: owned, explicitOwned: explicit, explicitSeparable: preview.explicitSeparable.contains(e.key));
-      added++;
     }
-    await repo.replaceInventory(byKey.values.toList());
+    await _applyBulk(changes);
+    return changes.length;
+  }
+
+  /// [t] için listedeki kayıt; yoksa yenisi. Katalogda olmayan ipliğin rengi kayıtla saklanır.
+  InventoryEntry entryFor(ThreadColor t) =>
+      inventoryFor(t.key) ?? InventoryEntry(brand: t.brand, code: t.code, name: t.name, rgb: catalog.byKey(t.key) == null ? t.rgb : null);
+
+  /// İpliklerin "elimde var" işaretini topluca değiştirir; dönen değer değişen iplik sayısıdır. Ücretsiz sınır
+  /// aşılacaksa hiçbiri değişmez ve null döner. İşareti kalkan katalog ipliğinin başka bilgisi (stok, metraj, fiyat)
+  /// yoksa kaydı da silinir; katalogda olmayan iplik, rengi yalnız burada durduğu için listede kalır.
+  Future<int?> setOwned(Iterable<ThreadColor> threads, {required bool owned}) {
+    // Art arda dokunuşlar sırayla işlenir: her biri sınırı öncekinin sonucuna göre sayar.
+    final result = _bulkQueue.then((_) async {
+      final changes = <String, InventoryEntry?>{};
+      var added = 0;
+      for (final t in threads) {
+        final prev = inventoryFor(t.key);
+        if (changes.containsKey(t.key) || (prev?.owned ?? false) == owned) continue;
+        if (prev == null) added++;
+        final e = entryFor(t).copyWith(owned: owned);
+        final bare = e.stockMeters == null && e.skeinLengthM == null && e.skeinStrands == null && e.unitPrice == null && e.currency == null && e.separable;
+        changes[t.key] = !owned && bare && catalog.byKey(t.key) != null ? null : e;
+      }
+      final max = limits.maxInventory;
+      if (max != null && added > 0 && inventory.length + added > max) return null;
+      if (changes.isNotEmpty) await _applyBulk(changes, undoable: changes.length > 1);
+      return changes.length;
+    });
+    _bulkQueue = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<void> _applyBulk(Map<String, InventoryEntry?> changes, {bool undoable = true}) async {
+    final before = {for (final k in changes.keys) k: inventoryFor(k)};
+    await repo.updateInventory(changes);
+    if (undoable) _beforeBulk = before;
     inventory = await repo.listInventory();
     notifyListeners();
-    return added;
   }
 
   /// Toplu yedekten gelen iplikler: yalnız listede olmayanlar eklenir, var olan kayıt değişmez.
@@ -485,7 +521,7 @@ class AppController extends ChangeNotifier {
     final max = limits.maxInventory;
     final room = max == null ? missing.length : (max - inventory.length).clamp(0, missing.length);
     if (room > 0) {
-      await repo.replaceInventory([...inventory, ...missing.take(room)]);
+      await repo.updateInventory({for (final e in missing.take(room)) e.key: e});
       inventory = await repo.listInventory();
       notifyListeners();
     }
@@ -500,11 +536,12 @@ class AppController extends ChangeNotifier {
     ];
   }
 
-  Future<void> undoCsvImport() async {
-    final prev = _inventoryBeforeImport;
-    if (prev == null) return;
-    await repo.replaceInventory(prev);
-    _inventoryBeforeImport = null;
+  /// Son toplu değişikliği (CSV veya toplu işaretleme) geri alır; sonradan dokunulan başka iplikler değişmez.
+  Future<void> undoBulkChange() async {
+    final before = _beforeBulk;
+    if (before == null) return;
+    await repo.updateInventory(before);
+    _beforeBulk = null;
     inventory = await repo.listInventory();
     notifyListeners();
   }

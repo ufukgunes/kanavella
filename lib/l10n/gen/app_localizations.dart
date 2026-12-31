@@ -1397,7 +1397,7 @@ abstract class AppLocalizations {
   /// No description provided for @undoImport.
   ///
   /// In en, this message translates to:
-  /// **'Undo import'**
+  /// **'Undo bulk change'**
   String get undoImport;
 
   /// No description provided for @searchHint.
@@ -2297,13 +2297,13 @@ abstract class AppLocalizations {
   /// No description provided for @colorSourceOwnHint.
   ///
   /// In en, this message translates to:
-  /// **'Only colors from the thread lists you imported are used.'**
+  /// **'Only the colors of threads you added yourself are used.'**
   String get colorSourceOwnHint;
 
   /// No description provided for @csvOwnHint.
   ///
   /// In en, this message translates to:
-  /// **'Import a CSV of your own thread brand (brand, code, name, hex) and patterns can use those colors instead of the demo colors.'**
+  /// **'Add your own thread brand with “Add several” (codes and colors) or a CSV file (brand, code, name, hex). Patterns can then use those colors instead of the demo colors.'**
   String get csvOwnHint;
 
   /// No description provided for @csvMarkOwned.
@@ -3205,6 +3205,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fabric'**
   String get framedFabric;
+
+  /// No description provided for @bulkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add several'**
+  String get bulkTitle;
+
+  /// No description provided for @bulkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the colors you have or type their codes. Every mark is saved right away.'**
+  String get bulkHint;
+
+  /// No description provided for @bulkCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread codes'**
+  String get bulkCodes;
+
+  /// No description provided for @bulkExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: {example}'**
+  String bulkExample(String example);
+
+  /// No description provided for @bulkMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark codes'**
+  String get bulkMark;
+
+  /// No description provided for @bulkMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{These codes are already marked} =1{1 thread marked} other{{count} threads marked}}'**
+  String bulkMarked(int count);
+
+  /// No description provided for @bulkUnmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thread unmarked} other{{count} threads unmarked}}'**
+  String bulkUnmarked(int count);
+
+  /// No description provided for @bulkNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this color list: {codes}'**
+  String bulkNotFound(String codes);
+
+  /// No description provided for @bulkOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo colors are not real thread codes. Use “Other brand” to add the codes of your own brand with their colors.'**
+  String get bulkOtherHint;
+
+  /// No description provided for @bulkOtherBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Other brand'**
+  String get bulkOtherBrand;
+
+  /// No description provided for @bulkBrandName.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand name'**
+  String get bulkBrandName;
+
+  /// No description provided for @bulkPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes that need a color ({count})'**
+  String bulkPending(int count);
+
+  /// No description provided for @bulkPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a code and pick its color; only then is it added to your list.'**
+  String get bulkPendingHint;
+
+  /// No description provided for @bulkPickColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a color for {code}'**
+  String bulkPickColor(String code);
+
+  /// No description provided for @bulkAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all'**
+  String get bulkAll;
+
+  /// No description provided for @bulkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear marks'**
+  String get bulkNone;
+
+  /// No description provided for @bulkCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned: {owned} of {total}'**
+  String bulkCount(int owned, int total);
+
+  /// No description provided for @colorHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get colorHue;
+
+  /// No description provided for @colorLightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightness'**
+  String get colorLightness;
+
+  /// No description provided for @colorHex.
+  ///
+  /// In en, this message translates to:
+  /// **'Color code (#RRGGBB)'**
+  String get colorHex;
+
+  /// No description provided for @materialsAllOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'I have all of these'**
+  String get materialsAllOwned;
 }
 
 class _AppLocalizationsDelegate

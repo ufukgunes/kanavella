@@ -8,12 +8,12 @@ import '../../app/project_controller.dart';
 import '../../app/scope.dart';
 import '../../domain/access.dart';
 import '../../domain/csv_import.dart';
-import '../../domain/inventory.dart';
 import '../../domain/thread.dart';
 import '../../domain/thread_estimate.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../widgets/common.dart';
 import '../widgets/paywall.dart';
+import 'bulk_threads_screen.dart' show markThreads;
 
 /// Bu desen için iplik ihtiyacı, stok durumu ve alışveriş listesi.
 class MaterialsTab extends StatelessWidget {
@@ -65,6 +65,18 @@ class MaterialsTab extends StatelessWidget {
                 ),
               ),
             ),
+            if (state == StockState.notOwned && lines.where((e) => e.$3.state == state).length > 1)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.playlist_add_check),
+                  label: Text(l.materialsAllOwned),
+                  onPressed: () => markThreads(context, [
+                    for (final (_, t, s) in lines)
+                      if (s.state == state) t,
+                  ]),
+                ),
+              ),
             for (final (i, t, s) in lines)
               if (s.state == state) _line(context, l, i, t, s, counts[i]),
           ],
@@ -127,7 +139,7 @@ class MaterialsTab extends StatelessWidget {
                     await showPaywall(context, reasons: const [ProReason.inventory]);
                     if (!app.canAddInventory) return;
                   }
-                  await app.upsertInventory((inv ?? InventoryEntry(brand: t.brand, code: t.code, name: t.name)).copyWith(owned: true));
+                  await app.upsertInventory(app.entryFor(t).copyWith(owned: true));
                 } else if (v == 'notOwned' && inv != null) {
                   // Yanlış işaret buradan düzeltilir; kayıt ve bilgileri listede kalır.
                   await app.upsertInventory(inv.copyWith(owned: false));
@@ -139,8 +151,7 @@ class MaterialsTab extends StatelessWidget {
                     await showPaywall(context, reasons: const [ProReason.inventory]);
                     if (!app.canAddInventory) return;
                   }
-                  final base = inv ?? InventoryEntry(brand: t.brand, code: t.code, name: t.name);
-                  await app.upsertInventory(base.copyWith(owned: true, stockMeters: amount.$1, clearStock: amount.$1 == null));
+                  await app.upsertInventory(app.entryFor(t).copyWith(owned: true, stockMeters: amount.$1, clearStock: amount.$1 == null));
                 }
               },
               itemBuilder: (_) => [
@@ -189,33 +200,34 @@ class MaterialsTab extends StatelessWidget {
 Future<(double?,)?> askAmount(BuildContext context, double? current) async {
   final l = context.l;
   final ctl = TextEditingController(text: current == null ? '' : current.toString());
-  final r = await showDialog<(double?,)>(
+  return showDialog<(double?,)>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l.amountLabel),
-      content: TextField(
-        controller: ctl,
-        autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(hintText: l.amountUnknown, suffixText: 'm'),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, (null,)), child: Text(l.amountUnknown)),
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
-        FilledButton(
-          onPressed: () {
-            final v = double.tryParse(ctl.text.replaceAll(',', '.'));
-            if (v == null || v < 0) {
-              Navigator.pop(ctx, (null,));
-            } else {
-              Navigator.pop(ctx, (v,));
-            }
-          },
-          child: Text(l.save),
+    builder: (ctx) => DisposeWithDialog(
+      controllers: [ctl],
+      child: AlertDialog(
+        title: Text(l.amountLabel),
+        content: TextField(
+          controller: ctl,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(hintText: l.amountUnknown, suffixText: 'm'),
         ),
-      ],
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, (null,)), child: Text(l.amountUnknown)),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+          FilledButton(
+            onPressed: () {
+              final v = double.tryParse(ctl.text.replaceAll(',', '.'));
+              if (v == null || v < 0) {
+                Navigator.pop(ctx, (null,));
+              } else {
+                Navigator.pop(ctx, (v,));
+              }
+            },
+            child: Text(l.save),
+          ),
+        ],
+      ),
     ),
   );
-  ctl.dispose();
-  return r;
 }

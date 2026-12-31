@@ -169,16 +169,18 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final ctl = TextEditingController(text: c.project.name);
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.rename),
-        content: TextField(controller: ctl, autofocus: true, maxLength: 80, onSubmitted: (v) => Navigator.pop(ctx, v)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: Text(l.save)),
-        ],
+      builder: (ctx) => DisposeWithDialog(
+        controllers: [ctl],
+        child: AlertDialog(
+          title: Text(l.rename),
+          content: TextField(controller: ctl, autofocus: true, maxLength: 80, onSubmitted: (v) => Navigator.pop(ctx, v)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: Text(l.save)),
+          ],
+        ),
       ),
     );
-    ctl.dispose();
     if (name == null || name.trim().isEmpty) return;
     await c.app.renameProject(c.project, name.trim());
     c.project.name = name.trim();

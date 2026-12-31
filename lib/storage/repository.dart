@@ -237,12 +237,12 @@ class Repository {
 
   Future<void> deleteInventory(String key) => _inventory.record(key).delete(db);
 
-  /// Envanteri tümüyle değiştirir (içe aktarımı geri almak için).
-  Future<void> replaceInventory(List<InventoryEntry> entries) async {
+  /// Birden çok kaydı tek seferde yazar; değeri null olan silinir. Yarıda kalırsa hiçbiri değişmez.
+  Future<void> updateInventory(Map<String, InventoryEntry?> changes) async {
     await db.transaction((txn) async {
-      await _inventory.delete(txn);
-      for (final e in entries) {
-        await _inventory.record(e.key).put(txn, e.toJson());
+      for (final MapEntry(:key, :value) in changes.entries) {
+        final record = _inventory.record(key);
+        await (value == null ? record.delete(txn) : record.put(txn, value.toJson()));
       }
     });
   }

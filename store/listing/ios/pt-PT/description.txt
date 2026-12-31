@@ -30,7 +30,8 @@ IMPRIMIR
 
 LINHAS
 • Estime a linha necessária para cada cor e o que falta
-• Importe a sua lista de linhas em CSV e crie desenhos com essas cores
+• Marque as linhas que tem tocando nas cores ou escrevendo vários códigos de uma vez
+• Adicione a sua marca de linha com código e cor ou a partir de um ficheiro CSV e crie desenhos com essas cores
 • As cores incluídas são cores demo do Kanavella; não são códigos de nenhuma marca de linha.
 
 PRIVACIDADE

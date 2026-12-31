@@ -30,7 +30,8 @@ IMPRIME
 
 HILOS
 • Estima el hilo necesario por color y lo que te falta
-• Importa tu lista de hilos en CSV y crea diseños con esos colores
+• Marca los hilos que tienes tocando colores o escribiendo muchos códigos a la vez
+• Añade tu propia marca de hilo con código y color o desde un archivo CSV y crea diseños con esos colores
 • Los colores incluidos son colores demo de Kanavella; no son códigos de ninguna marca de hilo.
 
 PRIVACIDAD

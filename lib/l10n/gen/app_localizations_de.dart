@@ -751,7 +751,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importCsv => 'CSV importieren';
 
   @override
-  String get undoImport => 'Import rückgängig machen';
+  String get undoImport => 'Sammeländerung rückgängig machen';
 
   @override
   String get searchHint => 'Code oder Name suchen';
@@ -1291,11 +1291,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get colorSourceOwnHint =>
-      'Es werden nur Farben aus deinen importierten Garnlisten verwendet.';
+      'Es werden nur die Farben der Garne verwendet, die du selbst hinzugefügt hast.';
 
   @override
   String get csvOwnHint =>
-      'Importiere eine CSV-Liste deiner eigenen Garnmarke (brand, code, name, hex). Muster können dann diese Farben statt der Demo-Farben nutzen.';
+      'Füge deine eigene Garnmarke über „Mehrere hinzufügen“ (Codes und Farben) oder als CSV-Datei (brand, code, name, hex) hinzu. Muster können dann diese Farben statt der Demo-Farben nutzen.';
 
   @override
   String get csvMarkOwned => 'Diese Garne habe ich';
@@ -1874,4 +1874,97 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get framedFabric => 'Stoff';
+
+  @override
+  String get bulkTitle => 'Mehrere hinzufügen';
+
+  @override
+  String get bulkHint =>
+      'Tippe auf die Farben, die du hast, oder gib ihre Codes ein. Jede Markierung wird sofort gespeichert.';
+
+  @override
+  String get bulkCodes => 'Garncodes';
+
+  @override
+  String bulkExample(String example) {
+    return 'Beispiel: $example';
+  }
+
+  @override
+  String get bulkMark => 'Codes markieren';
+
+  @override
+  String bulkMarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Garne markiert',
+      one: '1 Garn markiert',
+      zero: 'Diese Codes sind schon markiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkUnmarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Markierung von $count Garnen entfernt',
+      one: 'Markierung von 1 Garn entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkNotFound(String codes) {
+    return 'Nicht in dieser Farbliste: $codes';
+  }
+
+  @override
+  String get bulkOtherHint =>
+      'Demo-Farben sind keine echten Garncodes. Über „Andere Marke“ fügst du die Codes deiner Marke mit ihren Farben hinzu.';
+
+  @override
+  String get bulkOtherBrand => 'Andere Marke';
+
+  @override
+  String get bulkBrandName => 'Markenname';
+
+  @override
+  String bulkPending(int count) {
+    return 'Codes ohne Farbe ($count)';
+  }
+
+  @override
+  String get bulkPendingHint =>
+      'Tippe auf einen Code und wähle seine Farbe; erst dann kommt er in deine Liste.';
+
+  @override
+  String bulkPickColor(String code) {
+    return 'Farbe für $code wählen';
+  }
+
+  @override
+  String get bulkAll => 'Alle markieren';
+
+  @override
+  String get bulkNone => 'Markierungen entfernen';
+
+  @override
+  String bulkCount(int owned, int total) {
+    return 'Vorhanden: $owned von $total';
+  }
+
+  @override
+  String get colorHue => 'Farbton';
+
+  @override
+  String get colorLightness => 'Helligkeit';
+
+  @override
+  String get colorHex => 'Farbcode (#RRGGBB)';
+
+  @override
+  String get materialsAllOwned => 'Ich habe alle';
 }

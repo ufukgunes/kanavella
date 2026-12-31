@@ -30,7 +30,8 @@ YAZDIR
 
 İPLİKLER
 • Her renk için gereken ipliği ve eksikleri tahmini olarak gör
-• Kendi iplik listeni CSV olarak içe aktar, desenleri o renklerle hazırla
+• Elindeki iplikleri renge dokunarak ya da kodlarını topluca yazarak işaretle
+• Kendi iplik markanı kod ve rengiyle veya CSV dosyasıyla ekle, desenleri o renklerle hazırla
 • Hazır gelen renkler Kanavella'nın demo renkleridir; hiçbir iplik markasının kodu değildir.
 
 GİZLİLİK

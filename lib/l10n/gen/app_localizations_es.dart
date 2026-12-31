@@ -753,7 +753,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importCsv => 'Importar CSV';
 
   @override
-  String get undoImport => 'Deshacer importación';
+  String get undoImport => 'Deshacer el cambio en bloque';
 
   @override
   String get searchHint => 'Buscar código o nombre';
@@ -1292,11 +1292,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get colorSourceOwnHint =>
-      'Solo se usan colores de las listas de hilos que importaste.';
+      'Solo se usan los colores de los hilos que añadiste tú.';
 
   @override
   String get csvOwnHint =>
-      'Importa un CSV de tu propia marca de hilo (brand, code, name, hex) y los diseños podrán usar esos colores en lugar de los de demostración.';
+      'Añade tu propia marca de hilo con «Añadir varios» (códigos y colores) o con un archivo CSV (brand, code, name, hex). Los diseños podrán usar esos colores en lugar de los de demostración.';
 
   @override
   String get csvMarkOwned => 'Tengo estos hilos';
@@ -1871,4 +1871,97 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get framedFabric => 'Tela';
+
+  @override
+  String get bulkTitle => 'Añadir varios';
+
+  @override
+  String get bulkHint =>
+      'Toca los colores que tienes o escribe sus códigos. Cada marca se guarda al instante.';
+
+  @override
+  String get bulkCodes => 'Códigos de hilo';
+
+  @override
+  String bulkExample(String example) {
+    return 'Ejemplo: $example';
+  }
+
+  @override
+  String get bulkMark => 'Marcar códigos';
+
+  @override
+  String bulkMarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hilos marcados',
+      one: '1 hilo marcado',
+      zero: 'Estos códigos ya están marcados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkUnmarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hilos desmarcados',
+      one: '1 hilo desmarcado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkNotFound(String codes) {
+    return 'No están en esta lista de colores: $codes';
+  }
+
+  @override
+  String get bulkOtherHint =>
+      'Los colores de demostración no son códigos de hilo reales. Con «Otra marca» puedes añadir los códigos de tu marca con sus colores.';
+
+  @override
+  String get bulkOtherBrand => 'Otra marca';
+
+  @override
+  String get bulkBrandName => 'Nombre de la marca';
+
+  @override
+  String bulkPending(int count) {
+    return 'Códigos sin color ($count)';
+  }
+
+  @override
+  String get bulkPendingHint =>
+      'Toca un código y elige su color; solo entonces se añade a tu lista.';
+
+  @override
+  String bulkPickColor(String code) {
+    return 'Elegir color para $code';
+  }
+
+  @override
+  String get bulkAll => 'Marcar todos';
+
+  @override
+  String get bulkNone => 'Quitar marcas';
+
+  @override
+  String bulkCount(int owned, int total) {
+    return 'Tengo: $owned de $total';
+  }
+
+  @override
+  String get colorHue => 'Tono';
+
+  @override
+  String get colorLightness => 'Luminosidad';
+
+  @override
+  String get colorHex => 'Código de color (#RRGGBB)';
+
+  @override
+  String get materialsAllOwned => 'Los tengo todos';
 }

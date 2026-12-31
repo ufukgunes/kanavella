@@ -30,7 +30,8 @@ PRINT
 
 THREADS
 • Estimate how much thread each color needs and what is missing
-• Import a CSV list of your own threads and build patterns from those colors
+• Mark the threads you own by tapping colors or typing many codes at once
+• Add your own thread brand by code and color or from a CSV file, and build patterns from those colors
 • The built-in colors are Kanavella demo colors. They are not codes of any thread brand.
 
 PRIVATE BY DESIGN

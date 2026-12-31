@@ -96,6 +96,19 @@ void main() {
     await back();
     await waitFor(find.text('Choose a photo'));
 
+    // Kod listesi cihazın veritabanına yazılır.
+    await tap(find.byTooltip('My threads'));
+    await tap(find.text('Add several'));
+    await waitFor(find.textContaining('Owned: 0 of'));
+    await tester.enterText(find.byType(TextField), 'k1, K003-K005');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tap(find.text('Mark codes'));
+    await waitFor(find.textContaining('Owned: 4 of'));
+    await screenshot('threads');
+    await back();
+    await back();
+    await waitFor(find.text('Choose a photo'));
+
     await tap(find.byTooltip('Settings'));
     await tester.scrollUntilVisible(find.text('Privacy policy'), 300, scrollable: find.byType(Scrollable).first);
     await tap(find.text('Privacy policy'));

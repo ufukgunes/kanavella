@@ -246,7 +246,7 @@
   "inventoryTitle": "My threads",
   "addFromCatalog": "Add from catalog",
   "importCsv": "Import CSV",
-  "undoImport": "Undo import",
+  "undoImport": "Undo bulk change",
   "searchHint": "Search code or name",
   "ownedLabel": "Owned",
   "amountLabel": "Amount (single-strand meters)",
@@ -450,8 +450,8 @@
   "colorSource": "Colors to use",
   "colorSourceDemo": "Demo colors",
   "colorSourceOwn": "My list ({count})",
-  "colorSourceOwnHint": "Only colors from the thread lists you imported are used.",
-  "csvOwnHint": "Import a CSV of your own thread brand (brand, code, name, hex) and patterns can use those colors instead of the demo colors.",
+  "colorSourceOwnHint": "Only the colors of threads you added yourself are used.",
+  "csvOwnHint": "Add your own thread brand with “Add several” (codes and colors) or a CSV file (brand, code, name, hex). Patterns can then use those colors instead of the demo colors.",
   "csvMarkOwned": "I have these threads",
   "csvMarkOwnedHint": "Turn off to add them only as a color list.",
   "policyTitle": "Privacy policy",
@@ -648,5 +648,78 @@
   "framedWallLight": "Light",
   "framedWallGreen": "Green",
   "framedWallDark": "Dark",
-  "framedFabric": "Fabric"
+  "framedFabric": "Fabric",
+  "bulkTitle": "Add several",
+  "bulkHint": "Tap the colors you have or type their codes. Every mark is saved right away.",
+  "bulkCodes": "Thread codes",
+  "bulkExample": "Example: {example}",
+  "@bulkExample": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkMark": "Mark codes",
+  "bulkMarked": "{count, plural, =0{These codes are already marked} =1{1 thread marked} other{{count} threads marked}}",
+  "@bulkMarked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkUnmarked": "{count, plural, =1{1 thread unmarked} other{{count} threads unmarked}}",
+  "@bulkUnmarked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkNotFound": "Not in this color list: {codes}",
+  "@bulkNotFound": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkOtherHint": "Demo colors are not real thread codes. Use “Other brand” to add the codes of your own brand with their colors.",
+  "bulkOtherBrand": "Other brand",
+  "bulkBrandName": "Brand name",
+  "bulkPending": "Codes that need a color ({count})",
+  "@bulkPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkPendingHint": "Tap a code and pick its color; only then is it added to your list.",
+  "bulkPickColor": "Pick a color for {code}",
+  "@bulkPickColor": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkAll": "Mark all",
+  "bulkNone": "Clear marks",
+  "bulkCount": "Owned: {owned} of {total}",
+  "@bulkCount": {
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "colorHue": "Hue",
+  "colorLightness": "Lightness",
+  "colorHex": "Color code (#RRGGBB)",
+  "materialsAllOwned": "I have all of these"
 }

@@ -12,8 +12,10 @@ import '../../domain/inventory.dart';
 import '../../domain/thread.dart';
 import '../../domain/thread_estimate.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../widgets/color_dialog.dart';
 import '../widgets/common.dart';
 import '../widgets/paywall.dart';
+import 'bulk_threads_screen.dart';
 import 'materials_tab.dart' show askAmount;
 import 'project_screen.dart' show pickThread;
 
@@ -39,8 +41,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     if (!await _ensureRoom(app) || !mounted) return;
     final t = await pickThread(context, app);
     if (t == null) return;
-    final existing = app.inventoryFor(t.key);
-    await app.upsertInventory((existing ?? InventoryEntry(brand: t.brand, code: t.code, name: t.name)).copyWith(owned: true));
+    await app.upsertInventory(app.entryFor(t).copyWith(owned: true));
   }
 
   Future<void> _importCsv() async {
@@ -116,23 +117,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
     if (go != true) return;
     final n = await app.applyCsvImport(preview, owned: owned);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          // Ücretsiz sınır yüzünden alınmayan satırlar sessiz kalmasın.
-          content: Text(
-            n < preview.entries.length && app.limits.maxInventory != null
-                ? '${l.csvImported(n)} · ${l.inventoryLimit(app.inventory.length, app.limits.maxInventory!)}'
-                : l.csvImported(n),
-          ),
-          // Eylemli bildirim varsayılan olarak kalıcıdır ve sonraki ekranların üstünü örter;
-          // geri alma ayrıca başlık çubuğunda durur.
-          persist: false,
-          duration: const Duration(seconds: 6),
-          action: SnackBarAction(label: l.undoImport, onPressed: app.undoCsvImport),
-        ),
-      );
+    showUndoSnack(
+      context,
+      // Ücretsiz sınır yüzünden alınmayan satırlar sessiz kalmasın.
+      n < preview.entries.length && app.limits.maxInventory != null
+          ? '${l.csvImported(n)} · ${l.inventoryLimit(app.inventory.length, app.limits.maxInventory!)}'
+          : l.csvImported(n),
+      app.undoBulkChange,
+    );
   }
 
   Future<void> _exportCsv() async {
@@ -164,6 +156,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final price = TextEditingController(text: e.unitPrice?.toString() ?? '');
     final cur = TextEditingController(text: e.currency ?? '');
     var separable = e.separable;
+    // Katalogdaki ipliğin rengi katalogdan gelir; kendi eklediğin ipliğin rengi burada düzeltilir.
+    var rgb = app.catalog.byKey(e.key) == null ? e.rgb : null;
     // Metraj ve tel sıfırdan büyük olmalı; boş ya da geçersiz değer "bilinmiyor" demektir.
     double? parse(TextEditingController c, {bool zeroOk = false}) {
       final v = double.tryParse(c.text.trim().replaceAll(',', '.'));
@@ -173,44 +167,57 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final decimal = [FilteringTextInputFormatter.allow(RegExp('[0-9.,]'))];
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => AlertDialog(
-          title: Text('${e.brand} ${e.code}'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: len,
-                  inputFormatters: decimal,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: l.skeinLength),
-                ),
-                TextField(
-                  controller: strands,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: l.skeinStrands),
-                ),
-                SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.separable), value: separable, onChanged: (v) => set(() => separable = v)),
-                TextField(
-                  controller: price,
-                  inputFormatters: decimal,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: l.unitPrice),
-                ),
-                TextField(
-                  controller: cur,
-                  maxLength: 3,
-                  decoration: InputDecoration(labelText: l.currency),
-                ),
-              ],
+      builder: (ctx) => DisposeWithDialog(
+        controllers: [len, strands, price, cur],
+        child: StatefulBuilder(
+          builder: (ctx, set) => AlertDialog(
+            title: Text('${e.brand} ${e.code}'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (rgb case final current?)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: ColorBox(rgb: current),
+                      title: Text(l.bulkPickColor(e.code)),
+                      onTap: () async {
+                        final v = await askColor(ctx, title: l.bulkPickColor(e.code), initial: current);
+                        if (v != null && ctx.mounted) set(() => rgb = v);
+                      },
+                    ),
+                  TextField(
+                    controller: len,
+                    inputFormatters: decimal,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(labelText: l.skeinLength),
+                  ),
+                  TextField(
+                    controller: strands,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: l.skeinStrands),
+                  ),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.separable), value: separable, onChanged: (v) => set(() => separable = v)),
+                  TextField(
+                    controller: price,
+                    inputFormatters: decimal,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(labelText: l.unitPrice),
+                  ),
+                  TextField(
+                    controller: cur,
+                    maxLength: 3,
+                    decoration: InputDecoration(labelText: l.currency),
+                  ),
+                ],
+              ),
             ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.save)),
+            ],
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.save)),
-          ],
         ),
       ),
     );
@@ -221,7 +228,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           brand: e.brand,
           code: e.code,
           name: e.name,
-          rgb: e.rgb,
+          rgb: rgb ?? e.rgb,
           owned: e.owned,
           stockMeters: e.stockMeters,
           skeinLengthM: parse(len),
@@ -231,9 +238,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
           currency: cur.text.trim().isEmpty ? null : cur.text.trim().toUpperCase(),
         ),
       );
-    }
-    for (final c in [len, strands, price, cur]) {
-      c.dispose();
     }
   }
 
@@ -250,12 +254,20 @@ class _InventoryScreenState extends State<InventoryScreen> {
         appBar: AppBar(
           title: Text(l.inventoryTitle),
           actions: [
-            if (app.canUndoImport) IconButton(tooltip: l.undoImport, onPressed: app.undoCsvImport, icon: const Icon(Icons.undo)),
+            if (app.canUndoBulk) IconButton(tooltip: l.undoImport, onPressed: app.undoBulkChange, icon: const Icon(Icons.undo)),
             IconButton(tooltip: l.importCsv, onPressed: _importCsv, icon: const Icon(Icons.upload_file)),
             IconButton(tooltip: l.exportCsv, onPressed: app.inventory.isEmpty ? null : _exportCsv, icon: const Icon(Icons.download_outlined)),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(onPressed: _addFromCatalog, icon: const Icon(Icons.add), label: Text(l.addFromCatalog)),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _addFromCatalog,
+          icon: const Icon(Icons.add),
+          // Dar ekranda büyük yazı düğmeden taşmasın.
+          label: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 100),
+            child: OneLineLabel(l.addFromCatalog),
+          ),
+        ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
           children: [
@@ -263,6 +275,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
             const SizedBox(height: 8),
             NoticeBox(text: l.demoNotice, warning: true),
             if (app.userThreads.isEmpty) ...[const SizedBox(height: 8), NoticeBox(text: l.csvOwnHint, icon: Icons.upload_file)],
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton.tonalIcon(
+                icon: const Icon(Icons.playlist_add_check),
+                label: Text(l.bulkTitle),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BulkThreadsScreen())),
+              ),
+            ),
             const SizedBox(height: 8),
             TextField(
               decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.searchHint, border: const OutlineInputBorder()),

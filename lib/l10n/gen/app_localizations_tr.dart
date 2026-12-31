@@ -752,7 +752,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get importCsv => 'CSV içe aktar';
 
   @override
-  String get undoImport => 'İçe aktarımı geri al';
+  String get undoImport => 'Toplu değişikliği geri al';
 
   @override
   String get searchHint => 'Kod veya ad ara';
@@ -1278,11 +1278,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get colorSourceOwnHint =>
-      'Yalnız içe aktardığın iplik listelerindeki renkler kullanılır.';
+      'Yalnız kendi eklediğin ipliklerin renkleri kullanılır.';
 
   @override
   String get csvOwnHint =>
-      'Kendi iplik markanın CSV listesini (brand, code, name, hex) içe aktar; desenler demo renkler yerine o renklerle hazırlanabilsin.';
+      'Kendi iplik markanı “Toplu ekle” ile kod ve renk yazarak ya da CSV dosyasıyla (brand, code, name, hex) ekle; desenler demo renkleri yerine bu renkleri kullanabilsin.';
 
   @override
   String get csvMarkOwned => 'Bu iplikler elimde var';
@@ -1836,4 +1836,95 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get framedFabric => 'Kumaş';
+
+  @override
+  String get bulkTitle => 'Toplu ekle';
+
+  @override
+  String get bulkHint =>
+      'Elindeki ipliklerin rengine dokun ya da kodlarını yaz. Her işaret hemen kaydedilir.';
+
+  @override
+  String get bulkCodes => 'İplik kodları';
+
+  @override
+  String bulkExample(String example) {
+    return 'Örnek: $example';
+  }
+
+  @override
+  String get bulkMark => 'Kodları işaretle';
+
+  @override
+  String bulkMarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count iplik işaretlendi',
+      zero: 'Bu kodlar zaten işaretli',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkUnmarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ipliğin işareti kaldırıldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkNotFound(String codes) {
+    return 'Bu renk listesinde yok: $codes';
+  }
+
+  @override
+  String get bulkOtherHint =>
+      'Demo renkleri gerçek iplik kodu değildir. Kendi markanın kodlarını “Başka marka” ile rengiyle birlikte ekleyebilirsin.';
+
+  @override
+  String get bulkOtherBrand => 'Başka marka';
+
+  @override
+  String get bulkBrandName => 'Marka adı';
+
+  @override
+  String bulkPending(int count) {
+    return 'Rengi seçilecek kodlar ($count)';
+  }
+
+  @override
+  String get bulkPendingHint =>
+      'Bir koda dokunup rengini seç; ancak o zaman listene eklenir.';
+
+  @override
+  String bulkPickColor(String code) {
+    return '$code için renk seç';
+  }
+
+  @override
+  String get bulkAll => 'Tümünü işaretle';
+
+  @override
+  String get bulkNone => 'İşaretleri kaldır';
+
+  @override
+  String bulkCount(int owned, int total) {
+    return 'Elimde: $owned / $total';
+  }
+
+  @override
+  String get colorHue => 'Renk tonu';
+
+  @override
+  String get colorLightness => 'Açıklık';
+
+  @override
+  String get colorHex => 'Renk kodu (#RRGGBB)';
+
+  @override
+  String get materialsAllOwned => 'Hepsi elimde';
 }

@@ -30,7 +30,8 @@ DRUCKEN
 
 GARNE
 • Garnbedarf je Farbe und Fehlmengen schätzen
-• Eigene Garnliste als CSV importieren und Muster aus diesen Farben erstellen
+• Vorhandene Garne markieren: Farben antippen oder viele Codes auf einmal eingeben
+• Eigene Garnmarke mit Code und Farbe oder als CSV-Datei hinzufügen und Muster aus diesen Farben erstellen
 • Die mitgelieferten Farben sind Demo-Farben von Kanavella und keine Nummern einer Garnmarke.
 
 PRIVAT

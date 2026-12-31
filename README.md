@@ -23,7 +23,7 @@ Android için Android SDK + JDK 21, iOS için macOS + Xcode gerekir.
 ```bash
 flutter run -d chrome            # web
 flutter run -d <android-cihaz>   # Android
-flutter test                     # birim ve bileşen testleri (K01–K35 kapsamı için docs/ACCEPTANCE.md)
+flutter test                     # birim ve bileşen testleri (K01–K36 kapsamı için docs/ACCEPTANCE.md)
 flutter analyze
 dart run tool/release_check.dart    # yayın öncesi denetim ve kalan dış işler
 ```
@@ -94,7 +94,7 @@ Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 
 | Katman | Klasör | İçerik |
 | --- | --- | --- |
-| Alan modeli | `lib/domain/` | Grid, iplik, proje/revizyon, ilerleme, işleme günlüğü ve sırası, ilerleme videosunun akışı, kumaş ve çerçeve hesapları, envanter, iplik tahmini, erişim sınırları, yetki olayları, CSV |
+| Alan modeli | `lib/domain/` | Grid, iplik, proje/revizyon, ilerleme, işleme günlüğü ve sırası, ilerleme videosunun akışı, kumaş ve çerçeve hesapları, envanter, iplik kodu çözücü, iplik tahmini, erişim sınırları, yetki olayları, CSV |
 | Desen motoru | `lib/pattern_engine/` | sRGB→Lab, CIEDE2000, alan ortalamalı örnekleme, k-means++, iplik eşleme, palet modları, dağınık ilmek temizliği, piksel yazı tipi, metin deseni, görüntü girişi |
 | Katalog | `lib/catalog/` | Özgün demo kataloğu (gerçek iplik kodu değildir) |
 | Depolama | `lib/storage/` | sembast veritabanı, ilerleme olay günlüğü, kontrol noktaları, `.kanavella` yedek biçimi (tek proje ve toplu) |
@@ -132,9 +132,9 @@ Tam lisans metinleri uygulamada Ayarlar → Açık kaynak lisansları ekranında
 | Katalog | Sürüm | Kaynak | Lisans | Renk sayısı | Durum |
 | --- | --- | --- | --- | --- | --- |
 | Kanavella Demo | demo-2 (2026-12-20) | Bu proje için üretilmiş özgün renkler (`lib/catalog/demo_catalog.dart`) | Özgün içerik, Kanavella ile dağıtılır | 367 | Her yerde "DEMO" olarak işaretlenir; satın alınabilir kod gibi listelenmez |
-| DMC / Anchor vb. | — | — | Dağıtım hakkı belirsiz | — | **Eklenmedi.** Lisanslı katalog gelene kadar yalnız demo katalog ve kullanıcının kendi CSV listesi kullanılır |
+| DMC / Anchor vb. | — | — | Dağıtım hakkı belirsiz | — | **Eklenmedi.** Lisanslı katalog gelene kadar yalnız demo katalog ve kullanıcının kendi eklediği iplikler kullanılır |
 
-Kullanıcılar kendi iplik listesini CSV ile içe aktarıp (`brand, code, name, hex, lengthM, strands, unitPrice, currency`; isteğe bağlı `owned, stockM, separable`) desenleri bu renklerle üretebilir (D47) ve listeyi miktarlarıyla birlikte dışa aktarabilir (D77); bu veriler yalnız cihazda kalır.
+Kullanıcılar kendi ipliklerini uygulamada kod ve renk yazarak (D88) ya da CSV ile içe aktararak (`brand, code, name, hex, lengthM, strands, unitPrice, currency`; isteğe bağlı `owned, stockM, separable`) ekleyip desenleri bu renklerle üretebilir (D47) ve listeyi miktarlarıyla birlikte dışa aktarabilir (D77); bu veriler yalnız cihazda kalır.
 
 ## Engellenen / dış girdi bekleyen işler
 
