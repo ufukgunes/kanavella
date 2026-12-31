@@ -31,6 +31,19 @@ cp android/key.properties.example android/key.properties   # parolaları dolduru
 - Play App Signing'i açık bırakın: kaybolan yükleme anahtarı Google desteğiyle yenilenebilir.
 - `key.properties` yoksa derleme debug anahtarına döner ve uyarı yazar; o çıktı mağazaya yüklenemez.
 
+### Deneme APK'sı (GitHub, `android-apk.yml`)
+
+Telefona elle kurulan APK, mağaza anahtarıyla ilgisi olmayan sabit bir deneme anahtarıyla imzalanır. Böylece yeni APK eskisinin üstüne kurulur ve projeler silinmez. Anahtar yalnız deponun `ANDROID_TEST_KEYSTORE` gizli ayarında durur ve oradan geri okunamaz. Kaybolursa yenisi üretilir; o zaman telefondaki deneme kopyası bir kez kaldırılıp yeniden kurulur (önce projeleri yedekleyin).
+
+```bash
+keytool -genkeypair -keystore deneme.keystore -storetype PKCS12 -storepass android -alias androiddebugkey \
+  -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=Android Debug,O=Android,C=US"
+base64 -w0 deneme.keystore | gh secret set ANDROID_TEST_KEYSTORE
+keytool -list -v -keystore deneme.keystore -storepass android   # SHA256 satırı → android-apk.yml içindeki TEST_CERT (küçük harf, iki noktasız)
+```
+
+Mağazadan kurulan sürüm başka anahtarla imzalıdır: mağaza sürümüne geçerken deneme kopyası kaldırılır.
+
 ### Derleme ve yükleme
 
 ```bash

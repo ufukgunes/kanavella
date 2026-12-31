@@ -1,7 +1,8 @@
 # Yalnız elle başlatılır (Actions → Android APK → Run workflow).
 # Sürüm APK'sını derler ve "kanavella-apk" eki olarak saklar; telefona elle kurulup denenebilir.
-# Yükleme anahtarı depoda olmadığından APK debug anahtarıyla imzalanır: mağazaya yüklenemez,
-# mağaza ödemesi bu kopyada çalışmaz. Hiçbir yere bir şey göndermez.
+# Yükleme anahtarı depoda olmadığından APK sabit bir deneme anahtarıyla imzalanır (ANDROID_TEST_KEYSTORE gizli ayarı):
+# yeni APK eskisinin üstüne kurulur, projeler silinmez. Mağaza bu imzayı kabul etmez, mağaza ödemesi bu kopyada
+# çalışmaz. Hiçbir yere bir şey göndermez. Anahtarı yenilemek: docs/RELEASE.md §2.
 name: Android APK
 
 on:
@@ -14,8 +15,21 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Deneme anahtarının sertifika özeti (SHA-256). Gizli değildir; her APK'nın içinde de yazar.
+      TEST_CERT: 307ab7ac143ce94d2087317ef4e50eaa114448ce4093228ddd423c98d6bbb649
     steps:
       - uses: actions/checkout@v7
+      - name: Deneme anahtarı
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::ANDROID_TEST_KEYSTORE gizli ayarı yok (docs/RELEASE.md §2)."
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          printf '%s' "$KEYSTORE" | base64 -d > "$HOME/.android/debug.keystore"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -30,7 +44,13 @@ jobs:
       - name: Boyut ve imza bilgisi
         run: |
           ls -la build/app/outputs/flutter-apk/app-release.apk build/app/outputs/bundle/release/app-release.aab
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk | head -3 || true
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          CERT=$("$SIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)
+          echo "$CERT"
+          if ! grep -q "SHA-256 digest: $TEST_CERT" <<< "$CERT"; then
+            echo "::error::APK beklenen deneme anahtarıyla imzalanmadı; telefondaki kopyanın üstüne kurulmaz."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: kanavella-apk

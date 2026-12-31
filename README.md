@@ -55,7 +55,7 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 | Hedef | Sonuç |
 | --- | --- |
 | Web `flutter build web --release` | **Başarılı.** `tool/web_offline_check.dart`: sunucu kapatıldıktan sonra uygulama önbellekten açıldı, başka siteye istek 0. |
-| Android `flutter build apk --release` | **Başarılı** (AOT + R8). Öykünücüde (API 35) denendi; duman testi ve ilerleme videosu GitHub'daki öykünücüde de geçti (2026-12-30, `android-emulator.yml`). Anahtar yoksa debug anahtarıyla imzalanır. |
+| Android `flutter build apk --release` | **Başarılı** (AOT + R8). Öykünücüde (API 35) denendi; duman testi ve ilerleme videosu GitHub'daki öykünücüde de geçti (son: 2026-12-31, `android-emulator.yml`). Anahtar yoksa debug anahtarıyla imzalanır. |
 | Android `flutter build appbundle --release` | **Başarılı.** İmza hattı geçici bir anahtarla denendi (`jarsigner -verify` geçti); gerçek yükleme anahtarı henüz yok. targetSdk 36, 16 KB sayfa hizası uygun. |
 | iOS | İmzasız sürüm derlemesi, analiz ve testler GitHub macOS sunucusunda geçti (son: 2026-12-30, `ios-build.yml`). iPhone simülatöründe uçtan uca akış geçti (son: 2026-12-30, `ios-simulator.yml`): ana ekran, örnek proje, sekmeler, PDF önizleme, gizlilik, isim/tarih deseni, ilerleme videosu. Gerçek iPhone'da, fotoğraf seçiciyle ve mağaza ödemesiyle denenmedi; imza için Apple hesabı gerekir. 2026-12-30'da eklenen ekranı açık tutma kodu (Swift) derlendi, iPhone'da denenmedi. |
 
@@ -82,7 +82,7 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 | Android öykünücü denemesi (`android-emulator.yml`) | Elle; Android kodunu değiştiren çekme isteklerinde kendiliğinden | Öykünücüde ilerleme videosu (Android'in kodlayıcısı) ve uçtan uca akış |
 | iOS TestFlight (`ios-testflight.yml`) | Elle | İmzalı derleme ve TestFlight'a yükleme; Apple hesabı ister, henüz denenmedi |
 | Web yayını (`web-pages.yml`) | Elle | Web sürümü ve gizlilik sayfası GitHub Pages'e; henüz çalıştırılmadı |
-| Android APK (`android-apk.yml`) | Elle | Sürüm APK'sı ve AAB; APK telefona elle kurulmak üzere ek olarak indirilir (debug anahtarıyla imzalı, mağaza ödemesi çalışmaz) |
+| Android APK (`android-apk.yml`) | Elle | Sürüm APK'sı ve AAB; APK telefona elle kurulmak üzere ek olarak indirilir (sabit deneme anahtarıyla imzalı: yenisi eskisinin üstüne kurulur; mağaza ödemesi çalışmaz) |
 
 Ayrıntılar: [docs/RELEASE.md](docs/RELEASE.md).
 
