@@ -89,9 +89,10 @@ class _GridPreviewState extends State<GridPreview> {
 
   @override
   Widget build(BuildContext context) {
-    final g = widget.grid;
+    // Yeni resim bir kare sonra gelir; o arada eski resim yeni desenin oranına esnemez.
+    final g = widget.grid, i = _img;
     return AspectRatio(
-      aspectRatio: g.width / g.height,
+      aspectRatio: i == null ? g.width / g.height : i.width / i.height,
       child: CustomPaint(painter: _PreviewPainter(_img, widget.background, widget.focus)),
     );
   }

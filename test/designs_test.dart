@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanavella/adapters/engine/engine_runner.dart';
@@ -362,6 +364,26 @@ void main() {
       expect(back.kind, ProjectKind.design);
       expect(archived, isTrue, reason: 'ücretsizde ikinci aktif proje arşive gider');
       await _close(tester);
+    });
+
+    testWidgets('önizleme: boyut değişince eski resim yeni orana esnemez', (tester) async {
+      Future<void> show(PatternGrid g) => tester.pumpWidget(
+        Center(
+          child: GridPreview(grid: g, colors: const [0x112233]),
+        ),
+      );
+      double ratio() => tester.widget<AspectRatio>(find.byType(AspectRatio)).aspectRatio;
+      ui.Image? shown() =>
+          (tester.widget<CustomPaint>(find.descendant(of: find.byType(GridPreview), matching: find.byType(CustomPaint))).painter as dynamic).img as ui.Image?;
+      await show(PatternGrid(40, 40)..set(0, 0, 0));
+      await _until(tester, () => shown() != null, reason: 'ilk resim');
+      expect(ratio(), 1);
+      await show(PatternGrid(40, 60)..set(0, 0, 0));
+      expect(ratio(), 1, reason: 'yeni resim hazır değil: eski resim kendi oranında kalır');
+      await _until(tester, () => ratio() != 1, reason: 'yeni resim gelince oran da değişir');
+      expect(ratio(), closeTo(40 / 60, 1e-9));
+      expect((shown()!.width, shown()!.height), (40, 60));
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('kilitli tasarım önizlenir; paket alınınca aynı ekranda açılır', (tester) async {

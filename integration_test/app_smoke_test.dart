@@ -45,7 +45,10 @@ void main() {
 
     var shot = 0;
     Future<void> screenshot(String name) async {
-      await tester.pump(const Duration(milliseconds: 400));
+      // Tek kare yetmez: önizleme resmi ve geçişler bir sonraki karede yerine oturur.
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
       await shoot('${(++shot).toString().padLeft(2, '0')}-$name');
     }
 
