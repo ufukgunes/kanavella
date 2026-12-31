@@ -1966,4 +1966,96 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get materialsAllOwned => 'Tenho todas';
+
+  @override
+  String get portraitTitle => 'Modelo de retrato';
+
+  @override
+  String portraitActive(String shape) {
+    return 'Modelo: $shape';
+  }
+
+  @override
+  String get portraitHint =>
+      'Só é bordada a parte da foto que fica dentro da forma. Por baixo pode acrescentar um nome e uma data.';
+
+  @override
+  String get portraitShape => 'Forma';
+
+  @override
+  String get portraitFull => 'Retângulo';
+
+  @override
+  String get portraitOval => 'Oval';
+
+  @override
+  String get portraitCircle => 'Círculo';
+
+  @override
+  String get portraitHeart => 'Coração';
+
+  @override
+  String get portraitArch => 'Arco';
+
+  @override
+  String get portraitName => 'Nome (opcional)';
+
+  @override
+  String get portraitDate => 'Data ou 2.ª linha (opcional)';
+
+  @override
+  String get portraitMotif => 'Enfeite ao lado do texto';
+
+  @override
+  String get portraitMotifNone => 'Sem enfeite';
+
+  @override
+  String get portraitPaw => 'Pata';
+
+  @override
+  String get portraitFlower => 'Flor';
+
+  @override
+  String get portraitStar => 'Estrela';
+
+  @override
+  String get portraitOutline => 'Contorno da forma';
+
+  @override
+  String get portraitInk => 'Cor do texto, do enfeite e do contorno';
+
+  @override
+  String get portraitInkHint =>
+      'Se as linhas permitidas não incluírem esta cor, é usada a mais próxima.';
+
+  @override
+  String get portraitRemove => 'Remover modelo';
+
+  @override
+  String get portraitEditText => 'Alterar o texto do modelo';
+
+  @override
+  String get portraitCropHint =>
+      'Coloque a foto dentro da forma: arraste e amplie.';
+
+  @override
+  String get portraitOutside => 'Fora da forma';
+
+  @override
+  String portraitTextTooSmall(int width, int height) {
+    return 'O texto não cabe neste tamanho. O desenho precisa de pelo menos $width × $height pontos, ou encurte o texto.';
+  }
+
+  @override
+  String get portraitTextTooLong =>
+      'Com este recorte, o texto não cabe nem no maior desenho. Encurte-o ou escolha um recorte mais largo.';
+
+  @override
+  String portraitResize(int width, int height) {
+    return 'Alterar o tamanho para $width × $height';
+  }
+
+  @override
+  String get portraitMotifDropped =>
+      'O enfeite foi omitido porque não cabe ao lado do texto neste tamanho.';
 }

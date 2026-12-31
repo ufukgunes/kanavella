@@ -12,19 +12,26 @@ import '../../domain/focus_region.dart';
 import '../../domain/fabric.dart';
 import '../../domain/frame_size.dart';
 import '../../domain/inventory.dart';
+import '../../domain/portrait.dart';
 import '../../domain/project.dart';
 import '../../domain/thread.dart';
 import '../../domain/thread_estimate.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../pattern_engine/engine.dart';
 import '../../pattern_engine/image_input.dart';
+import '../../pattern_engine/portrait.dart';
 import '../widgets/common.dart';
 import '../widgets/grid_preview.dart';
 import '../widgets/paywall.dart';
+import '../widgets/portrait_paint.dart';
 import 'inventory_screen.dart';
+import 'portrait_screen.dart';
 import 'project_screen.dart';
 
 enum SizeMode { stitches, physical }
+
+/// Çok satırlı etikette simge yeri yazının yüksekliği kadar genişlemesin.
+const _chipIcon = BoxConstraints(maxWidth: 24, maxHeight: 24);
 
 /// Kumaş, boyut ve palet seçeneklerini karşılaştırma. Mevcut projede "boyut/renk değiştir" için de kullanılır.
 class SetupScreen extends StatefulWidget {
@@ -40,6 +47,7 @@ class SetupScreen extends StatefulWidget {
     this.existing,
     this.initial,
     this.focus,
+    this.portrait,
     this.frame,
     this.fitToFrame = false,
     this.recropped = false,
@@ -59,6 +67,9 @@ class SetupScreen extends StatefulWidget {
 
   /// Kırpma ekranında seçilen odak bölgesi (temizlemeden korunur; Pro, ücretsizde önizleme).
   final FocusRegion? focus;
+
+  /// Kırpma ekranında seçilen portre şablonu; burada yalnız yazısı değişebilir.
+  final PortraitTemplate? portrait;
 
   /// Kırpma ekranında yazılan çerçeve ölçüsü; projeyle saklanır.
   final FrameSize? frame;
@@ -109,9 +120,10 @@ class _SetupScreenState extends State<SetupScreen> {
   Timer? _debounce;
   bool _saving = false;
   FocusRegion? _focus;
+  PortraitTemplate? _portrait;
   late PhotoAdjust _adjust;
 
-  Object get _inputs => (_width, _height, _colors, _cleanup, _newLimit, _focus, _adjust, AppScope.read(context).ownColors);
+  Object get _inputs => (_width, _height, _colors, _cleanup, _newLimit, _focus, _portrait, _adjust, AppScope.read(context).ownColors);
   bool get _stale => _results == null || _resultsFor != _inputs;
 
   int get _maxWidth {
@@ -142,6 +154,7 @@ class _SetupScreenState extends State<SetupScreen> {
     _adjust = i?.adjust ?? PhotoAdjust.none;
     // Kadraj değiştiyse eski odak bölgesi yeni kadraja taşınmaz; kırpma ekranındaki seçim geçerlidir.
     _focus = widget.recropped ? widget.focus : (widget.focus ?? i?.focus);
+    _portrait = widget.recropped ? widget.portrait : (widget.portrait ?? i?.portrait);
     _name = TextEditingController(text: widget.suggestedName);
     _countCtl = TextEditingController(text: _count.toStringAsFixed(_count % 1 == 0 ? 0 : 1));
     _physical = FabricCalc.finishedCm(_width, _count);
@@ -205,6 +218,7 @@ class _SetupScreenState extends State<SetupScreen> {
     backgroundRgb: widget.backgroundRgb,
     crop: widget.crop,
     focus: _focus,
+    portrait: _portrait,
     frame: widget.frame,
     adjust: _adjust,
     catalogVersion: AppScope.read(context).ownColors ? 'user-list' : kDemoCatalogInfo.version,
@@ -238,6 +252,7 @@ class _SetupScreenState extends State<SetupScreen> {
         transparentMode: widget.transparentMode,
         backgroundRgb: widget.backgroundRgb,
         focus: _focus,
+        portrait: _portrait,
         adjust: _adjust,
       ),
     );
@@ -294,13 +309,37 @@ class _SetupScreenState extends State<SetupScreen> {
       _physical = FabricCalc.toUnit(FabricCalc.finishedCm(_width, _count), unit);
       _physCtl.text = fmtInput(context, _physical, decimals: 1);
     });
-    _regenerate(saveAfter: true);
+    // Şablonun yazısı küçülen desene sığmıyorsa eksik yazıyla kaydedilmez; ekranda nedeni yazar.
+    _regenerate(saveAfter: _textFits);
+  }
+
+  bool get _textFits {
+    final p = _portrait;
+    return p == null || PortraitText(p).fits(_width, _height);
+  }
+
+  /// Ad veya tarih kırpmaya dönmeden düzeltilir; fotoğrafın yeri değişmez.
+  Future<void> _editPortrait() async {
+    final choice = await Navigator.of(context).push<PortraitChoice>(
+      MaterialPageRoute(
+        builder: (_) => PortraitScreen(
+          initial: _portrait,
+          aspect: _aspect,
+          ground: widget.transparentMode == TransparentMode.fill ? widget.backgroundRgb : null,
+          textOnly: true,
+        ),
+      ),
+    );
+    final t = choice?.template;
+    if (t == null || t == _portrait || !mounted) return;
+    setState(() => _portrait = t);
+    _schedule();
   }
 
   Future<void> _save() async {
     final app = AppScope.read(context);
     final res = _results?[_selected];
-    if (res == null || !res.ok || _stale) return;
+    if (res == null || !res.ok || _stale || !_textFits) return;
     final reasons = _reasons(app.limits);
     final needsActive = widget.existing == null && !app.canCreateActiveProject;
     if (reasons.isNotEmpty || needsActive) {
@@ -386,7 +425,7 @@ class _SetupScreenState extends State<SetupScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: FilledButton.icon(
-              onPressed: (_saving || _stale || _results?[_selected]?.ok != true || _progress != null) ? null : _save,
+              onPressed: (_saving || _stale || _results?[_selected]?.ok != true || _progress != null || !_textFits) ? null : _save,
               icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.check),
               label: Text(l.useThisOption),
             ),
@@ -686,10 +725,15 @@ class _SetupScreenState extends State<SetupScreen> {
     final res = _results;
     final reasons = _reasons(app.limits);
     final children = <Widget>[
-      Row(
+      // Büyük yazıda etiket alt satıra iner.
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
         children: [
-          Expanded(child: Text(l.optionsTitle, style: Theme.of(context).textTheme.titleMedium)),
-          if (reasons.isNotEmpty) Chip(avatar: const Icon(Icons.star_outline, size: 16), label: Text(l.proPreview)),
+          Text(l.optionsTitle, style: Theme.of(context).textTheme.titleMedium),
+          if (reasons.isNotEmpty)
+            Chip(avatar: const Icon(Icons.star_outline, size: 16), avatarBoxConstraints: _chipIcon, label: Text(l.proPreview, softWrap: true, maxLines: 3)),
         ],
       ),
       const SizedBox(height: 8),
@@ -709,6 +753,7 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
           ),
         ),
+      if (_portrait != null) ..._portraitBox(l, _portrait!),
       if (_progress != null) _progressBox(l),
       if (_started && _stale && _progress == null && _error == null && !(_debounce?.isActive ?? false))
         Padding(
@@ -765,6 +810,51 @@ class _SetupScreenState extends State<SetupScreen> {
       );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+  }
+
+  List<Widget> _portraitBox(AppLocalizations l, PortraitTemplate p) {
+    final text = PortraitText(p);
+    final fits = text.fits(_width, _height);
+    final need = fits ? null : text.widthFor(aspect: _aspect, from: _width, max: _maxWidth);
+    return [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: ActionChip(
+            avatar: PortraitShapeIcon(p.shape),
+            avatarBoxConstraints: _chipIcon,
+            label: Text([l.portraitActive(portraitShapeName(l, p.shape)), ...p.lines].join(' · '), softWrap: true, maxLines: 4),
+            tooltip: l.portraitEditText,
+            onPressed: _editPortrait,
+          ),
+        ),
+      ),
+      if (!fits) ...[
+        NoticeBox(text: need == null ? l.portraitTextTooLong : l.portraitTextTooSmall(need, otherAxis(need, _aspect)), warning: true),
+        const SizedBox(height: 8),
+        // "Bu ölçüyü aşma" açıkken desen kendiliğinden büyütülmez; kararı kullanıcı verir.
+        if (need != null && !(_sizeMode == SizeMode.physical && _noExceed)) ...[
+          OutlinedButton.icon(
+            onPressed: () {
+              final unit = AppScope.read(context).unit;
+              setState(() {
+                _width = need;
+                _physical = FabricCalc.toUnit(FabricCalc.finishedCm(_width, _count), unit);
+                _physCtl.text = fmtInput(context, _physical, decimals: 1);
+              });
+              _regenerate();
+            },
+            icon: const Icon(Icons.open_in_full),
+            label: Text(l.portraitResize(need, otherAxis(need, _aspect))),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ] else if (text.motifDropped(_width, _height)) ...[
+        NoticeBox(text: l.portraitMotifDropped),
+        const SizedBox(height: 8),
+      ],
+    ];
   }
 
   Widget _progressBox(AppLocalizations l) {

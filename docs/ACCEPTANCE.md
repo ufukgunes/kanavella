@@ -1,4 +1,4 @@
-# Kabul testleri raporu (K01–K36)
+# Kabul testleri raporu (K01–K37)
 
 Tarih: 2026-12-30 (ilk rapor 2026-12-20) · Flutter 3.50.1 · Windows 11 geliştirme makinesi; Android öykünücüsü (Pixel 7 profili, API 35) ve başsız Chrome.
 Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçti**, **Kısmen** (otomatik kısım geçti, bir bölümü elle/cihazda doğrulanmadı), **Çalıştırılamadı**.
@@ -40,7 +40,8 @@ Komut: `flutter test` (otomatik testler `test/` klasöründe). Durumlar: **Geçt
 | K33 | İşleme sırası ve günü saklanır (ilerleme videosunun verisi) | Geçti | `stitch_order_test.dart` K33 | Zorla kapatma, kaydetme, yeniden açma, düzenleme, aynı boyutta yeniden üretme, kontrol noktası ve yedek sırayı değiştirmez. Geri alınan ilmek eski yerine döner, yeniden işlenen sona geçer. 60 rastgele senaryoda sade bir günlükle aynı sonuç; 4000 bozuk kayıtta hata yok. |
 | K34 | İlerleme videosu: izleme, sarma, kaydetme; ücretsiz ve Pro; vazgeçme; kodlayıcı yok | Kısmen | `film_test.dart`, `film_screen_test.dart` K34, `tool/web_video_check.dart` | İlmekler işlenme sırasıyla belirir, sırası bilinmeyen baştan durur, işlenmemiş görünmez. Ekranlar 320 × 568 ve 2× yazıyla beş dilde denendi. Chrome'da iki biçim de üretildi ve oynatıldı: 6 sn, 720 × 720 288 KB ve 1080 × 1920 510 KB; dört andaki kare çizilmesi gerekenle karşılaştırıldı (ortalama fark 255'te en çok 3). Derlenmiş web uygulamasında kullanıcı yolu da denendi: örnek proje, satır işaretleme, izleme, iki biçimi kaydetme, uzun videoda Pro teklifi. Android öykünücüsünde (API 35) ve iPhone simülatöründe telefonun kendi kodlayıcısı iki biçimi de üretti; dosyalar Chrome'da aynı ölçüyle denetlendi (ortalama fark en çok 3). Vazgeçme ve hatadan sonra geçici dosya kalmadı (`integration_test/film_device_test.dart`). Gerçek telefonda denenmedi. |
 | K35 | Bitmiş işi çerçevede ve odada gör: ölçüler, karton, renkler; kaydet ve paylaş | Geçti | `framed_test.dart` K35 | Oranlar çizilen resmin piksellerinden ölçüldü: iş, 10 cm kupa ve 200 cm kanepe aynı ölçekte. Projede yazılan çerçeve kendiliğinden seçilir, desenin sığmadığı ölçü gösterilmez, kartona yer yoksa nedeni yazar. 1 × 1'den 500 × 500 ilmeğe kadar çizildi; 320 × 568 ve 2× yazıyla beş dilde denendi. Derlenmiş web uygulamasında örnek projeyle baştan sona denendi: kaydedilen 2048 × 2048 PNG ekrandakiyle aynı. iPhone simülatöründe duman testinin bir adımı olarak geçti (iPhone 17 Pro); gerçek telefonda denenmedi. |
-| K36 | Toplu iplik girişi: renge dokunma, kod listesi ve aralık, tablodan yapıştırma, kendi markası, ücretsiz sınır, geri alma | Geçti | `bulk_threads_test.dart` K36 | Yazım farkları, aralıklar, baştaki sıfırın ayırdığı kodlar ve katalogdaki 367 kodun tümü denendi. Sınır aşılacaksa hiçbir kayıt yazılmaz; art arda gelen istekler de sınırı aşmaz. Rengi bilinmeyen kod listeye girmez, bulunamayan kod kutuda kalır ve nedeni yazar. 320 × 568 ve 2× yazıyla beş dilde denendi. Derlenmiş web uygulamasında baştan sona denendi: kod yazma, dokunma, kendi markası, renk seçme ve sayfa yenilenince kayıtların durması. Telefonda denenmedi. |
+| K36 | Toplu iplik girişi: renge dokunma, kod listesi ve aralık, tablodan yapıştırma, kendi markası, ücretsiz sınır, geri alma | Geçti | `bulk_threads_test.dart` K36 | Yazım farkları, aralıklar, baştaki sıfırın ayırdığı kodlar ve katalogdaki 367 kodun tümü denendi. Sınır aşılacaksa hiçbir kayıt yazılmaz; art arda gelen istekler de sınırı aşmaz. Rengi bilinmeyen kod listeye girmez, bulunamayan kod kutuda kalır ve nedeni yazar. 320 × 568 ve 2× yazıyla beş dilde denendi. Derlenmiş web uygulamasında baştan sona denendi: kod yazma, dokunma, kendi markası, renk seçme ve sayfa yenilenince kayıtların durması. iPhone simülatöründe duman testinin bir adımı olarak geçti (2026-12-31); gerçek telefonda denenmedi. |
+| K37 | Portre şablonu: beş biçim, ad ve tarih, süs, çizgi; üç palet; dolgu; kısa ve uzun yazı; kırpmayı yeniden açma, yazıyı düzeltme | Geçti | `portrait_test.dart` K37 | Biçimler 33 × 90'dan 150 × 100 ilmeğe kadar simetrik ve beklenen alanda. Yazı, süs ve çizgi tek iplik; renk sınırına, "elimdekilerle" ve ekonomik kurallara uyar. Sığmayan yazı eksik işlenmez, gereken boyut tek dokunuşla ayarlanır, ücretsiz sınıra indirince de eksik yazıyla kayıt yapılmaz. Şablonsuz çıktı değişmedi. 320 × 568 ve 2× yazıyla beş dilde denendi. Derlenmiş web uygulamasında baştan sona denendi: fotoğraf seçme, şablon, proje, sayfa yenileme, yazıyı düzeltme. Telefonda denenmedi. |
 
 ## Uçtan uca akış
 
@@ -115,6 +116,12 @@ Bilerek açık bırakılanlar: üretim sırasındaki temizliğin değiştirdiği
 - Malzemeler sekmesinden "elimde" denen, katalogda olmayan ipliğin rengi kayda geçmiyordu.
 - 320 piksel genişlikte ve 2× yazıda "Katalogdan ekle" düğmesinin yazısı kesiliyordu (Almanca).
 
+**Portre şablonu (E24, 2026-12-31).** Bu turda bulunan ve düzeltilenler:
+
+- Kurulum ekranındaki "Pro önizleme" etiketi 320 piksel genişlikte ve 2× yazıda satırdan taşıyordu; artık alt satıra iner (şablondan bağımsız, eski hata).
+- "Uygula" düğmesi yazıyı kutudan değil son çizilen kareden alıyordu.
+- Çiçek süsü sağlık haçına benziyordu; lale olarak yeniden çizildi.
+
 **Cihazda denenenler (2026-12-20, Android öykünücüsü API 35, sürüm APK):** uyarlamalı simge ve açılış ekranı, sistem dosya seçicisinden CSV içe aktarma, geri alma ve bildirimin kendiliğinden kapanması, 15 renklik kendi listesinden desen üretimi, gizlilik ekranı, fotoğraf seçici → kırpma → üç seçenek, örnek proje, PDF önizleme (renk değeri sütunu dahil).
 
 ## Platform farkları
@@ -149,7 +156,7 @@ Bilerek açık bırakılanlar: üretim sırasındaki temizliğin değiştirdiği
 | --- | --- |
 | Çalışan kaynak, örnek proje, özgün demo kataloğu, kaynak/izin tablosu | Tamam (`samples/`, README) |
 | README, kurulum ve derleme komutları, bağımlılıklar ve lisanslar | Tamam |
-| K01–K36 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27, K34 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
+| K01–K37 raporu ve platform farkları | Tamam (bu belge). K15, K16, K17, K27, K34 "Kısmen": gerçek mağaza, ekran okuyucuyla tam tur ve gerçek telefon gerekir |
 | Android, iOS, web gerçek derleme durumu | Tamam; iOS imzasız derlendi ve simülatörde denendi; gerçek iPhone'da denenmedi |
 | Üretim kataloğunda doğrulanmamış gerçek renk kodu veya demo satın alma yok | Tamam: yalnız "DEMO" etiketli özgün renkler; sürüm derlemesinde test satın alması kabul edilmez |
 | Harici yedek, uygulama kapanması, çevrimdışı kullanım, ücretsiz tam akış | Tamam (öykünücüde) |

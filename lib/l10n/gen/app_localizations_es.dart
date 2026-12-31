@@ -1964,4 +1964,96 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get materialsAllOwned => 'Los tengo todos';
+
+  @override
+  String get portraitTitle => 'Plantilla de retrato';
+
+  @override
+  String portraitActive(String shape) {
+    return 'Plantilla: $shape';
+  }
+
+  @override
+  String get portraitHint =>
+      'Solo se borda la parte de la foto que queda dentro de la forma. Debajo puedes añadir un nombre y una fecha.';
+
+  @override
+  String get portraitShape => 'Forma';
+
+  @override
+  String get portraitFull => 'Rectángulo';
+
+  @override
+  String get portraitOval => 'Óvalo';
+
+  @override
+  String get portraitCircle => 'Círculo';
+
+  @override
+  String get portraitHeart => 'Corazón';
+
+  @override
+  String get portraitArch => 'Arco';
+
+  @override
+  String get portraitName => 'Nombre (opcional)';
+
+  @override
+  String get portraitDate => 'Fecha o 2.ª línea (opcional)';
+
+  @override
+  String get portraitMotif => 'Adorno junto al texto';
+
+  @override
+  String get portraitMotifNone => 'Sin adorno';
+
+  @override
+  String get portraitPaw => 'Huella';
+
+  @override
+  String get portraitFlower => 'Flor';
+
+  @override
+  String get portraitStar => 'Estrella';
+
+  @override
+  String get portraitOutline => 'Línea alrededor de la forma';
+
+  @override
+  String get portraitInk => 'Color del texto, el adorno y la línea';
+
+  @override
+  String get portraitInkHint =>
+      'Si los hilos permitidos no incluyen este color, se usa el más parecido.';
+
+  @override
+  String get portraitRemove => 'Quitar plantilla';
+
+  @override
+  String get portraitEditText => 'Cambiar el texto de la plantilla';
+
+  @override
+  String get portraitCropHint =>
+      'Coloca la foto dentro de la forma: arrastra y amplía.';
+
+  @override
+  String get portraitOutside => 'Fuera de la forma';
+
+  @override
+  String portraitTextTooSmall(int width, int height) {
+    return 'El texto no cabe en este tamaño. El diseño necesita al menos $width × $height puntadas, o acorta el texto.';
+  }
+
+  @override
+  String get portraitTextTooLong =>
+      'Con este encuadre, el texto no cabe ni en el diseño más grande. Acórtalo o elige un encuadre más ancho.';
+
+  @override
+  String portraitResize(int width, int height) {
+    return 'Cambiar el tamaño a $width × $height';
+  }
+
+  @override
+  String get portraitMotifDropped =>
+      'El adorno se ha omitido porque no cabe junto al texto en este tamaño.';
 }

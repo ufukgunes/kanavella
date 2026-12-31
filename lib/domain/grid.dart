@@ -104,5 +104,12 @@ class BitMask {
 
   void clear() => bytes.fillRange(0, bytes.length, 0);
 
+  void addAll(BitMask other) {
+    if (other.length != length) throw ArgumentError('Bit maskesi uzunluğu uyuşmuyor');
+    for (var i = 0; i < bytes.length; i++) {
+      bytes[i] |= other.bytes[i];
+    }
+  }
+
   BitMask copy() => BitMask(length, Uint8List.fromList(bytes));
 }

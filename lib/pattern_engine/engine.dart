@@ -2,11 +2,13 @@ import 'dart:typed_data';
 
 import '../domain/focus_region.dart';
 import '../domain/grid.dart';
+import '../domain/portrait.dart';
 import '../domain/thread.dart';
 import 'adjust.dart';
 import 'cleanup.dart';
 import 'color_science.dart';
 import 'palette_builder.dart';
+import 'portrait.dart';
 import 'quantize.dart';
 import 'sampler.dart';
 import 'stats.dart';
@@ -47,6 +49,7 @@ class PatternRequest {
     this.seed = 20261217,
     this.focus,
     this.adjust = PhotoAdjust.none,
+    this.portrait,
   });
 
   final RgbaImage image;
@@ -68,6 +71,9 @@ class PatternRequest {
 
   /// Parlaklık, karşıtlık ve doygunluk; hücre örneklerine renk seçiminden önce uygulanır.
   final PhotoAdjust adjust;
+
+  /// Portre şablonu: biçimin dışı kesilir; yazı, süs ve çizgi ilmek olarak eklenir.
+  final PortraitTemplate? portrait;
 }
 
 class PatternResult {
@@ -133,6 +139,52 @@ class PatternResult {
   bool get ok => error == null;
 }
 
+/// Örneklenmiş hücreler: saydamlık, fotoğraf ayarı ve şablon uygulanmış.
+class _Cells {
+  _Cells(this.resolved, this.ink);
+  final ResolvedCells resolved;
+
+  /// Şablonun yazı, süs ve çizgi hücreleri.
+  final BitMask? ink;
+}
+
+_Cells _sample(PatternRequest req, void Function() check) {
+  final sampled = sampleCells(req.image, req.cols, req.rows, checkCancel: check);
+  final p = req.portrait;
+  final layout = p == null ? null : layoutPortrait(p, req.cols, req.rows);
+  if (layout != null) {
+    for (var i = 0; i < sampled.coverage.length; i++) {
+      if (!layout.photo[i]) sampled.coverage[i] = 0;
+    }
+  }
+  final resolved = resolveTransparency(sampled, req.transparentMode, req.backgroundRgb);
+  req.adjust.applyTo(resolved.rgb8);
+  final ink = layout == null || layout.ink.isEmpty ? null : layout.ink;
+  if (ink != null) {
+    for (var i = 0; i < ink.length; i++) {
+      if (!ink[i]) continue;
+      resolved.empty[i] = false;
+      resolved.rgb8[i * 3] = (p!.ink >> 16) & 0xFF;
+      resolved.rgb8[i * 3 + 1] = (p.ink >> 8) & 0xFF;
+      resolved.rgb8[i * 3 + 2] = p.ink & 0xFF;
+    }
+  }
+  return _Cells(resolved, ink);
+}
+
+/// Yazı hücreleri fotoğrafın renklerine karışmaz; rengi, sınırın içinde kalan ayrı bir merkezdir.
+ColorPoints _histogram(_Cells cells, LabCache labCache, void Function() check) {
+  final ink = cells.ink, empty = cells.resolved.empty;
+  final skip = ink == null ? empty : [for (var i = 0; i < empty.length; i++) empty[i] || ink[i]];
+  return buildHistogram(cells.resolved.rgb8, skip, labCache, checkCancel: check);
+}
+
+KMeansResult _centers(PatternRequest req, _Cells cells, ColorPoints points, LabCache labCache, void Function() check) {
+  final ink = cells.ink;
+  final km = kMeans(points, ink == null || req.maxColors < 2 ? req.maxColors : req.maxColors - 1, seed: req.seed, checkCancel: check);
+  return ink == null ? km : km.withCenter(labCache.of(req.portrait!.ink), ink.countSet.toDouble());
+}
+
 /// Görüntüden desen seçeneklerini üretir. Aynı kadraj ve merkezler tüm modlarda paylaşılır.
 Map<PaletteMode, PatternResult> generatePatterns(PatternRequest req, {ProgressFn? onProgress, bool Function()? isCancelled}) {
   void check() {
@@ -140,13 +192,12 @@ Map<PaletteMode, PatternResult> generatePatterns(PatternRequest req, {ProgressFn
   }
 
   onProgress?.call(EngineStage.sampling, 0);
-  final sampled = sampleCells(req.image, req.cols, req.rows, checkCancel: check);
-  final resolved = resolveTransparency(sampled, req.transparentMode, req.backgroundRgb);
-  req.adjust.applyTo(resolved.rgb8);
+  final cells = _sample(req, check);
+  final resolved = cells.resolved;
   onProgress?.call(EngineStage.quantizing, 0.3);
   final labCache = LabCache();
-  final points = buildHistogram(resolved.rgb8, resolved.empty, labCache, checkCancel: check);
-  final km = kMeans(points, req.maxColors, seed: req.seed, checkCancel: check);
+  final points = _histogram(cells, labCache, check);
+  final km = _centers(req, cells, points, labCache, check);
   onProgress?.call(EngineStage.matching, 0.55);
 
   final n = req.cols * req.rows;
@@ -175,7 +226,7 @@ Map<PaletteMode, PatternResult> generatePatterns(PatternRequest req, {ProgressFn
       out[mode] = PatternResult.failed(mode, req.cols, req.rows, pb.error!, req.maxColors);
       continue;
     }
-    out[mode] = _assignAndClean(req, mode, pb, resolved, sourceLab, labCache, points.uniqueColors, check);
+    out[mode] = _assignAndClean(req, mode, pb, cells, sourceLab, labCache, points.uniqueColors + (cells.ink == null ? 0 : 1), check);
     done++;
     onProgress?.call(EngineStage.cleaning, 0.55 + 0.45 * done / req.modes.length);
   }
@@ -196,17 +247,16 @@ Future<Map<PaletteMode, PatternResult>> generatePatternsStaged(
 
   onProgress?.call(EngineStage.sampling, 0);
   await yieldFn();
-  final sampled = sampleCells(req.image, req.cols, req.rows, checkCancel: check);
-  final resolved = resolveTransparency(sampled, req.transparentMode, req.backgroundRgb);
-  req.adjust.applyTo(resolved.rgb8);
+  final cells = _sample(req, check);
+  final resolved = cells.resolved;
   onProgress?.call(EngineStage.quantizing, 0.3);
   await yieldFn();
   check();
   final labCache = LabCache();
-  final points = buildHistogram(resolved.rgb8, resolved.empty, labCache, checkCancel: check);
+  final points = _histogram(cells, labCache, check);
   await yieldFn();
   check();
-  final km = kMeans(points, req.maxColors, seed: req.seed, checkCancel: check);
+  final km = _centers(req, cells, points, labCache, check);
   onProgress?.call(EngineStage.matching, 0.55);
   await yieldFn();
   check();
@@ -236,7 +286,7 @@ Future<Map<PaletteMode, PatternResult>> generatePatternsStaged(
       out[mode] = PatternResult.failed(mode, req.cols, req.rows, pb.error!, req.maxColors);
       continue;
     }
-    out[mode] = _assignAndClean(req, mode, pb, resolved, sourceLab, labCache, points.uniqueColors, check);
+    out[mode] = _assignAndClean(req, mode, pb, cells, sourceLab, labCache, points.uniqueColors + (cells.ink == null ? 0 : 1), check);
     done++;
     onProgress?.call(EngineStage.cleaning, 0.55 + 0.45 * done / req.modes.length);
   }
@@ -250,13 +300,14 @@ PatternResult _assignAndClean(
   PatternRequest req,
   PaletteMode mode,
   PaletteBuildResult pb,
-  ResolvedCells resolved,
+  _Cells source,
   Float64List sourceLab,
   LabCache labCache,
   int uniqueColors,
   void Function() check,
 ) {
   final n = req.cols * req.rows;
+  final resolved = source.resolved, ink = source.ink;
   final set = ThreadSet(pb.threads);
   final assigner = CellAssigner(set);
   final raw = Uint16List(n);
@@ -301,7 +352,9 @@ PatternResult _assignAndClean(
   }
   check();
   final protect = req.focus?.toMask(req.cols, req.rows);
-  final cleaned = cleanupIsolated(grid: grid, level: req.cleanup, sourceLab: sourceLab, paletteLab: paletteLab, protect: protect);
+  // Temizleme şablonun yazısına ve çizgisine dokunmaz.
+  final guarded = ink == null || protect == null ? (protect ?? ink) : (protect.copy()..addAll(ink));
+  final cleaned = cleanupIsolated(grid: grid, level: req.cleanup, sourceLab: sourceLab, paletteLab: paletteLab, protect: guarded);
   grid = cleaned.grid;
 
   // Temizleme bir rengi tamamen ortadan kaldırmış olabilir: paleti sıkıştır.
@@ -328,12 +381,12 @@ PatternResult _assignAndClean(
     paletteLab.setAll(0, pl);
   }
 
-  // ΔE00 istatistikleri (boş hücreler hariç).
+  // ΔE00 istatistikleri (boş hücreler ve şablonun yazısı hariç: ikisinin de fotoğrafta karşılığı yok).
   final des = <double>[];
   final deCache = <int, double>{};
   for (var i = 0; i < n; i++) {
     final c = grid.cells[i];
-    if (c == kEmptyCell) continue;
+    if (c == kEmptyCell || (ink != null && ink[i])) continue;
     final key = _rgbAt(resolved.rgb8, i) * kMaxPaletteSize + c;
     final d = deCache.putIfAbsent(
       key,

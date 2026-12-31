@@ -66,6 +66,10 @@ class KMeansResult {
 
   int get k => weights.length;
   Lab center(int i) => Lab(centers[i * 3], centers[i * 3 + 1], centers[i * 3 + 2]);
+
+  /// Belli bir rengi paletin seçimine katar (şablonun yazı rengi).
+  KMeansResult withCenter(Lab lab, double weight) =>
+      KMeansResult(Float64List.fromList([...centers, lab.l, lab.a, lab.b]), Float64List.fromList([...weights, weight]));
 }
 
 /// Sabit tohumlu, ağırlıklı k-means++ (Lab, ΔE76²). Tek renkli girdiye zorla renk eklemez.

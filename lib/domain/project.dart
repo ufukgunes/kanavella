@@ -11,6 +11,7 @@ import 'focus_region.dart';
 import 'frame_size.dart';
 import 'grid.dart';
 import 'ids.dart';
+import 'portrait.dart';
 import 'stitch_order.dart';
 import 'thread.dart';
 import 'work_log.dart';
@@ -40,6 +41,7 @@ class GenerationSettings {
     this.focus,
     this.frame,
     this.adjust = PhotoAdjust.none,
+    this.portrait,
   });
 
   final int cols;
@@ -67,6 +69,9 @@ class GenerationSettings {
   /// Fotoğraf ayarı (parlaklık, karşıtlık, doygunluk); yeniden üretimde aynen uygulanır.
   final PhotoAdjust adjust;
 
+  /// Portre şablonu; yeniden üretimde yazısı ve biçimiyle aynen uygulanır.
+  final PortraitTemplate? portrait;
+
   FabricCalc fabric() => FabricCalc(columns: cols, rows: rows, count: count, marginCm: marginCm);
 
   GenerationSettings copyWith({
@@ -88,6 +93,7 @@ class GenerationSettings {
     FocusRegion? focus,
     FrameSize? frame,
     PhotoAdjust? adjust,
+    PortraitTemplate? portrait,
   }) => GenerationSettings(
     cols: cols ?? this.cols,
     rows: rows ?? this.rows,
@@ -107,6 +113,7 @@ class GenerationSettings {
     focus: focus ?? this.focus,
     frame: frame ?? this.frame,
     adjust: adjust ?? this.adjust,
+    portrait: portrait ?? this.portrait,
   );
 
   Map<String, Object?> toJson() => {
@@ -128,6 +135,7 @@ class GenerationSettings {
     if (focus != null) 'focus': focus!.toJson(),
     if (frame != null) 'frame': frame!.toJson(),
     if (!adjust.isNeutral) 'adjust': adjust.toJson(),
+    if (portrait != null) 'portrait': portrait!.toJson(),
   };
 
   static GenerationSettings fromJson(Map<String, Object?> j) => GenerationSettings(
@@ -149,6 +157,7 @@ class GenerationSettings {
     focus: FocusRegion.fromJson(j['focus']),
     frame: FrameSize.fromJson(j['frame']),
     adjust: PhotoAdjust.fromJson(j['adjust']),
+    portrait: PortraitTemplate.fromJson(j['portrait']),
   );
 }
 

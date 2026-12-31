@@ -1967,4 +1967,96 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get materialsAllOwned => 'Ich habe alle';
+
+  @override
+  String get portraitTitle => 'Porträtvorlage';
+
+  @override
+  String portraitActive(String shape) {
+    return 'Vorlage: $shape';
+  }
+
+  @override
+  String get portraitHint =>
+      'Nur der Teil des Fotos innerhalb der Form wird gestickt. Darunter kannst du Name und Datum ergänzen.';
+
+  @override
+  String get portraitShape => 'Form';
+
+  @override
+  String get portraitFull => 'Rechteck';
+
+  @override
+  String get portraitOval => 'Oval';
+
+  @override
+  String get portraitCircle => 'Kreis';
+
+  @override
+  String get portraitHeart => 'Herz';
+
+  @override
+  String get portraitArch => 'Bogen';
+
+  @override
+  String get portraitName => 'Name (optional)';
+
+  @override
+  String get portraitDate => 'Datum oder 2. Zeile (optional)';
+
+  @override
+  String get portraitMotif => 'Motiv neben dem Text';
+
+  @override
+  String get portraitMotifNone => 'Kein Motiv';
+
+  @override
+  String get portraitPaw => 'Pfote';
+
+  @override
+  String get portraitFlower => 'Blume';
+
+  @override
+  String get portraitStar => 'Stern';
+
+  @override
+  String get portraitOutline => 'Linie um die Form';
+
+  @override
+  String get portraitInk => 'Farbe von Text, Motiv und Linie';
+
+  @override
+  String get portraitInkHint =>
+      'Fehlt diese Farbe in den erlaubten Garnen, wird die ähnlichste verwendet.';
+
+  @override
+  String get portraitRemove => 'Vorlage entfernen';
+
+  @override
+  String get portraitEditText => 'Text der Vorlage ändern';
+
+  @override
+  String get portraitCropHint =>
+      'Platziere das Foto in der Form: ziehen und zoomen.';
+
+  @override
+  String get portraitOutside => 'Außerhalb der Form';
+
+  @override
+  String portraitTextTooSmall(int width, int height) {
+    return 'Der Text passt nicht in diese Größe. Das Muster braucht mindestens $width × $height Stiche; oder kürze den Text.';
+  }
+
+  @override
+  String get portraitTextTooLong =>
+      'Der Text passt bei diesem Zuschnitt selbst ins größte Muster nicht. Kürze ihn oder wähle einen breiteren Zuschnitt.';
+
+  @override
+  String portraitResize(int width, int height) {
+    return 'Größe auf $width × $height ändern';
+  }
+
+  @override
+  String get portraitMotifDropped =>
+      'Das Motiv wurde weggelassen, weil es bei dieser Größe nicht neben den Text passt.';
 }

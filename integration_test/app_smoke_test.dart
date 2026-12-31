@@ -1,17 +1,21 @@
 // Gerçek uygulama açılışıyla uçtan uca duman testi: ana ekran, örnek proje, çerçeve görünümü, sekmeler,
-// PDF önizleme, gizlilik ekranı, isim/tarih deseni. Her adımda ekran görüntüsü alınır.
+// PDF önizleme, toplu iplik girişi, portre şablonu, gizlilik ekranı, isim/tarih deseni. Her adımda ekran görüntüsü alınır.
 // Fotoğraf seçici ve mağaza ödemesi sistem arayüzü olduğu için burada denenmez.
 //
 // Çalıştırma (iOS simülatörü, Android öykünücüsü veya cihaz; cihaz dili İngilizce):
 //   flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/app_smoke_test.dart -d <cihaz>
 // Görüntüler build/screenshots/ altına yazılır.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kanavella/main.dart' as app;
+import 'package:kanavella/pattern_engine/demo_images.dart';
+import 'package:kanavella/pattern_engine/image_input.dart';
+import 'package:kanavella/presentation/screens/crop_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -105,6 +109,33 @@ void main() {
     await tap(find.text('Mark codes'));
     await waitFor(find.textContaining('Owned: 4 of'));
     await screenshot('threads');
+    await back();
+    await back();
+    await waitFor(find.text('Choose a photo'));
+
+    // Fotoğraf seçici atlanır: kırpma ekranı örnek resimle açılır, gerisi kullanıcının yoludur.
+    final photo = encodePngRgba(buildDemoParrot(width: 900, height: 600));
+    unawaited(
+      Navigator.of(tester.element(find.text('Choose a photo').first)).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CropScreen(bytes: photo, fileName: 'photo.png'),
+        ),
+      ),
+    );
+    await waitFor(find.text('Portrait template'));
+    await tester.ensureVisible(find.text('Portrait template'));
+    await tap(find.text('Portrait template'));
+    await tap(find.widgetWithText(ChoiceChip, 'Heart'));
+    await tester.enterText(find.byType(TextField).first, 'Emma');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 800));
+    await tap(find.text('Apply'));
+    await waitFor(find.text('Template: Heart'));
+    await screenshot('portrait');
+    await tap(find.text('Next'));
+    await waitFor(find.text('Template: Heart · Emma'));
+    await waitFor(find.textContaining('Colors: '));
+    await screenshot('portrait-options');
     await back();
     await back();
     await waitFor(find.text('Choose a photo'));

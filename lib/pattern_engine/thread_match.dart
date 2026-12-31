@@ -38,6 +38,13 @@ class ThreadSet {
   }
 }
 
+/// [threads] içinde [rgb] rengine en yakın iplik (ΔE00).
+ThreadColor nearestThread(List<ThreadColor> threads, int rgb) {
+  final set = ThreadSet(threads);
+  final lab = rgbIntToLab(rgb);
+  return set.threads[set.nearest(lab.l, lab.a, lab.b)];
+}
+
 /// Hücreleri nihai palete atar. Tekrarlanan renkler önbellekten gelir; ΔE76 ile en yakın
 /// [candidates] aday seçilir, son karar ΔE00 ile verilir.
 class CellAssigner {

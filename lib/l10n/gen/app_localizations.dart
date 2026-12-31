@@ -3331,6 +3331,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I have all of these'**
   String get materialsAllOwned;
+
+  /// No description provided for @portraitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait template'**
+  String get portraitTitle;
+
+  /// No description provided for @portraitActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Template: {shape}'**
+  String portraitActive(String shape);
+
+  /// No description provided for @portraitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the part of the photo inside the shape is stitched. You can add a name and a date below it.'**
+  String get portraitHint;
+
+  /// No description provided for @portraitShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get portraitShape;
+
+  /// No description provided for @portraitFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get portraitFull;
+
+  /// No description provided for @portraitOval.
+  ///
+  /// In en, this message translates to:
+  /// **'Oval'**
+  String get portraitOval;
+
+  /// No description provided for @portraitCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get portraitCircle;
+
+  /// No description provided for @portraitHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get portraitHeart;
+
+  /// No description provided for @portraitArch.
+  ///
+  /// In en, this message translates to:
+  /// **'Arch'**
+  String get portraitArch;
+
+  /// No description provided for @portraitName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get portraitName;
+
+  /// No description provided for @portraitDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date or 2nd line (optional)'**
+  String get portraitDate;
+
+  /// No description provided for @portraitMotif.
+  ///
+  /// In en, this message translates to:
+  /// **'Motif beside the text'**
+  String get portraitMotif;
+
+  /// No description provided for @portraitMotifNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No motif'**
+  String get portraitMotifNone;
+
+  /// No description provided for @portraitPaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Paw'**
+  String get portraitPaw;
+
+  /// No description provided for @portraitFlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower'**
+  String get portraitFlower;
+
+  /// No description provided for @portraitStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get portraitStar;
+
+  /// No description provided for @portraitOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Line around the shape'**
+  String get portraitOutline;
+
+  /// No description provided for @portraitInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Color of text, motif and line'**
+  String get portraitInk;
+
+  /// No description provided for @portraitInkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If the allowed threads do not include this color, the closest one is used.'**
+  String get portraitInkHint;
+
+  /// No description provided for @portraitRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove template'**
+  String get portraitRemove;
+
+  /// No description provided for @portraitEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the template text'**
+  String get portraitEditText;
+
+  /// No description provided for @portraitCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the photo inside the shape: drag and zoom.'**
+  String get portraitCropHint;
+
+  /// No description provided for @portraitOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the shape'**
+  String get portraitOutside;
+
+  /// No description provided for @portraitTextTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The text does not fit this size. The pattern needs at least {width} × {height} stitches, or shorten the text.'**
+  String portraitTextTooSmall(int width, int height);
+
+  /// No description provided for @portraitTextTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The text does not fit even the largest pattern with this crop. Shorten it or choose a wider crop.'**
+  String get portraitTextTooLong;
+
+  /// No description provided for @portraitResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Change size to {width} × {height}'**
+  String portraitResize(int width, int height);
+
+  /// No description provided for @portraitMotifDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'The motif was left out because it does not fit beside the text at this size.'**
+  String get portraitMotifDropped;
 }
 
 class _AppLocalizationsDelegate

@@ -1959,4 +1959,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get materialsAllOwned => 'I have all of these';
+
+  @override
+  String get portraitTitle => 'Portrait template';
+
+  @override
+  String portraitActive(String shape) {
+    return 'Template: $shape';
+  }
+
+  @override
+  String get portraitHint =>
+      'Only the part of the photo inside the shape is stitched. You can add a name and a date below it.';
+
+  @override
+  String get portraitShape => 'Shape';
+
+  @override
+  String get portraitFull => 'Rectangle';
+
+  @override
+  String get portraitOval => 'Oval';
+
+  @override
+  String get portraitCircle => 'Circle';
+
+  @override
+  String get portraitHeart => 'Heart';
+
+  @override
+  String get portraitArch => 'Arch';
+
+  @override
+  String get portraitName => 'Name (optional)';
+
+  @override
+  String get portraitDate => 'Date or 2nd line (optional)';
+
+  @override
+  String get portraitMotif => 'Motif beside the text';
+
+  @override
+  String get portraitMotifNone => 'No motif';
+
+  @override
+  String get portraitPaw => 'Paw';
+
+  @override
+  String get portraitFlower => 'Flower';
+
+  @override
+  String get portraitStar => 'Star';
+
+  @override
+  String get portraitOutline => 'Line around the shape';
+
+  @override
+  String get portraitInk => 'Color of text, motif and line';
+
+  @override
+  String get portraitInkHint =>
+      'If the allowed threads do not include this color, the closest one is used.';
+
+  @override
+  String get portraitRemove => 'Remove template';
+
+  @override
+  String get portraitEditText => 'Change the template text';
+
+  @override
+  String get portraitCropHint =>
+      'Place the photo inside the shape: drag and zoom.';
+
+  @override
+  String get portraitOutside => 'Outside the shape';
+
+  @override
+  String portraitTextTooSmall(int width, int height) {
+    return 'The text does not fit this size. The pattern needs at least $width × $height stitches, or shorten the text.';
+  }
+
+  @override
+  String get portraitTextTooLong =>
+      'The text does not fit even the largest pattern with this crop. Shorten it or choose a wider crop.';
+
+  @override
+  String portraitResize(int width, int height) {
+    return 'Change size to $width × $height';
+  }
+
+  @override
+  String get portraitMotifDropped =>
+      'The motif was left out because it does not fit beside the text at this size.';
 }

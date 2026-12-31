@@ -1927,4 +1927,96 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get materialsAllOwned => 'Hepsi elimde';
+
+  @override
+  String get portraitTitle => 'Portre şablonu';
+
+  @override
+  String portraitActive(String shape) {
+    return 'Şablon: $shape';
+  }
+
+  @override
+  String get portraitHint =>
+      'Fotoğrafın yalnız seçtiğin biçimin içinde kalan yeri işlenir. Altına ad ve tarih ekleyebilirsin.';
+
+  @override
+  String get portraitShape => 'Biçim';
+
+  @override
+  String get portraitFull => 'Dikdörtgen';
+
+  @override
+  String get portraitOval => 'Oval';
+
+  @override
+  String get portraitCircle => 'Daire';
+
+  @override
+  String get portraitHeart => 'Kalp';
+
+  @override
+  String get portraitArch => 'Kemer';
+
+  @override
+  String get portraitName => 'Ad (isteğe bağlı)';
+
+  @override
+  String get portraitDate => 'Tarih veya 2. satır (isteğe bağlı)';
+
+  @override
+  String get portraitMotif => 'Yazının yanındaki süs';
+
+  @override
+  String get portraitMotifNone => 'Süs yok';
+
+  @override
+  String get portraitPaw => 'Pati';
+
+  @override
+  String get portraitFlower => 'Çiçek';
+
+  @override
+  String get portraitStar => 'Yıldız';
+
+  @override
+  String get portraitOutline => 'Biçimin çevresine çizgi';
+
+  @override
+  String get portraitInk => 'Yazı, süs ve çizgi rengi';
+
+  @override
+  String get portraitInkHint =>
+      'Bu renk izin verilen ipliklerde yoksa en yakını kullanılır.';
+
+  @override
+  String get portraitRemove => 'Şablonu kaldır';
+
+  @override
+  String get portraitEditText => 'Şablonun yazısını değiştir';
+
+  @override
+  String get portraitCropHint =>
+      'Fotoğrafı biçimin içine yerleştir: sürükle ve yakınlaştır.';
+
+  @override
+  String get portraitOutside => 'Biçimin dışı';
+
+  @override
+  String portraitTextTooSmall(int width, int height) {
+    return 'Yazı bu boyuta sığmıyor. Desen en az $width × $height ilmek olmalı; ya da yazıyı kısalt.';
+  }
+
+  @override
+  String get portraitTextTooLong =>
+      'Yazı bu kadrajda en büyük desene bile sığmıyor. Kısalt veya kadrajı genişlet.';
+
+  @override
+  String portraitResize(int width, int height) {
+    return 'Boyutu $width × $height yap';
+  }
+
+  @override
+  String get portraitMotifDropped =>
+      'Süs bu boyutta yazının yanına sığmadığı için konmadı.';
 }
