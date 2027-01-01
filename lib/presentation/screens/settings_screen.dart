@@ -130,11 +130,11 @@ class SettingsScreen extends StatelessWidget {
             Text(l.fontSource, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
             OutlinedButton(
-              onPressed: () => showLicensePage(context: context, applicationName: l.appTitle, applicationVersion: kAppVersion),
+              onPressed: () => showLicensePage(context: context, applicationName: l.appTitle, applicationVersion: kVersionText),
               child: Text(l.licenses),
             ),
             const SizedBox(height: 12),
-            Text('${l.appTitle} $kAppVersion', style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+            Text('${l.appTitle} $kVersionText', style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
           ],
         ),
       ),

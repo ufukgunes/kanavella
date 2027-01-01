@@ -39,8 +39,13 @@ jobs:
           git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
-      - run: flutter build apk --release
-      - run: flutter build appbundle --release
+      - name: APK ve AAB
+        run: |
+          # Derleme numarası her çalıştırmada artar: telefon eski APK'nın yenisinin üstüne kurulmasını reddeder.
+          # Ayarlar ekranının altında "1.0.0 (numara · kod sürümü)" olarak görünür.
+          OPTIONS=(--release "--build-number=$GITHUB_RUN_NUMBER" "--dart-define=BUILD_LABEL=$GITHUB_RUN_NUMBER · ${GITHUB_SHA::7}")
+          flutter build apk "${OPTIONS[@]}"
+          flutter build appbundle "${OPTIONS[@]}"
       - name: Boyut ve imza bilgisi
         run: |
           ls -la build/app/outputs/flutter-apk/app-release.apk build/app/outputs/bundle/release/app-release.aab

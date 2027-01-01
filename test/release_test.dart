@@ -343,6 +343,7 @@ void main() {
   test('sürüm: pubspec ile uygulamada gösterilen aynı', () {
     final v = RegExp(r'^version: (\S+)\+(\d+)$', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync().replaceAll('\r', ''))!;
     expect(v[1], kAppVersion);
+    expect(kVersionText, kAppVersion, reason: 'deneme derlemesi etiketi yalnız android-apk.yml ile gelir');
     expect(int.parse(v[2]!), greaterThan(0));
   });
 }

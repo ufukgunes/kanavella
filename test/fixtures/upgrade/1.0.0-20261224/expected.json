@@ -1,0 +1,1607 @@
+{
+ "projects": {
+  "Papağan 60 × 40": {
+   "project": {
+    "id": "52421d4a-c1bd-44ae-a181-d8fd5ed79304",
+    "name": "Papağan 60 × 40",
+    "kind": "sample",
+    "status": "active",
+    "isSample": true,
+    "createdAt": "2027-01-01T16:45:16.897631Z",
+    "updatedAt": "2027-01-01T16:45:16.897631Z",
+    "activeRevisionId": "9a121e29-fb86-44db-8346-211b4b3de88e",
+    "revisionIds": [
+     "9a121e29-fb86-44db-8346-211b4b3de88e"
+    ],
+    "lastBackupAt": null,
+    "stitchesPerHour": null,
+    "keepFullSource": false,
+    "hasSource": true,
+    "totalStitches": 2400,
+    "doneStitches": 0,
+    "colorCount": 12
+   },
+   "revisions": [
+    {
+     "id": "9a121e29-fb86-44db-8346-211b4b3de88e",
+     "projectId": "52421d4a-c1bd-44ae-a181-d8fd5ed79304",
+     "createdAt": "2027-01-01T16:45:16.897631Z",
+     "parentId": null,
+     "reason": "create",
+     "settings": {
+      "cols": 60,
+      "rows": 40,
+      "count": 14.0,
+      "marginCm": 5.0,
+      "maxColors": 12,
+      "mode": "detailed",
+      "cleanup": "balanced",
+      "economicNewLimit": 5,
+      "seed": 20261217,
+      "transparentMode": "empty",
+      "backgroundRgb": 16777215,
+      "catalogId": "kanavella-demo",
+      "catalogVersion": "demo-2",
+      "engineVersion": 1
+     },
+     "width": 60,
+     "height": 40,
+     "grid": "6400:6acd7b795d6d9947",
+     "baseGrid": "6400:6acd7b795d6d9947",
+     "palette": [
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K210",
+        "name": "Soft Lime 1",
+        "rgb": 15528160,
+        "demo": true
+       },
+       "symbol": "A"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K231",
+        "name": "Soft Green 4",
+        "rgb": 7187320,
+        "demo": true
+       },
+       "symbol": "B"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K167",
+        "name": "Soft Red 3",
+        "rgb": 12883863,
+        "demo": true
+       },
+       "symbol": "C"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K020",
+        "name": "Skin 8",
+        "rgb": 8212283,
+        "demo": true
+       },
+       "symbol": "D"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K281",
+        "name": "Blue 8",
+        "rgb": 2905253,
+        "demo": true
+       },
+       "symbol": "E"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K217",
+        "name": "Lime 7",
+        "rgb": 13166442,
+        "demo": true
+       },
+       "symbol": "F"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K034",
+        "name": "Red 4",
+        "rgb": 14161944,
+        "demo": true
+       },
+       "symbol": "G"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K045",
+        "name": "Orange 3",
+        "rgb": 14062673,
+        "demo": true
+       },
+       "symbol": "H"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K147",
+        "name": "Rose 3",
+        "rgb": 14045555,
+        "demo": true
+       },
+       "symbol": "J"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K051",
+        "name": "Amber 3",
+        "rgb": 15121729,
+        "demo": true
+       },
+       "symbol": "K"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K275",
+        "name": "Soft Blue 3",
+        "rgb": 9938628,
+        "demo": true
+       },
+       "symbol": "L"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K303",
+        "name": "Soft Violet 4",
+        "rgb": 9530795,
+        "demo": true
+       },
+       "symbol": "M"
+      }
+     ],
+     "source": "9600:09a45ff45cfd0861",
+     "protect": "400:87bc156385406212",
+     "edited": "400:87bc156385406212",
+     "progress": "400:c60145cac39fba98",
+     "progressSeq": 37
+    }
+   ],
+   "checkpoints": [],
+   "view": {
+    "scale": null,
+    "dx": null,
+    "dy": null,
+    "focusColor": null,
+    "lastX": null,
+    "lastY": null,
+    "viewMode": "symbol"
+   },
+   "source": "34336:260ccd5856896538",
+   "fullSource": null
+  },
+  "İpek": {
+   "project": {
+    "id": "12df7b76-582d-4c1a-81ff-fe633833ecba",
+    "name": "İpek",
+    "kind": "text",
+    "status": "completed",
+    "isSample": false,
+    "createdAt": "2027-01-01T16:45:15.157469Z",
+    "updatedAt": "2027-01-01T16:45:16.244813Z",
+    "activeRevisionId": "e762107c-4e42-4513-ac0c-a694edc7a708",
+    "revisionIds": [
+     "e762107c-4e42-4513-ac0c-a694edc7a708"
+    ],
+    "lastBackupAt": null,
+    "stitchesPerHour": null,
+    "keepFullSource": false,
+    "hasSource": false,
+    "totalStitches": 239,
+    "doneStitches": 239,
+    "colorCount": 2
+   },
+   "revisions": [
+    {
+     "id": "e762107c-4e42-4513-ac0c-a694edc7a708",
+     "projectId": "12df7b76-582d-4c1a-81ff-fe633833ecba",
+     "createdAt": "2027-01-01T16:45:15.157469Z",
+     "parentId": null,
+     "reason": "create",
+     "settings": {
+      "cols": 33,
+      "rows": 30,
+      "count": 14.0,
+      "marginCm": 5.0,
+      "maxColors": 2,
+      "mode": "detailed",
+      "cleanup": "balanced",
+      "economicNewLimit": 5,
+      "seed": 20261217,
+      "transparentMode": "empty",
+      "backgroundRgb": 16777215,
+      "catalogId": "kanavella-demo",
+      "catalogVersion": "demo-2",
+      "engineVersion": 1
+     },
+     "width": 33,
+     "height": 30,
+     "grid": "2640:8a7419d98088e79d",
+     "baseGrid": "2640:8a7419d98088e79d",
+     "palette": [
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K091",
+        "name": "Aqua 1",
+        "rgb": 13692145,
+        "demo": true
+       },
+       "symbol": "A"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K013",
+        "name": "Skin 1",
+        "rgb": 16380903,
+        "demo": true
+       },
+       "symbol": "B"
+      }
+     ],
+     "source": null,
+     "protect": "168:47c64901ea2ae239",
+     "edited": "168:47c64901ea2ae239",
+     "progress": "168:8b3513e210b63e34",
+     "progressSeq": 33
+    }
+   ],
+   "checkpoints": [],
+   "view": {
+    "scale": null,
+    "dx": null,
+    "dy": null,
+    "focusColor": null,
+    "lastX": 32,
+    "lastY": 29,
+    "viewMode": "symbol"
+   },
+   "source": null,
+   "fullSource": null
+  },
+  "Ağaç": {
+   "project": {
+    "id": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+    "name": "Ağaç",
+    "kind": "photo",
+    "status": "active",
+    "isSample": false,
+    "createdAt": "2027-01-01T16:45:13.726080Z",
+    "updatedAt": "2027-01-01T16:45:14.874410Z",
+    "activeRevisionId": "0d8abe59-3172-49d5-892c-e7f727da26ba",
+    "revisionIds": [
+     "2e8e697b-762b-4294-a987-38a1c620be7b",
+     "04ad87be-8e89-4d33-9047-1780b2a0ff20",
+     "0d8abe59-3172-49d5-892c-e7f727da26ba"
+    ],
+    "lastBackupAt": "2027-01-01T16:45:15.129810Z",
+    "stitchesPerHour": null,
+    "keepFullSource": true,
+    "hasSource": true,
+    "totalStitches": 1360,
+    "doneStitches": 30,
+    "colorCount": 9
+   },
+   "revisions": [
+    {
+     "id": "2e8e697b-762b-4294-a987-38a1c620be7b",
+     "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+     "createdAt": "2027-01-01T16:45:13.726080Z",
+     "parentId": null,
+     "reason": "create",
+     "settings": {
+      "cols": 32,
+      "rows": 27,
+      "count": 16.0,
+      "marginCm": 4.0,
+      "maxColors": 9,
+      "mode": "detailed",
+      "cleanup": "balanced",
+      "economicNewLimit": 5,
+      "seed": 20261217,
+      "transparentMode": "empty",
+      "backgroundRgb": 16777215,
+      "catalogId": "kanavella-demo",
+      "catalogVersion": "demo-2",
+      "engineVersion": 1,
+      "crop": {
+       "q": 0,
+       "l": 0.1,
+       "t": 0.05,
+       "w": 0.8,
+       "h": 0.9
+      },
+      "focus": {
+       "l": 0.3,
+       "t": 0.2,
+       "w": 0.3,
+       "h": 0.4
+      }
+     },
+     "width": 32,
+     "height": 27,
+     "grid": "2304:d7aef4ace0d2abd2",
+     "baseGrid": "2304:d7aef4ace0d2abd2",
+     "palette": [
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K223",
+        "name": "Soft Leaf 5",
+        "rgb": 6392141,
+        "demo": true
+       },
+       "symbol": "A"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K104",
+        "name": "Blue 2",
+        "rgb": 9809892,
+        "demo": true
+       },
+       "symbol": "B"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K098",
+        "name": "Sky 2",
+        "rgb": 9815012,
+        "demo": true
+       },
+       "symbol": "C"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K265",
+        "name": "Soft Sky 2",
+        "rgb": 12439515,
+        "demo": true
+       },
+       "symbol": "D"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K233",
+        "name": "Soft Green 6",
+        "rgb": 3300665,
+        "demo": true
+       },
+       "symbol": "E"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K157",
+        "name": "Muted 7",
+        "rgb": 10862757,
+        "demo": true
+       },
+       "symbol": "F"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K051",
+        "name": "Amber 3",
+        "rgb": 15121729,
+        "demo": true
+       },
+       "symbol": "G"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K250",
+        "name": "Soft Teal 5",
+        "rgb": 5081476,
+        "demo": true
+       },
+       "symbol": "H"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K026",
+        "name": "Brown 4",
+        "rgb": 7554603,
+        "demo": true
+       },
+       "symbol": "J"
+      }
+     ],
+     "source": "3456:1cd9595e67b1303b",
+     "protect": "144:67c29a826aaeafa2",
+     "edited": "144:f30d4c62ec55a9ad",
+     "progress": "144:b805de8c441bab31",
+     "progressSeq": 2
+    },
+    {
+     "id": "04ad87be-8e89-4d33-9047-1780b2a0ff20",
+     "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+     "createdAt": "2027-01-01T16:45:13.965976Z",
+     "parentId": "2e8e697b-762b-4294-a987-38a1c620be7b",
+     "reason": "edit",
+     "settings": {
+      "cols": 32,
+      "rows": 27,
+      "count": 16.0,
+      "marginCm": 4.0,
+      "maxColors": 9,
+      "mode": "detailed",
+      "cleanup": "balanced",
+      "economicNewLimit": 5,
+      "seed": 20261217,
+      "transparentMode": "empty",
+      "backgroundRgb": 16777215,
+      "catalogId": "kanavella-demo",
+      "catalogVersion": "demo-2",
+      "engineVersion": 1,
+      "crop": {
+       "q": 0,
+       "l": 0.1,
+       "t": 0.05,
+       "w": 0.8,
+       "h": 0.9
+      },
+      "focus": {
+       "l": 0.3,
+       "t": 0.2,
+       "w": 0.3,
+       "h": 0.4
+      }
+     },
+     "width": 32,
+     "height": 27,
+     "grid": "2304:c4dd766120e4a461",
+     "baseGrid": "2304:d7aef4ace0d2abd2",
+     "palette": [
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K223",
+        "name": "Soft Leaf 5",
+        "rgb": 6392141,
+        "demo": true
+       },
+       "symbol": "A"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K101",
+        "name": "Sky 5",
+        "rgb": 2121096,
+        "demo": true
+       },
+       "symbol": "B"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K098",
+        "name": "Sky 2",
+        "rgb": 9815012,
+        "demo": true
+       },
+       "symbol": "C"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K233",
+        "name": "Soft Green 6",
+        "rgb": 3300665,
+        "demo": true
+       },
+       "symbol": "E"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K157",
+        "name": "Muted 7",
+        "rgb": 10862757,
+        "demo": true
+       },
+       "symbol": "F"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K051",
+        "name": "Amber 3",
+        "rgb": 15121729,
+        "demo": true
+       },
+       "symbol": "G"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K250",
+        "name": "Soft Teal 5",
+        "rgb": 5081476,
+        "demo": true
+       },
+       "symbol": "H"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K026",
+        "name": "Brown 4",
+        "rgb": 7554603,
+        "demo": true
+       },
+       "symbol": "J"
+      }
+     ],
+     "basePalette": [
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K223",
+        "name": "Soft Leaf 5",
+        "rgb": 6392141,
+        "demo": true
+       },
+       "symbol": "A"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K104",
+        "name": "Blue 2",
+        "rgb": 9809892,
+        "demo": true
+       },
+       "symbol": "B"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K098",
+        "name": "Sky 2",
+        "rgb": 9815012,
+        "demo": true
+       },
+       "symbol": "C"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K265",
+        "name": "Soft Sky 2",
+        "rgb": 12439515,
+        "demo": true
+       },
+       "symbol": "D"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K233",
+        "name": "Soft Green 6",
+        "rgb": 3300665,
+        "demo": true
+       },
+       "symbol": "E"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K157",
+        "name": "Muted 7",
+        "rgb": 10862757,
+        "demo": true
+       },
+       "symbol": "F"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K051",
+        "name": "Amber 3",
+        "rgb": 15121729,
+        "demo": true
+       },
+       "symbol": "G"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K250",
+        "name": "Soft Teal 5",
+        "rgb": 5081476,
+        "demo": true
+       },
+       "symbol": "H"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K026",
+        "name": "Brown 4",
+        "rgb": 7554603,
+        "demo": true
+       },
+       "symbol": "J"
+      }
+     ],
+     "source": "3456:1cd9595e67b1303b",
+     "protect": "144:67c29a826aaeafa2",
+     "edited": "144:7f5f1f2162d4971c",
+     "progress": "144:cc042e73e64c60d2",
+     "progressSeq": 0
+    },
+    {
+     "id": "0d8abe59-3172-49d5-892c-e7f727da26ba",
+     "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+     "createdAt": "2027-01-01T16:45:14.640524Z",
+     "parentId": "04ad87be-8e89-4d33-9047-1780b2a0ff20",
+     "reason": "resize",
+     "settings": {
+      "cols": 40,
+      "rows": 34,
+      "count": 16.0,
+      "marginCm": 4.0,
+      "maxColors": 9,
+      "mode": "detailed",
+      "cleanup": "balanced",
+      "economicNewLimit": 5,
+      "seed": 20261217,
+      "transparentMode": "empty",
+      "backgroundRgb": 16777215,
+      "catalogId": "kanavella-demo",
+      "catalogVersion": "demo-2",
+      "engineVersion": 1,
+      "crop": {
+       "q": 0,
+       "l": 0.1,
+       "t": 0.05,
+       "w": 0.8,
+       "h": 0.9
+      },
+      "focus": {
+       "l": 0.3,
+       "t": 0.2,
+       "w": 0.3,
+       "h": 0.4
+      }
+     },
+     "width": 40,
+     "height": 34,
+     "grid": "3628:6d21d83b822a674a",
+     "baseGrid": "3628:6d21d83b822a674a",
+     "palette": [
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K223",
+        "name": "Soft Leaf 5",
+        "rgb": 6392141,
+        "demo": true
+       },
+       "symbol": "A"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K104",
+        "name": "Blue 2",
+        "rgb": 9809892,
+        "demo": true
+       },
+       "symbol": "B"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K265",
+        "name": "Soft Sky 2",
+        "rgb": 12439515,
+        "demo": true
+       },
+       "symbol": "C"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K098",
+        "name": "Sky 2",
+        "rgb": 9815012,
+        "demo": true
+       },
+       "symbol": "D"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K233",
+        "name": "Soft Green 6",
+        "rgb": 3300665,
+        "demo": true
+       },
+       "symbol": "E"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K051",
+        "name": "Amber 3",
+        "rgb": 15121729,
+        "demo": true
+       },
+       "symbol": "F"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K258",
+        "name": "Soft Aqua 4",
+        "rgb": 7184811,
+        "demo": true
+       },
+       "symbol": "G"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K188",
+        "name": "Soft Orange 6",
+        "rgb": 6113074,
+        "demo": true
+       },
+       "symbol": "H"
+      },
+      {
+       "thread": {
+        "brand": "Kanavella Demo",
+        "code": "K241",
+        "name": "Soft Jade 5",
+        "rgb": 5081456,
+        "demo": true
+       },
+       "symbol": "J"
+      }
+     ],
+     "source": "5440:c07f1f43b35cc7ae",
+     "protect": "228:4aa7487e585aa015",
+     "edited": "228:97ae8b7b3584b4c9",
+     "progress": "228:873502b7ab80451e",
+     "progressSeq": 3
+    }
+   ],
+   "checkpoints": [
+    {
+     "id": "c187d7e3-cbd6-441b-b33b-5edf1256db45",
+     "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+     "createdAt": "2027-01-01T16:45:14.600980Z",
+     "reason": "regenerate",
+     "revision": {
+      "id": "04ad87be-8e89-4d33-9047-1780b2a0ff20",
+      "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+      "createdAt": "2027-01-01T16:45:13.965976Z",
+      "parentId": "2e8e697b-762b-4294-a987-38a1c620be7b",
+      "reason": "edit",
+      "settings": {
+       "cols": 32,
+       "rows": 27,
+       "count": 16.0,
+       "marginCm": 4.0,
+       "maxColors": 9,
+       "mode": "detailed",
+       "cleanup": "balanced",
+       "economicNewLimit": 5,
+       "seed": 20261217,
+       "transparentMode": "empty",
+       "backgroundRgb": 16777215,
+       "catalogId": "kanavella-demo",
+       "catalogVersion": "demo-2",
+       "engineVersion": 1,
+       "crop": {
+        "q": 0,
+        "l": 0.1,
+        "t": 0.05,
+        "w": 0.8,
+        "h": 0.9
+       },
+       "focus": {
+        "l": 0.3,
+        "t": 0.2,
+        "w": 0.3,
+        "h": 0.4
+       }
+      },
+      "width": 32,
+      "height": 27,
+      "grid": "2304:c4dd766120e4a461",
+      "baseGrid": "2304:d7aef4ace0d2abd2",
+      "palette": [
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K223",
+         "name": "Soft Leaf 5",
+         "rgb": 6392141,
+         "demo": true
+        },
+        "symbol": "A"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K101",
+         "name": "Sky 5",
+         "rgb": 2121096,
+         "demo": true
+        },
+        "symbol": "B"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K098",
+         "name": "Sky 2",
+         "rgb": 9815012,
+         "demo": true
+        },
+        "symbol": "C"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K233",
+         "name": "Soft Green 6",
+         "rgb": 3300665,
+         "demo": true
+        },
+        "symbol": "E"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K157",
+         "name": "Muted 7",
+         "rgb": 10862757,
+         "demo": true
+        },
+        "symbol": "F"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K051",
+         "name": "Amber 3",
+         "rgb": 15121729,
+         "demo": true
+        },
+        "symbol": "G"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K250",
+         "name": "Soft Teal 5",
+         "rgb": 5081476,
+         "demo": true
+        },
+        "symbol": "H"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K026",
+         "name": "Brown 4",
+         "rgb": 7554603,
+         "demo": true
+        },
+        "symbol": "J"
+       }
+      ],
+      "basePalette": [
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K223",
+         "name": "Soft Leaf 5",
+         "rgb": 6392141,
+         "demo": true
+        },
+        "symbol": "A"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K104",
+         "name": "Blue 2",
+         "rgb": 9809892,
+         "demo": true
+        },
+        "symbol": "B"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K098",
+         "name": "Sky 2",
+         "rgb": 9815012,
+         "demo": true
+        },
+        "symbol": "C"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K265",
+         "name": "Soft Sky 2",
+         "rgb": 12439515,
+         "demo": true
+        },
+        "symbol": "D"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K233",
+         "name": "Soft Green 6",
+         "rgb": 3300665,
+         "demo": true
+        },
+        "symbol": "E"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K157",
+         "name": "Muted 7",
+         "rgb": 10862757,
+         "demo": true
+        },
+        "symbol": "F"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K051",
+         "name": "Amber 3",
+         "rgb": 15121729,
+         "demo": true
+        },
+        "symbol": "G"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K250",
+         "name": "Soft Teal 5",
+         "rgb": 5081476,
+         "demo": true
+        },
+        "symbol": "H"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K026",
+         "name": "Brown 4",
+         "rgb": 7554603,
+         "demo": true
+        },
+        "symbol": "J"
+       }
+      ],
+      "source": "3456:1cd9595e67b1303b",
+      "protect": "144:67c29a826aaeafa2",
+      "edited": "144:7f5f1f2162d4971c",
+      "progress": "144:cc042e73e64c60d2",
+      "progressSeq": 0
+     }
+    },
+    {
+     "id": "49e946e6-5313-4b3c-a5b5-4bf69ba52e5e",
+     "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+     "createdAt": "2027-01-01T16:45:14.269850Z",
+     "reason": "edit",
+     "revision": {
+      "id": "04ad87be-8e89-4d33-9047-1780b2a0ff20",
+      "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+      "createdAt": "2027-01-01T16:45:13.965976Z",
+      "parentId": "2e8e697b-762b-4294-a987-38a1c620be7b",
+      "reason": "edit",
+      "settings": {
+       "cols": 32,
+       "rows": 27,
+       "count": 16.0,
+       "marginCm": 4.0,
+       "maxColors": 9,
+       "mode": "detailed",
+       "cleanup": "balanced",
+       "economicNewLimit": 5,
+       "seed": 20261217,
+       "transparentMode": "empty",
+       "backgroundRgb": 16777215,
+       "catalogId": "kanavella-demo",
+       "catalogVersion": "demo-2",
+       "engineVersion": 1,
+       "crop": {
+        "q": 0,
+        "l": 0.1,
+        "t": 0.05,
+        "w": 0.8,
+        "h": 0.9
+       },
+       "focus": {
+        "l": 0.3,
+        "t": 0.2,
+        "w": 0.3,
+        "h": 0.4
+       }
+      },
+      "width": 32,
+      "height": 27,
+      "grid": "2304:c4dd766120e4a461",
+      "baseGrid": "2304:d7aef4ace0d2abd2",
+      "palette": [
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K223",
+         "name": "Soft Leaf 5",
+         "rgb": 6392141,
+         "demo": true
+        },
+        "symbol": "A"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K104",
+         "name": "Blue 2",
+         "rgb": 9809892,
+         "demo": true
+        },
+        "symbol": "B"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K098",
+         "name": "Sky 2",
+         "rgb": 9815012,
+         "demo": true
+        },
+        "symbol": "C"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K233",
+         "name": "Soft Green 6",
+         "rgb": 3300665,
+         "demo": true
+        },
+        "symbol": "E"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K157",
+         "name": "Muted 7",
+         "rgb": 10862757,
+         "demo": true
+        },
+        "symbol": "F"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K051",
+         "name": "Amber 3",
+         "rgb": 15121729,
+         "demo": true
+        },
+        "symbol": "G"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K250",
+         "name": "Soft Teal 5",
+         "rgb": 5081476,
+         "demo": true
+        },
+        "symbol": "H"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K026",
+         "name": "Brown 4",
+         "rgb": 7554603,
+         "demo": true
+        },
+        "symbol": "J"
+       }
+      ],
+      "basePalette": [
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K223",
+         "name": "Soft Leaf 5",
+         "rgb": 6392141,
+         "demo": true
+        },
+        "symbol": "A"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K104",
+         "name": "Blue 2",
+         "rgb": 9809892,
+         "demo": true
+        },
+        "symbol": "B"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K098",
+         "name": "Sky 2",
+         "rgb": 9815012,
+         "demo": true
+        },
+        "symbol": "C"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K265",
+         "name": "Soft Sky 2",
+         "rgb": 12439515,
+         "demo": true
+        },
+        "symbol": "D"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K233",
+         "name": "Soft Green 6",
+         "rgb": 3300665,
+         "demo": true
+        },
+        "symbol": "E"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K157",
+         "name": "Muted 7",
+         "rgb": 10862757,
+         "demo": true
+        },
+        "symbol": "F"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K051",
+         "name": "Amber 3",
+         "rgb": 15121729,
+         "demo": true
+        },
+        "symbol": "G"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K250",
+         "name": "Soft Teal 5",
+         "rgb": 5081476,
+         "demo": true
+        },
+        "symbol": "H"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K026",
+         "name": "Brown 4",
+         "rgb": 7554603,
+         "demo": true
+        },
+        "symbol": "J"
+       }
+      ],
+      "source": "3456:1cd9595e67b1303b",
+      "protect": "144:67c29a826aaeafa2",
+      "edited": "144:7f5f1f2162d4971c",
+      "progress": "144:b805de8c441bab31",
+      "progressSeq": 0
+     }
+    },
+    {
+     "id": "0ce313f2-9bec-48c0-8ec3-d27a56cbd24f",
+     "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+     "createdAt": "2027-01-01T16:45:14.130758Z",
+     "reason": "edit",
+     "revision": {
+      "id": "04ad87be-8e89-4d33-9047-1780b2a0ff20",
+      "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+      "createdAt": "2027-01-01T16:45:13.965976Z",
+      "parentId": "2e8e697b-762b-4294-a987-38a1c620be7b",
+      "reason": "edit",
+      "settings": {
+       "cols": 32,
+       "rows": 27,
+       "count": 16.0,
+       "marginCm": 4.0,
+       "maxColors": 9,
+       "mode": "detailed",
+       "cleanup": "balanced",
+       "economicNewLimit": 5,
+       "seed": 20261217,
+       "transparentMode": "empty",
+       "backgroundRgb": 16777215,
+       "catalogId": "kanavella-demo",
+       "catalogVersion": "demo-2",
+       "engineVersion": 1,
+       "crop": {
+        "q": 0,
+        "l": 0.1,
+        "t": 0.05,
+        "w": 0.8,
+        "h": 0.9
+       },
+       "focus": {
+        "l": 0.3,
+        "t": 0.2,
+        "w": 0.3,
+        "h": 0.4
+       }
+      },
+      "width": 32,
+      "height": 27,
+      "grid": "2304:16ccab985813eae0",
+      "baseGrid": "2304:d7aef4ace0d2abd2",
+      "palette": [
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K223",
+         "name": "Soft Leaf 5",
+         "rgb": 6392141,
+         "demo": true
+        },
+        "symbol": "A"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K104",
+         "name": "Blue 2",
+         "rgb": 9809892,
+         "demo": true
+        },
+        "symbol": "B"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K098",
+         "name": "Sky 2",
+         "rgb": 9815012,
+         "demo": true
+        },
+        "symbol": "C"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K265",
+         "name": "Soft Sky 2",
+         "rgb": 12439515,
+         "demo": true
+        },
+        "symbol": "D"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K233",
+         "name": "Soft Green 6",
+         "rgb": 3300665,
+         "demo": true
+        },
+        "symbol": "E"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K157",
+         "name": "Muted 7",
+         "rgb": 10862757,
+         "demo": true
+        },
+        "symbol": "F"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K051",
+         "name": "Amber 3",
+         "rgb": 15121729,
+         "demo": true
+        },
+        "symbol": "G"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K250",
+         "name": "Soft Teal 5",
+         "rgb": 5081476,
+         "demo": true
+        },
+        "symbol": "H"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K026",
+         "name": "Brown 4",
+         "rgb": 7554603,
+         "demo": true
+        },
+        "symbol": "J"
+       }
+      ],
+      "source": "3456:1cd9595e67b1303b",
+      "protect": "144:67c29a826aaeafa2",
+      "edited": "144:0e31551668cfa5e3",
+      "progress": "144:b805de8c441bab31",
+      "progressSeq": 0
+     }
+    },
+    {
+     "id": "61236dd7-c750-4fb7-847a-6c26221d8438",
+     "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+     "createdAt": "2027-01-01T16:45:13.860992Z",
+     "reason": "firstChange",
+     "revision": {
+      "id": "2e8e697b-762b-4294-a987-38a1c620be7b",
+      "projectId": "1e0deec4-8a3c-48bd-8378-ec54b7fa51a0",
+      "createdAt": "2027-01-01T16:45:13.726080Z",
+      "parentId": null,
+      "reason": "create",
+      "settings": {
+       "cols": 32,
+       "rows": 27,
+       "count": 16.0,
+       "marginCm": 4.0,
+       "maxColors": 9,
+       "mode": "detailed",
+       "cleanup": "balanced",
+       "economicNewLimit": 5,
+       "seed": 20261217,
+       "transparentMode": "empty",
+       "backgroundRgb": 16777215,
+       "catalogId": "kanavella-demo",
+       "catalogVersion": "demo-2",
+       "engineVersion": 1,
+       "crop": {
+        "q": 0,
+        "l": 0.1,
+        "t": 0.05,
+        "w": 0.8,
+        "h": 0.9
+       },
+       "focus": {
+        "l": 0.3,
+        "t": 0.2,
+        "w": 0.3,
+        "h": 0.4
+       }
+      },
+      "width": 32,
+      "height": 27,
+      "grid": "2304:d7aef4ace0d2abd2",
+      "baseGrid": "2304:d7aef4ace0d2abd2",
+      "palette": [
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K223",
+         "name": "Soft Leaf 5",
+         "rgb": 6392141,
+         "demo": true
+        },
+        "symbol": "A"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K104",
+         "name": "Blue 2",
+         "rgb": 9809892,
+         "demo": true
+        },
+        "symbol": "B"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K098",
+         "name": "Sky 2",
+         "rgb": 9815012,
+         "demo": true
+        },
+        "symbol": "C"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K265",
+         "name": "Soft Sky 2",
+         "rgb": 12439515,
+         "demo": true
+        },
+        "symbol": "D"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K233",
+         "name": "Soft Green 6",
+         "rgb": 3300665,
+         "demo": true
+        },
+        "symbol": "E"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K157",
+         "name": "Muted 7",
+         "rgb": 10862757,
+         "demo": true
+        },
+        "symbol": "F"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K051",
+         "name": "Amber 3",
+         "rgb": 15121729,
+         "demo": true
+        },
+        "symbol": "G"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K250",
+         "name": "Soft Teal 5",
+         "rgb": 5081476,
+         "demo": true
+        },
+        "symbol": "H"
+       },
+       {
+        "thread": {
+         "brand": "Kanavella Demo",
+         "code": "K026",
+         "name": "Brown 4",
+         "rgb": 7554603,
+         "demo": true
+        },
+        "symbol": "J"
+       }
+      ],
+      "source": "3456:1cd9595e67b1303b",
+      "protect": "144:67c29a826aaeafa2",
+      "edited": "144:f30d4c62ec55a9ad",
+      "progress": "144:b805de8c441bab31",
+      "progressSeq": 0
+     }
+    }
+   ],
+   "view": {
+    "scale": 2.5,
+    "dx": -40.0,
+    "dy": 12.0,
+    "focusColor": 2,
+    "lastX": 9,
+    "lastY": 10,
+    "viewMode": "symbol"
+   },
+   "source": "5376:6cda2c2009cbf0d8",
+   "fullSource": "4388:d1fad4be21817e19"
+  }
+ },
+ "inventory": [
+  {
+   "brand": "Kanavella Demo",
+   "code": "K004",
+   "name": "Neutral 4",
+   "rgb": null,
+   "owned": true,
+   "stockMeters": 24.5,
+   "skeinLengthM": null,
+   "skeinStrands": null,
+   "separable": true,
+   "unitPrice": null,
+   "currency": null
+  },
+  {
+   "brand": "Kanavella Demo",
+   "code": "K041",
+   "name": "Coral 5",
+   "rgb": null,
+   "owned": false,
+   "stockMeters": null,
+   "skeinLengthM": null,
+   "skeinStrands": null,
+   "separable": true,
+   "unitPrice": null,
+   "currency": null
+  },
+  {
+   "brand": "Örnek",
+   "code": "007",
+   "name": "Şeftali",
+   "rgb": 15905932,
+   "owned": true,
+   "stockMeters": null,
+   "skeinLengthM": 8.0,
+   "skeinStrands": 6,
+   "separable": true,
+   "unitPrice": 12.5,
+   "currency": "TRY"
+  }
+ ],
+ "settings": {
+  "locale": "de",
+  "theme": "dark",
+  "unit": "inch",
+  "isPro": true,
+  "calibration": {
+   "metersPer100Stitches": 1.4,
+   "strandsUsed": 3,
+   "wastePct": 15.0,
+   "backTravelFactor": 1.0,
+   "startEndAllowanceM": 0.3
+  },
+  "stitchesPerHour": 140.0
+ }
+}

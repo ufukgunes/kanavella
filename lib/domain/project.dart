@@ -519,7 +519,8 @@ class Project {
     doneStitches: (j['doneStitches'] as num?)?.toInt() ?? 0,
     colorCount: (j['colorCount'] as num?)?.toInt() ?? 0,
     workLog: WorkLog.fromJson(j['workLog']),
-    doneAtBackup: (j['doneAtBackup'] as num?)?.toInt(),
+    // İlk sürüm yedekteki ilmek sayısını yazmıyordu: bilinmeyen sayı sıfır değil, eldeki sayı kabul edilir.
+    doneAtBackup: ((j['doneAtBackup'] ?? (j['lastBackupAt'] == null ? null : j['doneStitches'])) as num?)?.toInt(),
     thumb: j['thumb'] is String ? j['thumb'] as String : null,
     originId: j['originId'] is String ? j['originId'] as String : null,
   );

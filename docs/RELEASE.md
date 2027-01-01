@@ -147,4 +147,4 @@ Otomatik testler bunların yerine geçmez.
 1. `pubspec.yaml` içindeki `version` (derleme numarası her yüklemede artar) ve `lib/app/app_info.dart` içindeki `kAppVersion`.
 2. `store/listing/**/release_notes.txt` (beş dil).
 3. `flutter test`, `flutter analyze`, `dart run tool/release_check.dart`.
-4. Veri biçimi değiştiyse eski sürümün veritabanı ve yedeğiyle geri yükleme denemesi.
+4. `NAME=<sürüm>-<tarih> flutter test tool/upgrade_fixture.dart`: yayınlanan sürümün veri dosyası ve yedekleri `test/fixtures/upgrade/` altına eklenir. Eski klasörler değiştirilmez ve silinmez; `upgrade_test.dart` hepsini her gönderimde açar (K39).

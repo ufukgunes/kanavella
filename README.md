@@ -23,7 +23,7 @@ Android için Android SDK + JDK 21, iOS için macOS + Xcode gerekir.
 ```bash
 flutter run -d chrome            # web
 flutter run -d <android-cihaz>   # Android
-flutter test                     # birim ve bileşen testleri (K01–K38 kapsamı için docs/ACCEPTANCE.md)
+flutter test                     # birim ve bileşen testleri (K01–K39 kapsamı için docs/ACCEPTANCE.md)
 flutter analyze
 dart run tool/release_check.dart    # yayın öncesi denetim ve kalan dış işler
 ```
@@ -67,6 +67,7 @@ Sürüm (release) derlemesinde satın alma sağlayıcısı gerçek mağazadır (
 | `dart run tool/web_offline_check.dart` | Web derlemesinin çevrimdışı açılışı ve dışarıya istek denetimi |
 | `dart run tool/web_video_check.dart` | İlerleme videosu: tarayıcının ürettiği ya da telefondan gelen (`--dir=`) dosyanın görüntü denetimi |
 | `flutter test tool/store_screenshots.dart` | Beş dilde mağaza ekran görüntüleri ve öne çıkan görsel (`store/screenshots/`) |
+| `NAME=<sürüm> flutter test tool/upgrade_fixture.dart` | Bu sürümün yazdığı veriyi yükseltme testine ekler (`test/fixtures/upgrade/`); her yayından önce bir kez |
 | `dart run tool/make_privacy.dart` | `web/privacy.html` (uygulamadaki gizlilik metninden) |
 | `dart run tool/engine_eval.dart` | 31 örnekli motor denemesi |
 | `dart run tool/make_icons.dart` | Uygulama simgeleri ve açılış görselleri |

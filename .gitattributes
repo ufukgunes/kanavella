@@ -1,0 +1,2 @@
+# Eski sürümlerin yazdığı veri bayt bayt aynı kalmalı; satır sonu dönüşümü uygulanmaz.
+test/fixtures/upgrade/** -text

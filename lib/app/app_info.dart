@@ -4,6 +4,12 @@ library;
 /// pubspec.yaml `version` alanının derleme numarasız hali (test eşitliği denetler).
 const kAppVersion = '1.0.0';
 
+/// Deneme derlemesinin numarası ve kod sürümü (ör. "5 · 037b577"); `android-apk.yml` verir. Mağaza sürümünde boştur.
+const kBuildLabel = String.fromEnvironment('BUILD_LABEL');
+
+/// Ekranda ve lisans sayfasında gösterilen sürüm.
+const kVersionText = kBuildLabel == '' ? kAppVersion : '$kAppVersion ($kBuildLabel)';
+
 /// Gizlilik metninde gösterilecek destek adresi. Boşsa metin mağaza sayfasındaki geliştirici
 /// iletişim bilgisine yönlendirir. Yayınlayan kişi doldurur (docs/RELEASE.md); değişince
 /// `dart run tool/make_privacy.dart` yeniden çalıştırılır.

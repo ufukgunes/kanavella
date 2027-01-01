@@ -8,7 +8,7 @@ import 'app_controller.dart';
 import 'scope.dart';
 import 'theme.dart';
 
-export 'app_info.dart' show kAppVersion;
+export 'app_info.dart' show kAppVersion, kVersionText;
 
 const supportedLanguageCodes = ['tr', 'en', 'de', 'es', 'pt'];
 
